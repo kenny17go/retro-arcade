@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t=ctx.new_page()
     t.goto(url)
     t.wait_for_selector('#offline.ready')
+    assert '10 關' in t.inner_text('#sky')
     for w,h in [(390,844),(844,390),(1280,800),(320,568)]:
         t.set_viewport_size(dict(width=w,height=h))
         t.screenshot(path=f'/tmp/lobby{w}.png')
@@ -97,3 +98,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.tap('#play')
     assert t.locator('section').is_hidden()
     print('Lobby, Sky release, score, model and offline round trip OK')
+
+    # Preview and release share the origin and V0.8 save keys.
+    t.evaluate('''()=>{
+        localStorage['azure.campaign8']=JSON.stringify({max:9,scores:[1,2,3,4,7550,6,7,8,9,9970]});
+        localStorage['azure.stars8']=JSON.stringify([[],[1,1,1,1,1,1,1,1,1,3]]);
+        localStorage['azure.best8']='11400';
+        localStorage['azure.level']='1';
+    }''')
+    t.goto(url)
+    t.tap('#sky')
+    t.wait_for_selector('#play')
+    assert t.input_value('#stage')=='9'
+    assert '★★★' in t.inner_text('#stage option:checked')
+    assert '9970' in t.inner_text('#hint') and '011400' in t.inner_text('#high')
+    print('Offline lobby to stage 10 with three stars and both scores OK')
