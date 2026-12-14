@@ -140,3 +140,6 @@ gh-pages 3a78dfe。僅更新 https://kenny17go.github.io/retro-arcade/preview/sk
 
 ## 03 雷霆之翼 Thunder Wings — Alpha 企劃
 2026-12-14：使用者要求暫維持鋼鐵戰線 V1.1 Beta，接續開發雷電風格原創遊戲。獨立 thunder-alpha 分支，保留正式兩款遊戲。暫定現代科幻縱向射擊、拖曳自動射擊、三主武器、兩副武器、炸彈、地空敵軍、多階段 Boss、生涯及生存、原創像素美術與 PWA。下一步研究 sky 共用架構及建立可玩 Alpha；目前僅企劃，未實作或部署。
+
+### Alpha 0.1 與重用研究
+已新增 thunder/index.html、game.js 與獨立預覽工作流。尚未實機驗證。使用者確認坦克 V1.1 正式上架成功。核實 Sky Blaster 與 Nova Rift README 標示 MIT，Kenney Pixel Shmup 官方標示 CC0；目前未匯入外部程式或素材。優先重用 sky/sky.ts、選單、存檔、音樂與離線架構，先完成一個高品質戰場再擴充十關。保留 MIT 原始授權通知若採用程式。正式兩款遊戲不改。
