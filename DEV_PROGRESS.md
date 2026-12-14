@@ -13,7 +13,7 @@ npm test、npm run build 成功，50 張不重複與清磚後通路、末敵擊�
 
 ## Beta 預覽
 https://tank-legends-beta.folksycockatoo128.chatgpt.site 已由平台確認部署成功，僅擁有者可用。未發布正式版。
-GitHub Actions beta.yml 已讀回，4a5703a 的 runs 查詢暫無紀錄。若持續無紀錄，查看 Actions 設定並手動 Run workflow。
+GitHub Actions 頁面實查成功，#1 (4a5703a，49213686924) 11 秒、#2 (7e2f767，49213806621) 12 秒。含 npm ci、核心測試、TypeScript、Vite 及 Beta 成品封裝，瀏覽器測試另於本機執行。
 ## 實機清單與後續
 - Safari 橫向開啟並旋轉，確認瀏海、底部手勢條不遮擋。
 - 左手轉向穿窄道，右手連射，交替放開兩指，確認不黏鍵。
