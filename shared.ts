@@ -92,11 +92,11 @@ export function controls(
       x = (e.clientX - b.left) / b.width - 0.5,
       y = (e.clientY - b.top) / b.height - 0.5;
     const ax = Math.abs(x), ay = Math.abs(y);
-    if (Math.max(ax, ay) < 0.065) stick = -1;
-    else if (stick >= 0 && Math.abs(ax - ay) < 0.045 &&
+    if (Math.max(ax, ay) < 0.035) stick = -1;
+    else if (stick >= 0 && Math.abs(ax - ay) < 0.025 &&
       (stick === 0 ? y < 0 : stick === 1 ? x > 0 : stick === 2 ? y > 0 : x < 0)) {
       // Keep current direction near diagonal boundaries.
-    } else stick = direction(x, y, 0.065);
+    } else stick = direction(x, y, 0.035);
     paint();
   }
   pad.onpointermove = drag;
