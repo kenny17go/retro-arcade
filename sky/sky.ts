@@ -116,10 +116,14 @@ function setupHangar() {
   choose(preferred);
 }
 function overlay(name: string, msg: string, label: string) {
-  hangar.hidden = state === "paused";
+  rules.hidden = hangar.hidden = state === "paused";
+  leave.hidden = state !== "paused";
+  select.hidden = endless || state === "paused";
   panel.hidden = false;
   document.querySelector("h1")!.textContent = name;
-  document.querySelector("p")!.innerHTML = msg + "<br>最高分 " + best;
+  document.querySelector("p")!.innerHTML =
+    msg +
+    (endless ? "<br>生存最佳 " + runs[level()] : "<br>生涯最高分 " + best);
   play.textContent = label;
   keys.clear();
   finger = -1;
@@ -136,7 +140,67 @@ const maps = [
 ];
 const select = document.querySelector<HTMLSelectElement>("#stage")!;
 const record = read("azure.campaign", { max: 0, scores: [0, 0, 0, 0, 0] });
-let stage = record.max;
+const mode = document.querySelector<HTMLSelectElement>("#mode")!,
+  difficulty = document.querySelector<HTMLSelectElement>("#difficulty")!,
+  rules = document.querySelector<HTMLElement>("#rules")!,
+  leave = document.querySelector<HTMLButtonElement>("#leave")!;
+difficulty.selectedIndex = read("azure.level", 1);
+let stage = record.max,
+  storyStage = stage,
+  endless = false,
+  sector = 0,
+  combo = 0,
+  ttl = 0,
+  peak = 0,
+  damage = 0,
+  bonus = 0;
+const medals = read<number[][]>(
+  "azure.stars",
+  Array.from({ length: 4 }, () => [0, 0, 0, 0, 0]),
+);
+const runs = read("azure.survival", [0, 0, 0, 0]);
+const level = () => difficulty.selectedIndex;
+const pressure = () =>
+  [0.8, 1, 1.24, 1.48][level()] + Math.min(0.8, sector * 0.08);
+const bossLife = () => Math.round((100 + stage * 12) * pressure());
+function bankRun() {
+  runs[level()] = Math.max(runs[level()], score);
+  save("azure.survival", runs);
+}
+function streak() {
+  combo++;
+  peak = Math.max(peak, combo);
+  ttl = 150;
+  bonus = Math.min(200, (combo - 1) * 20);
+  score += bonus;
+}
+function advance() {
+  bankRun();
+  sector++;
+  stage = sector % maps.length;
+  frame = wave = combo = ttl = kills = 0;
+  enemies = [];
+  items = [];
+  shots = [];
+  sparks = [];
+  wrecks = [];
+  guard = 90;
+}
+mode.onchange = () => {
+  if (!endless) storyStage = Number(select.value);
+  endless = mode.value === "survival";
+  stage = endless ? 0 : storyStage;
+  lobby();
+};
+difficulty.onchange = () => {
+  save("azure.level", level());
+  stage = endless ? 0 : Number(select.value);
+  lobby();
+};
+leave.onclick = () => {
+  if (state === "paused") end(false, true);
+};
+
 function stages() {
   select.replaceChildren(
     ...maps.map(([name], i) => {
@@ -145,7 +209,13 @@ function stages() {
           (i + 1) +
           "　" +
           name +
-          (i > record.max ? " · 未解鎖" : record.scores[i] ? " ✓" : ""),
+          (i > record.max
+            ? " · 未解鎖"
+            : medals[level()][i]
+              ? " " + "★".repeat(medals[level()][i])
+              : record.scores[i]
+                ? " ✓"
+                : ""),
         String(i),
       );
       o.disabled = i > record.max;
@@ -160,12 +230,15 @@ function lobby() {
   stages();
   overlay(
     "蒼潮飛行隊",
-    maps[stage][1] +
-      " · " +
-      maps[stage][2] +
-      "　最佳 " +
-      record.scores[stage] +
-      "<br>單指拖曳或方向鍵移動，自動連射<br>P 升級　W 雙僚機　＋ 修復<br>迴旋清彈 · 第二指或空白鍵",
+    (endless
+      ? "五戰場循環 · 保留機體與火力<br>每輪加速，暫停可結算"
+      : maps[stage][1] +
+        " · " +
+        maps[stage][2] +
+        "　最佳 " +
+        record.scores[stage] +
+        "<br>★ 通關　★ 8 連擊　★ 無傷") +
+      "<br>拖曳或方向鍵移動 · 自動連射<br>P 升級　W 僚機　＋ 修復<br>迴旋清彈 · 第二指或空白鍵",
     "開始出擊",
   );
 }
@@ -219,7 +292,8 @@ void offline();
 play.addEventListener("click", () => {
   unlock();
   if (state !== "paused") {
-    stage = Number(select.value);
+    stage = endless ? 0 : Number(select.value);
+    sector = combo = ttl = peak = damage = bonus = 0;
     finale = upgrade = 0;
     power = 1;
     spin = cool = 0;
@@ -289,10 +363,30 @@ function clamp() {
   x = Math.min(343, Math.max(17, x));
   y = Math.min(610, Math.max(160, y));
 }
-function end(win: boolean) {
+function end(win: boolean, quit = false) {
   state = "end";
   select.hidden = false;
+  if (endless) {
+    bankRun();
+    overlay(
+      quit ? "生存結算" : "生存結束",
+      "第 " +
+        (sector + 1) +
+        " 戰 · " +
+        maps[stage][0] +
+        "<br>得分 " +
+        score +
+        "　最高 " +
+        peak +
+        " 連擊",
+      "重新挑戰",
+    );
+    return;
+  }
+  const stars = Number(win) * (1 + Number(peak >= 8) + Number(!damage));
   if (win) {
+    medals[level()][stage] = Math.max(stars, medals[level()][stage]);
+    save("azure.stars", medals);
     record.scores[stage] = Math.max(record.scores[stage], score);
     record.max = Math.max(record.max, Math.min(4, stage + 1));
     save("azure.campaign", record);
@@ -310,8 +404,17 @@ function end(win: boolean) {
         : stage === 0
           ? "海峽突破"
           : "戰場突破"
-      : "任務失敗",
-    "得分 " + score + "　／　剩餘機體 " + hp,
+      : quit
+        ? "本局結束"
+        : "任務失敗",
+    (win ? "★".repeat(stars) + "☆".repeat(3 - stars) + "　" : "") +
+      "得分 " +
+      score +
+      "<br>最高 " +
+      peak +
+      " 連擊　受損 " +
+      damage +
+      " 次",
     win && stage < 4 ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
   );
 }
@@ -319,6 +422,8 @@ let burst = { x: 0, y: 0 };
 function hit() {
   if (guard > 0) return;
   hp--;
+  damage++;
+  combo = ttl = 0;
   guard = 100;
   sound(5, 45);
   sparks.push({ x, y, t: 24 });
@@ -335,9 +440,13 @@ function step() {
       });
       sound(6, 36);
     }
-    if (!--finale) end(true);
+    if (!--finale) {
+      if (endless) advance();
+      else end(true);
+    }
     return;
   }
+  if (ttl && !--ttl) combo = 0;
   if (upgrade) upgrade--;
   const key = (a: string) => +keys.has("Arrow" + a);
   if (finger === -1) bank += (key("Right") - key("Left") - bank) * 0.25;
@@ -386,7 +495,7 @@ function step() {
       });
   } else if (frame === 1800) {
     wave = 7;
-    enemies.push({ x: 180, y: -70, boss: true, hp: 100 + stage * 12, age: 0 });
+    enemies.push({ x: 180, y: -70, boss: true, hp: bossLife(), age: 0 });
   }
   frame++;
   if (escort > 0) escort--;
@@ -466,13 +575,13 @@ function step() {
       e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
       e.x += Math.sin(e.age / 27) * (wave % 2 === 0 ? -0.73 : 0.73);
     }
-    const rage = e.hp < (100 + stage * 12) / 2;
+    const rage = e.hp < bossLife() / 2;
     const interval = e.ship
       ? 155
       : e.boss
         ? [rage ? 41 : 62, 47, 72, 96, rage ? 44 : 56][stage]
         : 119;
-    const tick = e.age % interval;
+    const tick = e.age % Math.max(28, Math.round(interval / pressure()));
     if (
       e.y > 62 &&
       e.y < 490 &&
@@ -500,8 +609,8 @@ function step() {
         shots.push({
           x: e.x,
           y: e.y,
-          dx: Math.cos(dir) * 2.55,
-          dy: Math.sin(dir) * 2.55,
+          dx: Math.cos(dir) * 2.55 * Math.sqrt(pressure()),
+          dy: Math.sin(dir) * 2.55 * Math.sqrt(pressure()),
           red: true,
         });
     }
@@ -541,6 +650,7 @@ function step() {
               y: e.y,
               label: ["P", "W", "+"][Math.floor(kills / 3 - 1) % 3],
             });
+          streak();
           score += e.ship ? 300 * e.ship : e.boss ? 2000 : 100;
           sound(6, 25);
         }
@@ -631,7 +741,7 @@ function flagship(e: E) {
     ice = "#d6eff2",
     gold = "#ffcf69";
   const paint = e.flash ? ice : maps[stage][6];
-  const hot = e.hp < (100 + stage * 12) / 2;
+  const hot = e.hp < bossLife() / 2;
   c.save();
   c.translate(Math.round(e.x), Math.round(e.y));
   for (const side of [1, -1]) {
@@ -816,7 +926,7 @@ function draw() {
       c.fillStyle = "#ffe9ac";
       c.fillText(maps[stage][1] + " · " + maps[stage][2], 38, 67);
       r(30, 73, 300, 5, "#122234");
-      r(30, 73, (300 * e.hp) / (100 + stage * 12), 5, "#ff685e");
+      r(30, 73, (300 * e.hp) / bossLife(), 5, "#ff685e");
     }
   }
   for (const p of items) {
@@ -911,6 +1021,24 @@ function draw() {
         6,
         j % 2 ? "#ff9344" : "#fff5a2",
       );
+    }
+  }
+  if (state === "run") {
+    c.font = "bold 13px system-ui";
+    if (endless) {
+      r(239, 80, 91, 20, "#05172bd9");
+      c.fillStyle = "#9bf9ff";
+      c.fillText(
+        "第 " + (sector + 1) + " 戰 · " + maps[stage][0].slice(0, 2),
+        244,
+        95,
+      );
+    }
+    if (combo >= 2) {
+      r(30, 80, 136, 22, "#05172bd9");
+      r(30, 101, (136 * ttl) / 150, 2, "#ffcf4d");
+      c.fillStyle = "#ffde72";
+      c.fillText(combo + " 連擊　+" + bonus, 37, 96);
     }
   }
   roll.disabled = cool > 0;

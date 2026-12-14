@@ -68,9 +68,9 @@ with sync_playwright() as p:
  t.wait_for_function("document.querySelector('#offline').textContent.includes('已可離線')",timeout=6000)
  assert t.locator('#stage option:disabled').count()==4
  ctx.set_offline(True)
+ t.add_init_script("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=0")
  t.reload()
- t.screenshot(path='/tmp/menu5.png')
- t.evaluate("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=performance.now()")
+ t.screenshot(path='/tmp/menu6.png')
  t.wait_for_timeout(80)
  for model in range(3):
   if model:t.select_option('#stage','0')
@@ -85,9 +85,33 @@ with sync_playwright() as p:
    assert result[1]==title,result
    assert len(result[0])==7 and 'BOSS' in result[0]
    if i==0: assert result[2]==["P1","P2","P3"]
+ assert t.evaluate("JSON.parse(localStorage['azure.stars'])[1].every(n=>n>=1 && n<=3)")
+ before=t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
+ t.select_option('#mode','survival')
+ assert t.locator('#stage').is_hidden()
+ t.select_option('#difficulty',index=0)
+ t.locator('#hangar button').first.evaluate('e=>e.click()')
+ t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 珊瑚'))window.six=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
+ t.locator('#play').evaluate('e=>e.click()')
+ print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six || !document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+ assert t.evaluate('window.six && window.chain')
+ t.keyboard.press('p')
+ t.locator('#leave').evaluate('e=>e.click()')
+ assert t.inner_text('h1')=='生存結算'
+ assert t.evaluate("JSON.parse(localStorage['azure.survival'])[0]>0")
+ for level in (2,3):
+  t.select_option('#difficulty',index=level)
+  t.locator('#play').evaluate('e=>e.click()')
+  t.evaluate("""()=>{for(let i=0;i<4000 && document.querySelector('section').hidden;i++)queue.splice(0).forEach(f=>f(tm+=67))}""")
+  assert t.inner_text('h1')=='生存結束'
+ assert before==t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
+ print('Survival wrap, combo, bank, losses and campaign isolation OK')
+ t.locator('#hangar button').last.evaluate('e=>e.click()')
  t.close()
  fresh=ctx.new_page()
  fresh.goto(url)
+ assert fresh.input_value('#difficulty')=='王牌'
+ assert fresh.evaluate("JSON.parse(localStorage['azure.survival'])[0]>0")
  assert '紫電' in fresh.inner_text('#hangar [aria-pressed=true]')
  assert fresh.input_value('#stage')=='4'
  assert fresh.locator('#stage option:disabled').count()==0

@@ -282,20 +282,98 @@
         margin-bottom: 6px;
       }
     }
+    #rules:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    #rules select,
+    #leave {
+      background: #123651;
+      color: #99f5ee;
+      border: 1px solid #50989f;
+      border-radius: 7px;
+      padding: 8px;
+      font: inherit;
+      min-width: 0;
+    }
+    #leave {
+      margin-top: 10px;
+    }
+    #stage {
+      padding: 8px;
+    }
+    #hangar canvas {
+      width: 36px;
+    }
+    p {
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    #hand,
+    #wing,
+    #play {
+      padding: 10px;
+    }
+    #hand,
+    #wing {
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin-top: 4px;
+      font-size: clamp(24px, 4.5dvh, 36px);
+    }
+    section {
+      padding: 8px;
+    }
+    @media (max-height: 660px), (max-width: 350px) {
+      #hangar canvas {
+        width: 28px;
+      }
+      #offline,
+      a {
+        margin: 3px;
+      }
+      #rules select,
+      #stage,
+      #hand,
+      #wing,
+      #play {
+        padding: 6px;
+      }
+      p {
+        line-height: 1.35;
+      }
+    }
   </style>
   <main>
     <canvas width="360" height="640"></canvas>
     <header><span></span><button id="pause">Ⅱ</button></header>
     <button id="roll">迴旋</button>
     <section>
-      <small>RETRO ARCADE　02 · α 0.5</small>
+      <small>RETRO ARCADE　02 · α 0.6</small>
       <h1>蒼潮飛行隊</h1>
       <div id="offline">檢查離線資源中…</div>
+      <div id="rules">
+        <select id="mode" aria-label="遊戲模式">
+          <option value="story">五關生涯</option>
+          <option value="survival">無限生存</option>
+        </select>
+        <select id="difficulty" aria-label="難度">
+          <option>休閒</option>
+          <option selected>標準</option>
+          <option>困難</option>
+          <option>王牌</option>
+        </select>
+      </div>
       <select id="stage" aria-label="選擇戰場"></select>
       <div id="hangar" role="group" aria-label="出擊戰機"></div>
       <p></p>
       <button id="hand"></button><button id="wing"></button
-      ><button id="play">開始出擊</button><a href="../../">返回鋼鐵戰線</a>
+      ><button id="play">開始出擊</button
+      ><button id="leave" hidden>結束本局</button
+      ><a href="../../">返回鋼鐵戰線</a>
     </section>
   </main>
   <script type="module" src="./sky.ts"></script>
