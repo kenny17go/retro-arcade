@@ -871,7 +871,18 @@ function r(x: number, y: number, w: number, h: number, color: string) {
   c.fillStyle = color;
   c.fillRect(Math.round(x), Math.round(y), w, h);
 }
+const sprites=new Map<string,HTMLImageElement>();
+function sprite(name:string,px:number,py:number,w:number,h:number,flip=false,flash=false){
+ let img=sprites.get(name);
+ if(!img){img=new Image();img.src=import.meta.env.BASE_URL+name+".webp";sprites.set(name,img);}
+ if(!img.complete||!img.naturalWidth)return false;
+ const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+ c.save();c.translate(px,py);if(flip)c.rotate(Math.PI);if(flash)c.filter="brightness(1.8)";
+ c.drawImage(img,-dw/2,-dh/2,dw,dh);c.restore();return true;
+}
 function plane(px:number,py:number,enemy:boolean,size=1,flash=false,scout=false){
+ const name=enemy?"enemy-"+String(scout?6:1+stage%4).padStart(2,"0"):["player-red","player-blue","player-purple"][model];
+ if(sprite(name,px,py,48*size,48*size,enemy,flash))return;
   const kind=enemy?(scout?2:0):model;
   const paint=flash?"#fff":enemy?"#b88c62":fleet[model][2];
   c.save();c.translate(Math.round(px),Math.round(py));c.scale(size,enemy?-size:size);
@@ -1082,6 +1093,7 @@ function battlefield(){
  }
 }
 function groundUnit(e:E){
+ if(sprite("ground-"+String(e.turret?6+stage%3:e.ship===2?4:1+stage%3).padStart(2,"0"),e.x,e.y,e.turret?30:e.ship===2?44:26,e.turret?30:e.ship===2?92:50,false,!!e.flash))return;
   c.save();c.translate(Math.round(e.x),Math.round(e.y));
   if(e.turret){r(-13,-13,26,26,'#343d43');r(-10,-10,20,20,e.flash?'#fff':'#89949b');c.rotate(Math.atan2(y-e.y,x-e.x)-Math.PI/2);r(-7,-7,14,14,'#45565d');r(-3,0,6,22,'#c4cdd0');c.restore();return;}
   const big=e.ship===2, w=big?20:11,h=big?46:25;
@@ -1099,6 +1111,7 @@ function groundUnit(e:E){
   c.restore();
 }
 function helicopter(e:E){
+ if(sprite("enemy-"+String(7+stage%2).padStart(2,"0"),e.x,e.y,46,52,true,!!e.flash))return;
  c.save();c.translate(e.x,e.y);c.rotate(Math.PI);
  r(-5,-17,10,29,e.flash?'#fff':'#697d69');r(-3,-14,6,9,'#a6d8e1');
  r(-2,10,4,19,'#394b40');r(-8,25,16,3,'#899c83');
@@ -1133,6 +1146,7 @@ function draw() {
     else if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
     else {
       if (naval) warship(e);
+      else if (sprite('boss-'+String(stage+1).padStart(2,'0'),e.x,e.y,110,90,false,!!e.flash)) { /* retain module overlays and health bar */ }
       else if (stage >= 5)
         airframe(
           c,
