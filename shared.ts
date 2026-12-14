@@ -77,9 +77,9 @@ export function controls(
     if (!e.repeat && ["Escape", "KeyP"].includes(e.code)) pause();
   };
   window.onkeyup = (e) => keys.delete(e.code);
-  window.onblur = reset;
+  window.onblur = () => { reset(); pad.dataset.active = "-1"; };
   let finger = -1;
-  const knob = pad.firstElementChild as HTMLElement;
+  const paint = () => { pad.dataset.active = String(stick); };
   pad.onpointerdown = (e) => {
     if (finger !== -1) return;
     finger = e.pointerId;
@@ -97,15 +97,14 @@ export function controls(
       (stick === 0 ? y < 0 : stick === 1 ? x > 0 : stick === 2 ? y > 0 : x < 0)) {
       // Keep current direction near diagonal boundaries.
     } else stick = direction(x, y, 0.065);
-    let f = 27 / Math.max(0.27, Math.hypot(x, y));
-    knob.style.transform = "translate(" + x * f * 2 + "%," + y * f * 2 + "%)";
+    paint();
   }
   pad.onpointermove = drag;
   const release = (e: PointerEvent) => {
     if (e.pointerId === finger) {
       finger = -1;
       stick = -1;
-      knob.style.transform = "";
+      paint();
     }
   };
   pad.onlostpointercapture = pad.onpointerup = pad.onpointercancel = release;
