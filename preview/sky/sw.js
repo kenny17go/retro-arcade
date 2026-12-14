@@ -1,5 +1,5 @@
 
-const prefix='azure:'+self.registration.scope, key=prefix+'b031807135b7'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["./","icon.png","index.html","manifest.webmanifest","small.png","assets/index-ClwsN2SN.js"].map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))
+const prefix='azure:'+self.registration.scope, key=prefix+'7af63d5af07d'
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["./","icon.png","index.html","manifest.webmanifest","small.png","assets/index-Dg_tMR5Q.js"].map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()))
 self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreSearch:e.request.mode==="navigate"})).then(r=>r||fetch(e.request)))}

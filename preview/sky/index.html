@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<script type="module" crossorigin src="./assets/index-ClwsN2SN.js"></script>
+<script type="module" crossorigin src="./assets/index-Dg_tMR5Q.js"></script>
 
   <meta charset="utf-8" /><meta
     name="viewport"
@@ -348,13 +348,45 @@
         line-height: 1.35;
       }
     }
+    #supply {
+      margin: 4px 0 10px;
+      color: #a2fff3;
+      font-size: 14px;
+    }
+    #supply div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 7px;
+    }
+    #supply button {
+      padding: 9px 2px;
+      background: #0c2f46;
+      color: #ccedff;
+      border: 1px solid #51849c;
+    }
+    #supply [aria-pressed="true"] {
+      color: #ffdc81;
+      border-color: #ffdc81;
+      background: #304557;
+      box-shadow: inset 0 -3px #ffdc81;
+    }
+    section:has(#supply:not([hidden])) :is(#hand, #wing, a) {
+      display: none;
+    }
+    section.resupply :is(#rules, #hangar, #stage) {
+      display: none;
+    }
+    section.resupply {
+      background: #001626de;
+    }
   </style>
   <main>
     <canvas width="360" height="640"></canvas>
     <header><span></span><button id="pause">Ⅱ</button></header>
     <button id="roll">迴旋</button>
     <section>
-      <small>RETRO ARCADE　02 · α 0.6</small>
+      <small>RETRO ARCADE　02 · α 0.7</small>
       <h1>蒼潮飛行隊</h1>
       <div id="offline">檢查離線資源中…</div>
       <div id="rules">
@@ -372,6 +404,13 @@
       <select id="stage" aria-label="選擇戰場"></select>
       <div id="hangar" role="group" aria-label="出擊戰機"></div>
       <p></p>
+      <div id="supply" hidden>
+        <strong>下一戰補給 · 三選一</strong>
+        <div>
+          <button>火力<br />升一階</button><button>護盾<br />12 秒</button
+          ><button>僚機<br />20 秒</button>
+        </div>
+      </div>
       <button id="hand"></button><button id="wing"></button
       ><button id="play">開始出擊</button
       ><button id="leave" hidden>結束本局</button
