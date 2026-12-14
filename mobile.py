@@ -3,7 +3,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 import os,threading
 import tempfile,shutil
 tmp=tempfile.TemporaryDirectory()
-shutil.copytree('dist',tmp.name+'/retro-arcade/preview')
+shutil.copytree('dist',tmp.name+'/retro-arcade')
 os.chdir(tmp.name)
 s=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 threading.Thread(target=s.serve_forever,daemon=True).start()
@@ -14,7 +14,7 @@ with sync_playwright() as p:
   t=ctx.new_page()
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
-  t.goto('http://127.0.0.1:'+str(s.server_port)+'/retro-arcade/preview/')
+  t.goto('http://127.0.0.1:'+str(s.server_port)+'/retro-arcade/')
   t.evaluate('navigator.serviceWorker.ready.then(()=>true)')
   t.wait_for_selector('#offline.ready',timeout=4000)
   t.screenshot(path=f'/tmp/home{w}.png')

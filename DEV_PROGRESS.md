@@ -49,3 +49,8 @@ npm test、npm run build、五種首領 Chromium 繪製及六組尺寸離線重�
 ## Beta 1.5 · 遊戲說明
 僅更新 GitHub Pages /preview/，gh-pages c47c18e3312bed1f3ae5ac52234313768604aeb9。大廳與暫停選單可查閱鍵盤、觸控、手把、規則、道具、敵軍、首領、評分。依輸入裝置預選，鍵位表與設定同步，無更改遊戲規則或存檔。
 npm test、npm run build、mobile.py 六尺寸 Chromium 通過，涵蓋八頁切換、互換鍵位、暫停返回、離線重開說明。短橫向畫面可滑動右欄閱讀。待 iPhone Safari 與實體手把驗收。
+
+## 正式版 V1.0 與第二款遊戲
+使用者已確認上架。gh-pages 1f5437d 正式版位於 https://kenny17go.github.io/retro-arcade/ ，/preview/ 保留 Beta 1.5。npm test、build、六尺寸 mobile.py 通過，同一瀏覽器測試存檔承接、兩區離線重開成功。正式八檔線上核對通過。兩區共用同源 localStorage、獨立 SW 快取。主畫面獨立環境可能需要重建進度。
+第二款暫名蒼潮飛行隊 α 0.1，gh-pages 09557bd，https://kenny17go.github.io/retro-arcade/preview/sky/ 。sky/ 獨立 Canvas、TypeScript，沿用 shared.ts 音效與存檔，npm run build:sky 產生 sky-dist。直向相對拖曳、方向鍵、自動射擊、暫停、單關六波與首領。兩檔線上比對通過。Chromium 觸控開局、暫停、恢復、腳本方向鍵至首領、失敗重試通過。未驗證完整勝利及實機。下一步調整難度、道具與飛機畫面，再規劃遊戲大廳與獨立離線。未發布第二款正式版。
+部署注意：保留 gh-pages 根目錄、preview/ 與 preview/sky/ 三區。不要只用單一 dist 覆蓋整棵樹。

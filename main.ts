@@ -469,7 +469,7 @@ async function offlineStatus() {
         ),
       ];
       const keys = (await caches.keys()).filter((k) =>
-        k.startsWith("tank-beta-" + ready.scope),
+        k.startsWith("tank-release-" + ready.scope),
       );
       for (const key of keys) {
         const cache = await caches.open(key);
