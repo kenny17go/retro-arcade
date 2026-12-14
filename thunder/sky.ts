@@ -704,7 +704,7 @@ function step() {
   } else if (model === 1) {
     if (frame % 5 === 0) for(const n of power===3?[-1,0,1]:[0]) shots.push({x:x+n*10,y:y-20,dx:0,dy:-15,red:false,damage:power,laser:true});
   } else {
-    if(frame%9===0) for(let n=0;n<power;n++) shots.push({x:x+(n-(power-1)/2)*12,y:y-18,dx:(n-(power-1)/2)*3+Math.sin(frame*.19+n)*3,dy:-8,red:false,damage:2,homing:true});
+    if(frame%14===0) for(let n=0;n<power;n++) shots.push({x:x+(n-(power-1)/2)*12,y:y-18,dx:(n-(power-1)/2)*3+Math.sin(frame*.19+n)*3,dy:-8,red:false,damage:1,homing:true});
   }
   for (const e of enemies) {
     e.age++;
@@ -811,8 +811,8 @@ function step() {
   shots = shots.filter((b) => {
     if(b.homing){
       (b.trail??=[]).push({x:b.x,y:b.y});if(b.trail.length>6)b.trail.shift();
-      const target=enemies.filter(e=>e.hp>0&&e.y>-10&&e.y<640&&e.y<b.y+65).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
-      if(target){const angle=Math.atan2(target.y-b.y,target.x-b.x);b.dx=b.dx*.48+Math.cos(angle)*10*.52;b.dy=b.dy*.48+Math.sin(angle)*10*.52;}
+      const target=enemies.filter(e=>e.hp>0&&e.x>=24&&e.x<=336&&e.y>=75&&e.y<640&&e.y<b.y+35&&Math.hypot(e.x-b.x,e.y-b.y)<210).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
+      if(target){const angle=Math.atan2(target.y-b.y,target.x-b.x);b.dx=b.dx*.82+Math.cos(angle)*8*.18;b.dy=b.dy*.82+Math.sin(angle)*8*.18;}
     }
     b.x += b.dx;
     b.y += b.dy;
@@ -825,6 +825,7 @@ function step() {
       const e = enemies.find(
         (a) =>
           a.hp > 0 &&
+          (!b.homing || (a.y>=65 && a.x>=16 && a.x<=344)) &&
           Math.abs(a.x - b.x) <
             (a.ship
               ? a.ship === 2
