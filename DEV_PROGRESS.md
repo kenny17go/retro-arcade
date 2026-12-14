@@ -200,3 +200,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 十關背景素材製作完成
 第02–10關九張獨立720×1280 WebP已製作並驗證可解碼，完整ZIP共3,678,514 bytes，待使用者解壓上傳 thunder/public/。第一關已驗收。部分背景含固定地面車輛作為景物；捲動接縫、部署及實機仍待驗證。下一步機體、敵軍及Boss素材。
+
+### 十關背景部署完成
+使用者已上傳九張背景。核實 b8ac9f74 的 Retro Arcade 與 Thunder Alpha preview 均成功，thunder/public 與 gh-pages preview/thunder 十張 WebP 的 Git blob SHA 全數一致，合計 4,261,426 bytes。第02–10關實機顯示、接縫及幀率仍待驗證。下一階段玩家戰機、敵軍、Boss 美術；不發布正式版。
