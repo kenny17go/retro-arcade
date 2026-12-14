@@ -54,7 +54,15 @@ function evade() {
   shots = shots.filter((b) => !b.red);
   sound(2, 40);
 }
-roll.onclick = evade;
+// A secondary touch during steering does not produce a click.
+roll.onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  evade();
+};
+roll.onclick = (e) => {
+  if (e.detail === 0) evade();
+};
 const keys = new Set<string>();
 function overlay(name: string, msg: string, label: string) {
   panel.hidden = false;
@@ -526,7 +534,11 @@ function draw() {
       );
   }
   roll.disabled = cool > 0;
-  roll.textContent = cool ? "↻ " + Math.ceil(cool / 60) + "s" : "迴旋";
+  roll.textContent = spin
+    ? "旋轉中"
+    : cool
+      ? "↻ " + Math.ceil(cool / 60) + "s"
+      : "迴旋";
   hud.textContent =
     "♥ " +
     hp +
