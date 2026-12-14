@@ -652,6 +652,15 @@ function step() {
     scoreMusic(stage, true);
     enemies.push({ x: 180, y: -70, boss: true, hp: bossLife(), age: 0 });
   }
+  // Reinforcement formations between the six main waves.
+  if(frame<1800 && frame%300===145){
+    const count=stage<3?3:stage<7?4:5;
+    for(let i=0;i<count;i++) enemies.push({
+      x:180+(i-(count-1)/2)*58,lane:i-(count-1)/2,
+      y:-32-i*26,path:1+(wave+stage)%3,scout:i%2===0,
+      hp:2,boss:false,age:0
+    });
+  }
   frame++;
   if (escort > 0) escort--;
   items = items.filter((p) => {
