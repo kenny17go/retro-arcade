@@ -33,6 +33,7 @@ type E = P & {
   scout?: boolean;
   helicopter?: boolean;
   turret?: boolean;
+  modules?: number[];
   lane?: number;
   path?: number;
   flash?: number;
@@ -772,6 +773,8 @@ function step() {
             stage === 3 ? [-0.18, 0, 0.18] : [-0.6, -0.3, 0, 0.3, 0.6]
           ).map((d) => angle + d);
       }
+      if(e.boss && e.modules) angles=angles.filter((_,i)=>i%2===0?e.modules![0]>0||i===Math.floor(angles.length/2):e.modules![1]>0);
+      if(e.boss && !angles.length) angles=[angle];
       for (const dir of angles)
         shots.push({
           x: e.x,
@@ -819,6 +822,11 @@ function step() {
       );
       if (e) {
         e.hp = Math.max(0, e.hp - (b.damage ?? 1));
+        if (e.boss && !naval) {
+          const parts=e.modules ??= [Math.ceil(bossLife()*.18),Math.ceil(bossLife()*.18)];
+          const side=b.x<e.x-14?0:b.x>e.x+14?1:-1;
+          if(side>=0 && parts[side]>0){parts[side]=Math.max(0,parts[side]-(b.damage??1));if(!parts[side]){score+=500;sparks.push({x:e.x+(side?30:-30),y:e.y,t:28});sound(6,25);}}
+        }
         if (e.boss && !e.flash && frame % 3 === 0) sound(1, 10);
         e.flash = 4;
         if (!e.hp) {
@@ -1096,6 +1104,16 @@ function draw() {
           maps[stage][6],
         );
       else flagship(e);
+      if(!naval){
+        const parts=e.modules??[Math.ceil(bossLife()*.18),Math.ceil(bossLife()*.18)];
+        for(const side of [-1,1]){
+          const p=parts[side===-1?0:1],xx=e.x+side*30;
+          r(xx-10,e.y-9,20,19,p?"#26394b":"#28282c");
+          r(xx-7,e.y-6,14,12,p?"#d6b45d":"#51413d");
+          if(p){r(xx-3,e.y+4,6,14,"#9eb7c8");r(xx-10,e.y-14,20*p/Math.ceil(bossLife()*.18),3,"#ffb64c");}
+          else {r(xx-5,e.y-4,10,7,"#1b1d22");r(xx-2,e.y-3,4,4,"#ff6b32");}
+        }
+      }
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
       c.fillStyle = "#ffe9ac";
