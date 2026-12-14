@@ -1,11 +1,16 @@
 import { scoreMusic, silence } from "./music.ts";
 import { airframe, pattern, light } from "./worlds.ts";
 import "./menu.css";
-import { flightPoster } from "../flightPoster.ts";
-flightPoster(
-  document.querySelector<HTMLCanvasElement>("#cover")!.getContext("2d")!,
-  true,
-);
+const cover=document.querySelector<HTMLCanvasElement>("#cover")!;
+const cc=cover.getContext("2d")!;
+cc.save();cc.scale(cover.width/360,cover.height/240);
+const cr=(x:number,y:number,w:number,h:number,color:string)=>{cc.fillStyle=color;cc.fillRect(x,y,w,h);};
+cr(0,0,360,240,"#101a32");
+for(let k=0;k<12;k++)cr(0,k*14,360,14,["#15213b","#1d304b","#29435c","#39556c"][Math.min(3,Math.floor(k/3))]);
+for(let k=0;k<24;k++){const x=k*17,h=35+(k*37)%80;cr(x,240-h,15,h,"#172637");for(let y=244-h;y<235;y+=9)cr(x+3,y,8,3,k%3?"#537c8e":"#eab465");}
+function coverJet(x:number,y:number,scale:number){cc.save();cc.translate(x,y);cc.rotate(.65);cc.scale(scale,scale);const poly=(p:number[][],color:string)=>{cc.beginPath();p.forEach(([a,b],i)=>i?cc.lineTo(a,b):cc.moveTo(a,b));cc.closePath();cc.fillStyle=color;cc.fill();};for(const d of [-1,1]){cc.save();cc.scale(d,1);poly([[5,-14],[55,24],[48,35],[9,18]],"#172638");poly([[7,-10],[50,24],[45,30],[10,15]],"#a6b7c5");poly([[8,0],[38,23],[27,24],[10,14]],"#d64f45");poly([[7,15],[20,27],[17,40],[7,30]],"#64798e");cr(6,28,9,9,"#26384b");poly([[6,37],[15,37],[10,68]],"#ff8843");poly([[8,37],[13,37],[10,53]],"#d5faff");cc.restore();}poly([[0,-53],[9,-24],[10,25],[0,38],[-10,25],[-9,-24]],"#dce5eb");poly([[0,-34],[6,-17],[4,-4],[-4,-4],[-6,-17]],"#235c81");cr(-2,-26,3,12,"#9cecff");cc.restore();}
+coverJet(248,147,1.25);coverJet(320,64,.43);coverJet(88,192,.46);
+cc.restore();
 const home = document.querySelector("#home") as HTMLElement,
   flight = document.querySelector("#flight") as HTMLElement;
 const info = document.querySelector<HTMLDialogElement>("#info")!,
