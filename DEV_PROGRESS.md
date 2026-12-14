@@ -137,3 +137,6 @@ gh-pages 3a78dfe。僅更新 https://kenny17go.github.io/retro-arcade/preview/sk
 使用者提供標準難度第 10 關三星、9,970 分、12 連擊、零受損的通關截圖並同意發布。gh-pages f8233ea，正式入口 https://kenny17go.github.io/retro-arcade/sky/ ，大廳標示 10 關。沿用已通關預覽版的 JS、CSS 和同來源存檔，更新兩個離線快取。未改坦克、遊戲平衡或授權清單。
 本機 npm test、TypeScript、Vite 及 release_test.py 通過。Chromium 六尺寸排版、離線跨遊戲切換、配樂與 V0.7 存檔銜接通過。新增模擬 V0.8 存檔測試，離線從大廳進入確認第 10 關三星、9,970 分及最高 11,400 正確顯示。GitHub Pages 線上七個更新檔逐一比對一致。
 後續觀察 iOS 舊快取更新及鎖屏恢復。請保留網站資料，進度僅存在同一瀏覽器儲存區。
+
+## 03 雷霆之翼 Thunder Wings — Alpha 企劃
+2026-12-14：使用者要求暫維持鋼鐵戰線 V1.1 Beta，接續開發雷電風格原創遊戲。獨立 thunder-alpha 分支，保留正式兩款遊戲。暫定現代科幻縱向射擊、拖曳自動射擊、三主武器、兩副武器、炸彈、地空敵軍、多階段 Boss、生涯及生存、原創像素美術與 PWA。下一步研究 sky 共用架構及建立可玩 Alpha；目前僅企劃，未實作或部署。
