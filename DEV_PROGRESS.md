@@ -188,3 +188,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 城市素材整合
 新增 thunder-city.webp 圖片捲動及暗色覆層，圖片未載入時保留 cityDetail。素材須放 thunder/public/thunder-city.webp；二進位尚未上傳，接縫及實機未驗證。正式版不變。
+
+### 城市素材部署驗收
+使用者完成 WebP 上傳；807241c7 的 Retro Arcade 與 Thunder Alpha preview CI 均成功。待手機確認背景顯示、循環接縫與流暢度，再擴充其他美術。
