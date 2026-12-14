@@ -24,14 +24,40 @@ export function sound(k: number, v: number) {
   const a = audio.createOscillator(),
     gain = audio.createGain(),
     t = audio.currentTime;
-  a.type = k === 1 ? "sawtooth" : "square";
-  a.frequency.value = [220, 105, 490, 330][k];
-  a.frequency.exponentialRampToValueAtTime([49, 28, 980, 660][k], t + 0.12);
+  a.type = k === 6 || k === 5 || k === 1 ? "sawtooth" : "square";
+  a.frequency.value = [185, 105, 490, 330, 1250, 160, 92, 380, 720][k];
+  a.frequency.exponentialRampToValueAtTime(
+    [45, 28, 980, 660, 390, 32, 23, 86, 1080][k],
+    t + 0.12,
+  );
   gain.gain.value = v * 0.00065;
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + (k === 1 ? 0.26 : 0.14));
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    t + (k === 6 || k === 5 || k === 1 ? 0.26 : 0.14),
+  );
   a.connect(gain).connect(audio.destination);
   a.start();
   a.stop(t + 0.28);
+  if (k === 6 || k === 5 || k === 0) {
+    const n = audio.createBufferSource(),
+      b = audio.createBuffer(
+        1,
+        Math.floor(
+          audio.sampleRate * (k === 6 ? 0.42 : k === 0 ? 0.045 : 0.16),
+        ),
+        audio.sampleRate,
+      );
+    const data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++)
+      data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+    const filter = audio.createBiquadFilter(),
+      amp = audio.createGain();
+    filter.frequency.value = k === 0 ? 1800 : 720;
+    amp.gain.value = v * (k === 0 ? 0.001 : 0.004);
+    n.buffer = b;
+    n.connect(filter).connect(amp).connect(audio.destination);
+    n.start();
+  }
 }
 const keys = new Set<string>();
 export let stick = -1,

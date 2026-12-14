@@ -371,3 +371,56 @@ body:has(#game:not([hidden])) {
     right: calc(var(--mid) - var(--key) / 2);
   }
 }
+#offline {
+  font-size: 14px;
+  color: #ffc55a;
+  margin-top: 10px;
+}
+#offline.ready {
+  color: #72e5bc;
+}
+#hint {
+  margin: 4px 0;
+}
+header #offline {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  header {
+    flex-wrap: wrap;
+  }
+  header #offline {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-height: 330px) and (orientation: landscape) {
+  main {
+    padding: 3px 0;
+  }
+  header {
+    margin-bottom: 4px;
+  }
+  #art {
+    min-height: 216px;
+  }
+  article {
+    inset: 5%;
+  }
+  h1 {
+    font-size: 35px;
+    margin: 8px 0;
+  }
+  aside {
+    padding: 6px 12px;
+    gap: 3px;
+  }
+  aside h2 {
+    margin: 0;
+  }
+  aside select,
+  aside button,
+  aside .gold {
+    padding: 4px 8px;
+  }
+}

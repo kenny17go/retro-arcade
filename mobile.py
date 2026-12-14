@@ -1,17 +1,22 @@
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 import os,threading
-os.chdir('dist')
+import tempfile,shutil
+tmp=tempfile.TemporaryDirectory()
+shutil.copytree('dist',tmp.name+'/retro-arcade/preview')
+os.chdir(tmp.name)
 s=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--no-sandbox'])
  for w,h in [(932,279),(844,390),(667,375),(1024,768),(390,844),(1280,800)]:
-  t=b.new_page(viewport=dict(width=w,height=h),is_mobile=w!=1280,has_touch=w!=1280)
+  ctx=b.new_context(viewport=dict(width=w,height=h),is_mobile=w!=1280,has_touch=w!=1280)
+  t=ctx.new_page()
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
-  t.goto('http://127.0.0.1:'+str(s.server_port)+'/')
+  t.goto('http://127.0.0.1:'+str(s.server_port)+'/retro-arcade/preview/')
   t.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+  t.wait_for_selector('#offline.ready',timeout=4000)
   t.screenshot(path=f'/tmp/home{w}.png')
   t.click('#edit');t.click('#tools button:nth-child(7)')
   m=t.evaluate("localStorage.getItem('tank.custom')")
@@ -40,4 +45,10 @@ with sync_playwright() as p:
   t.click('#pause');t.click('dialog button:first-of-type')
   t.context.set_offline(True);t.reload();t.click('#go',timeout=3000)
   assert t.locator('#board').is_visible() and not errors,errors
-  print(w,h,'OK',flush=True);t.close()
+  ctx=t.context;url=t.url;t.close()
+  fresh=ctx.new_page()
+  fresh.goto(url+'?v=1.2',timeout=5000)
+  fresh.wait_for_selector('#offline.ready',timeout=4000)
+  fresh.click('#go',timeout=3000);fresh.wait_for_timeout(300)
+  assert fresh.locator('#board').is_visible() and '1P' in fresh.locator('#hud').inner_text()
+  print(w,h,'OK offline reload and new tab',flush=True);ctx.close()

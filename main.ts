@@ -22,6 +22,20 @@ const prefs = read("tank.v1", {
   max: 1,
   log: [] as string[],
 });
+const badges = read<Record<string, number>>("tank.medals", {});
+const badgeKey = (n: number) =>
+  [mode.selectedIndex, diff.selectedIndex, n].join("/");
+function refreshBadges() {
+  Array.from(level.options).forEach(
+    (o, i) =>
+      (o.textContent =
+        "第 " +
+        (i + 1) +
+        " 關 / 50 " +
+        "★".repeat(badges[badgeKey(i + 1)] || 0)),
+  );
+}
+diff.onchange = refreshBadges;
 const persist = () => save("tank.v1", prefs);
 mode.selectedIndex = prefs.mode;
 diff.selectedIndex = prefs.diff;
@@ -48,11 +62,12 @@ function menu() {
   hint();
 }
 function hint() {
+  refreshBadges();
   $("stageRow").style.display = mode.selectedIndex >= 3 ? "none" : "flex";
   $("hint").textContent =
     mode.selectedIndex === 1
       ? "同機雙人需鍵盤或第二支手把。WASD ＋ 空白鍵　／　方向鍵 ＋ Enter，可在設定互換。"
-      : "守住 ◆ 基地，清除所有敵軍。拾取 ★ 升級、◇ 護盾、＋ 修復。手機建議橫向遊玩。";
+      : "守住 ◆ 基地，清除所有敵軍。拾取 ★ 升級、◇ 護盾、＋ 修復。6 秒內連續擊破可加分，基地與全隊無傷可得三星。";
 }
 mode.onchange = hint;
 function popup(title: string, html: string, actions: [string, () => void][]) {
@@ -127,10 +142,12 @@ function start(n: number, score = 0) {
     prefs.mode,
     prefs.mode === 4 ? custom : map(seed),
   );
+  view.clear();
   g.level = n;
   g.score = score;
   g.fx = (p, k) => {
     view.fx(p, k);
+    if (k === 5) navigator.vibrate?.(35);
     sound(k, prefs.volume);
   };
   sound(3, prefs.volume);
@@ -173,6 +190,11 @@ document.onvisibilitychange = () => {
 function finish(a: Game) {
   const win = a.result === "win",
     more = win && (a.mode === 3 || (a.mode !== 4 && a.level < 50));
+  if (win && a.mode < 3) {
+    const key = badgeKey(a.level);
+    badges[key] = Math.max(badges[key] || 0, a.medals);
+    save("tank.medals", badges);
+  }
   prefs.high = Math.max(prefs.high, a.score);
   if (more && a.mode < 3) prefs.max = Math.max(prefs.max, a.level + 1);
   prefs.log.unshift(
@@ -191,7 +213,23 @@ function finish(a: Game) {
   const proceed = () => start(a.level + 1, a.score);
   popup(
     win ? (more ? "防守成功" : "任務完成") : "任務失敗",
-    "<p>第 " + a.level + " 關　擊破 " + a.kills + "　分數 " + a.score + "</p>",
+    (win && a.mode < 3
+      ? "<strong style='color:#ffc14f'>" +
+        "★".repeat(a.medals) +
+        "☆".repeat(3 - a.medals) +
+        "</strong>"
+      : "") +
+      "<p>第 " +
+      a.level +
+      " 關　擊破 " +
+      a.kills +
+      "　分數 " +
+      a.score +
+      "<br>抵銷 " +
+      a.blocks +
+      " 次　最高連擊 " +
+      a.bestCombo +
+      "</p>",
     [
       [more ? "下一關" : "重新挑戰", more ? proceed : () => start(a.level)],
       ["回大廳", menu],
@@ -270,10 +308,16 @@ function frame(t: number) {
     if (next) next.update();
     else if (g && !paused && !g.result) {
       g.step([input(0, prefs.swap), input(1, prefs.swap)]);
-      if (g.result) finish(g);
+      if (g.result) {
+        const ended = g;
+        next = new Ticker(27, () => {
+          next = undefined;
+          finish(ended);
+        });
+      }
     }
   }
-  if (g && !paused && !g.result) {
+  if (g && !paused && !modal.open) {
     view.draw(g.m, g);
     const split =
       $("game").classList.contains("touch") &&
@@ -301,8 +345,53 @@ function frame(t: number) {
 }
 menu();
 requestAnimationFrame(frame);
-if ("serviceWorker" in navigator && import.meta.env.PROD)
-  navigator.serviceWorker.register("./sw.js");
+async function offlineStatus() {
+  const label = $("offline");
+  try {
+    if (!("serviceWorker" in navigator) || !import.meta.env.PROD) throw Error();
+    const reg = await navigator.serviceWorker.register("./sw.js", {
+      updateViaCache: "none",
+    });
+    const check = async () => {
+      const ready = await navigator.serviceWorker.ready;
+      const resources = [
+        "./",
+        "./index.html",
+        "./icon.png",
+        "./small.png",
+        "./manifest.webmanifest",
+        ...Array.from(
+          document.querySelectorAll("script[src],link[rel=stylesheet]"),
+          (e) => e.getAttribute("src") || e.getAttribute("href")!,
+        ),
+      ];
+      const keys = (await caches.keys()).filter((k) =>
+        k.startsWith("tank-beta-" + ready.scope),
+      );
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        if (
+          (await Promise.all(resources.map((f) => cache.match(f)))).every(
+            Boolean,
+          )
+        ) {
+          label.className = "ready";
+          label.textContent = "● 已可離線遊玩";
+          return;
+        }
+      }
+      label.className = "";
+      label.textContent = "請連線重新開啟，完成離線更新";
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      check().catch(() => {});
+    });
+    await check();
+  } catch {
+    label.textContent = "離線功能尚未就緒，請連線重試";
+  }
+}
+void offlineStatus();
 
 // iOS embedded browsers can interpret consecutive taps on the gutters as zoom.
 const surface = $("game");

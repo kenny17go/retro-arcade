@@ -27,3 +27,10 @@ GitHub Actions 頁面實查成功，#1 (4a5703a，49213686924) 11 秒、#2 (7e2f
 
 ## GitHub Pages Beta 預覽
 https://kenny17go.github.io/retro-arcade/preview/ 已上線。gh-pages 分支 53d46d759ebd6da83f5b3e67f7eff47b8e1067c4 僅發布 preview/ 靜態成品並保留 noindex，公開免登入。Pages 部署 #1 (49220618542)。npm test、npm run build 通過。未登入 GET 200，線上 8 個檔案逐一比對與 dist 一致。自動瀏覽器直連回 ERR_EMPTY_RESPONSE，待 iPhone Safari 實玩。新網域不會讀取舊私人站存檔。後續更新需另同步 gh-pages 的 preview/，main 工作流僅建置。未升正式版。
+
+## Beta 1.2 · GitHub Pages /preview/
+僅同步 GitHub Pages，gh-pages e6a1a68ea36c0404eaf17588f1352a636e15d5bc。保留 1.1 戰場大小、碰撞範圍、三點生命及原存檔。
+- 敵我子彈半幀檢查、一對一抵銷，藍白火花。坦克外觀 +15%，子彈 12→14，履帶、後座、受擊閃色、重甲血格、護盾、爆炸煙塵和分層音效。受擊無敵 48 幀，支援裝置有震動。
+- 六秒連擊每階加 50 分、單次上限加 200，受傷重算。生涯通關一星、基地無損二星、再加全隊無傷三星；依模式、難度、關卡分別保存最高星數。
+- 大廳讀取快取後顯示離線狀態，更新後重開可載入。npm test、npm run build 通過。mobile.py 在本機相同子路徑 Chromium 六尺寸均通過斷網重載與離線關頁重開，包含 5 組觸控，未代表 Safari 實機。
+- 下一步在 iPhone Safari 加入主畫面後連線開一次，確認 BETA 1.2 和已可離線遊玩，再飛航模式重啟。驗收連射抵銷是否過強、受擊辨識與後段三星難度，未升正式版。

@@ -67,12 +67,75 @@ console.log(
 g = new Game(1, 1, 2, blank());
 g.spawn = 999;
 g.units.push(tank(139, -1));
+g.step();
+assert(g.shots.some((s) => s.bad));
+assert(g.shots.some((s) => !s.bad));
 run(g, 30);
 assert(g.units[1].y < 13);
-assert(g.shots.some((s) => s.bad));
+assert.equal(g.blocks, 1);
 assert(g.shots.some((s) => !s.bad));
 let calls = 0;
 const tick = new Ticker(180, () => calls++);
 for (let i = 0; i < 200; i++) tick.update();
 assert.equal(calls, 1);
 console.log("Enemy and ally AI + transition timer OK");
+const bullet = (x, y, bad = false, d = bad ? 3 : 1) => ({
+  x,
+  y,
+  bad,
+  d,
+  power: 1,
+});
+g = init();
+g.shots = [bullet(5, 5), bullet(5.3, 5, true)];
+g.step();
+assert.equal(g.blocks, 1);
+assert.equal(g.shots.length, 0);
+g.shots = [bullet(5, 5), bullet(5.3, 5, false, 3)];
+g.step();
+assert.equal(g.shots.length, 2);
+g.shots = [bullet(5, 5), bullet(5.3, 5, true), bullet(5.3, 5, true)];
+g.step();
+assert.equal(g.shots.length, 1);
+g = init();
+let player = g.units[0];
+function incoming() {
+  g.shots = [bullet(7.2, 13, true)];
+  g.step();
+}
+incoming();
+assert.equal(player.hp, 3);
+player.shield = 0;
+incoming();
+assert.equal(player.hp, 2);
+assert.equal(player.shield, 48);
+run(g, 46);
+incoming();
+assert.equal(player.hp, 2);
+incoming();
+assert.equal(player.hp, 1);
+g = init();
+function kill() {
+  let v = tank(110, -1);
+  v.cd = 99;
+  g.units.push(v);
+  g.shots = [bullet(4.8, 5)];
+  g.step();
+}
+kill();
+kill();
+assert.equal(g.score, 250);
+assert.equal(g.bestCombo, 2);
+run(g, 361);
+kill();
+assert.equal(g.combo, 1);
+g.left = 0;
+g.step();
+assert.equal(g.medals, 3);
+g.hits++;
+assert.equal(g.medals, 2);
+g.base--;
+assert.equal(g.medals, 1);
+console.log(
+  "Interception, friendly overlap, shield duration, combo expiry, medals OK",
+);

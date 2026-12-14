@@ -116,7 +116,12 @@ export function renderer(canvas: HTMLCanvasElement) {
   };
   const particles: (Point & { life: number; type: number })[] = [];
   function fx(p: Point, type: number) {
-    particles.push({ x: p.x, y: p.y, life: type === 0 ? 5 : 22, type });
+    particles.push({
+      x: p.x,
+      y: p.y,
+      life: type === 0 ? 5 : type === 6 ? 32 : type === 4 ? 11 : 22,
+      type,
+    });
   }
   function vehicle(u: Tank) {
     const f =
@@ -129,23 +134,30 @@ export function renderer(canvas: HTMLCanvasElement) {
     c.translate(Math.round(u.x * 48) + 24, Math.round(u.y * 48) + 24);
     c.rotate((u.d * Math.PI) / 2);
     if (u.shield > 0) {
-      c.strokeStyle = "#8ff7ff";
-      c.lineWidth = 2;
+      c.fillStyle = "#29cdff38";
       c.beginPath();
-      c.arc(0, 0, 23, 0, 7);
+      c.arc(0, 0, 27, 0, 7);
+      c.fill();
+      c.setLineDash([10, 4]);
+      c.lineDashOffset = -u.shield;
+      c.strokeStyle = "#8ff7ff";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, 26, 0, 7);
       c.stroke();
     }
+    c.scale(1.15, 1.15);
     r(-19, -17, 38, 38, "#0b1220");
     for (const x of [-18, 10])
-      for (let j = -16; j < 18; j += 6) {
+      for (let j = -17 + Math.floor(u.tread); j < 18; j += 6) {
         r(x, j, 8, 4, "#596372");
         r(x, j, 7, 2, "#93a2aa");
       }
     r(-12, -17, 24, 33, f);
     r(-12, 10, 24, 6, "#0006");
     r(-9, -12, 18, 22, "#20222c");
-    r(-5, -25, 10, 21, "#131b26");
-    r(-3, -24, 6, 17, f);
+    r(-5, -25 + u.recoil, 10, 21, "#131b26");
+    r(-3, -24 + u.recoil, 6, 17, f);
     r(-8, -8, 16, 15, f);
     r(-7, -8, 13, 3, "#fff9");
     r(-4, -3, 8, 7, "#333947");
@@ -153,7 +165,18 @@ export function renderer(canvas: HTMLCanvasElement) {
     r(5, -16, 5, 3, "white");
     if (u.kind === 2 || u.star >= 2)
       for (let x of [-15, 11]) r(x, -14, 4, 24, f);
+    if (u.flash > 0) r(-18, -17, 36, 36, u.id < 0 ? "#ffffffcd" : "#ff3128cb");
     c.restore();
+    if (u.id < 0 && u.kind >= 2) {
+      for (let j = 0; j < (u.kind === 2 ? 3 : 2); j++)
+        r(
+          u.x * 48 + 9 + j * 11,
+          u.y * 48 + 41,
+          9,
+          5,
+          j < u.hp ? "#fff3ad" : "#332a39",
+        );
+    }
   }
   function draw(m: number[], g?: Game) {
     for (let i = 0; i < 315; i++) {
@@ -230,31 +253,86 @@ export function renderer(canvas: HTMLCanvasElement) {
     for (const s of g.shots) {
       let x = s.x * 48 + 24,
         y = s.y * 48 + 24;
-      r(x - 6, y - 6, 12, 12, s.bad ? "#ff5243" : "#ffbb35");
+      r(x - 10, y - 10, 20, 20, s.bad ? "#ff4a4a40" : "#ffcc3240");
+      r(x - 7, y - 7, 14, 14, s.bad ? "#ff5243" : "#ffbb35");
       r(x - 3, y - 3, 6, 6, "white");
     }
     for (const p of particles) {
       if (p.life <= 0) continue;
-      let z = 22 - p.life;
-      for (let j = 0; j < 8; j++) {
-        const a = p.type === 0 ? 6 : z * 1.5;
+      const k = p.type,
+        x = p.x * 48 + 24,
+        y = p.y * 48 + 24;
+      const z = (k === 0 ? 5 : k === 6 ? 32 : k === 4 ? 11 : 22) - p.life--;
+      c.save();
+      if (k === 5 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        c.fillStyle = "rgba(255,40,20," + (0.16 * p.life) / 22 + ")";
+        c.fillRect(0, 0, 1008, 720);
+      }
+      if (k === 6 || k === 0) {
+        const radius = k === 6 ? Math.min(31, 11 + z * 3) : 9 - z;
+        if (z < 13)
+          for (let j = 0; j < 3; j++) {
+            const size = radius * (1 - j * 0.27);
+            r(
+              x - size,
+              y - size * 0.65,
+              2 * size,
+              size * 1.3,
+              ["#e94b22", "#ffb92e", "#fff6cd"][j],
+            );
+            r(
+              x - size * 0.65,
+              y - size,
+              size * 1.3,
+              2 * size,
+              ["#e94b22", "#ffb92e", "#fff6cd"][j],
+            );
+          }
+      }
+      c.globalAlpha = Math.min(1, p.life / 8);
+      for (let j = 0; j < (k === 6 ? 16 : 8); j++) {
+        const a = j * 2.4,
+          dist =
+            (4 + z * (k === 6 ? 2.2 : k === 4 ? 2.6 : 1.35)) *
+            (1 - (j % 3) * 0.12);
+        const smoke = k === 6 && z > 12,
+          size = smoke ? 14 : k === 4 ? 5 : 7;
         r(
-          p.x * 48 + 19 + Math.cos(j * 0.785) * a,
-          p.y * 48 + 19 + Math.sin(j * 0.785) * a,
-          9,
-          9,
-          p.type === 2
-            ? "#74ffbe"
-            : z < 8
-              ? "#ffda73"
-              : z < 14
-                ? "#ff6736"
-                : "#9eacb888",
+          x + Math.cos(a) * dist - size / 2,
+          y + Math.sin(a) * dist - size / 2 - (smoke ? z * 0.65 : 0),
+          size,
+          size,
+          smoke
+            ? "#99a6af8a"
+            : k === 8
+              ? "#69dfff"
+              : k === 4
+                ? j % 2
+                  ? "#fff"
+                  : "#6be7ff"
+                : k === 2
+                  ? "#74ffbe"
+                  : z < 6
+                    ? "#fff4af"
+                    : z < 13
+                      ? "#ff8235"
+                      : "#967667",
         );
       }
-      p.life--;
+      c.restore();
     }
     while (particles.length && particles[0].life <= 0) particles.shift();
+    if (g.combo > 1 && g.time <= g.until && !g.result) {
+      r(416, 10, 176, 40, "#0a1425df");
+      stamp("連擊 ×" + g.combo, 504, 29, "#ffd769");
+      r(416, 49, (176 * (g.until - g.time)) / 360, 4, "#ff9747");
+    }
   }
-  return { draw, fx };
+  return {
+    draw,
+    fx,
+    clear: () => {
+      particles.length = 0;
+    },
+  };
 }

@@ -55,6 +55,9 @@ export function tank(i: number, id: number, kind = 0) {
     d: id < 0 ? 2 : 0,
     hp: id < 0 ? [1, 1, 3, 2][kind] : 3,
     cd: 0,
+    flash: 0,
+    recoil: 0,
+    tread: 0,
     shield: id < 0 ? 0 : 130,
     star: 0,
     ice: 0,
@@ -79,6 +82,35 @@ export class Game {
   result = "";
   spawn = 0;
   kills = 0;
+  hits = 0;
+  blocks = 0;
+  combo = 0;
+  bestCombo = 0;
+  until = 0;
+  get medals() {
+    if (this.result !== "win") return 0;
+    return this.base !== 5 - this.diff ? 1 : this.hits ? 2 : 3;
+  }
+  // Resolve opposing shots at half-frame intervals, retaining one-to-one impacts.
+  intercept() {
+    const gone = new Set<Shot>();
+    for (const a of this.shots) {
+      if (gone.has(a)) continue;
+      const b = this.shots.find(
+        (v) =>
+          v.bad !== a.bad &&
+          !gone.has(v) &&
+          Math.abs(v.x - a.x) < 0.29 &&
+          Math.abs(v.y - a.y) < 0.29,
+      );
+      if (!b) continue;
+      gone.add(a);
+      gone.add(b);
+      this.blocks++;
+      this.fx({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, 4);
+    }
+    if (gone.size) this.shots = this.shots.filter((s) => !gone.has(s));
+  }
   fx = (p: Point, type: number) => {};
   constructor(level = 1, diff = 1, mode = 0, m = map(level)) {
     this.level = level;
@@ -165,6 +197,8 @@ export class Game {
         old = u.d;
       const cmd = auto ? this.bot(u) : input[u.id] || { d: -1, fire: false };
       u.shield--;
+      u.flash = Math.max(0, u.flash - 1);
+      u.recoil = Math.max(0, u.recoil - 1);
       u.cd--;
       if (cmd.d >= 0 && this.m[idx(u.x, u.y)] === 5) u.ice = 15;
       if (cmd.d >= 0 || u.ice-- > 0) {
@@ -174,8 +208,10 @@ export class Game {
             (0.76 + this.diff * 0.14 + this.level * 0.005)
           : 0.063;
         const p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
-        if (this.free(p, u)) Object.assign(u, p);
-        else if (
+        if (this.free(p, u)) {
+          Object.assign(u, p);
+          u.tread = (u.tread + speed * 42) % 6;
+        } else if (
           auto &&
           this.m[idx(u.x, u.y) + D[u.d]] !== 1 &&
           this.m[idx(u.x, u.y) + D[u.d]] !== 6
@@ -195,7 +231,8 @@ export class Game {
         u.cd = bad
           ? Math.max(38, 119 - this.diff * 15 - this.level) + randomInt(0, 34)
           : 19 - u.star * 3;
-        this.fx(u, 0);
+        u.recoil = 6;
+        this.fx(advance(u.x, u.y, u.d, 0.55, false), 0);
       }
       if (!bad)
         this.drops = this.drops.filter((p) => {
@@ -208,39 +245,55 @@ export class Game {
           return false;
         });
     }
-    this.shots = this.shots.filter((s) => {
-      Object.assign(s, advance(s.x, s.y, s.d, s.bad ? 0.126 : 0.21, false));
-      if (s.x < -0.5 || s.y < -0.5 || s.x >= 20.5 || s.y >= 14.5) return false;
-      const i = idx(s.x, s.y),
-        t = this.m[i];
-      if (t === 1 || t === 2 || t === 6) {
-        if (t === 1) this.m[i] = 0;
-        if (t === 6 && s.bad) this.base -= s.power;
-        this.fx(s, 1);
-        return false;
-      }
-      const u = this.units.find(
-        (v) => v.id < 0 !== s.bad && hit(rect(v), rect(s, 0.09)),
-      );
-      if (!u) return true;
-      if (u.shield <= 0) {
-        u.hp -= s.power;
-        this.fx(u, 1);
-        if (u.hp <= 0) {
-          this.units.splice(this.units.indexOf(u), 1);
-          if (s.bad === false) {
-            this.score += 100 + u.kind * 50;
-            if (++this.kills % 2 === 0)
-              this.drops.push({
-                x: u.x,
-                y: u.y,
-                type: (this.kills / 2 - 1) % 3,
-              });
+    for (let sub = 0; sub < 2; sub++) {
+      this.shots = this.shots.filter((s) => {
+        Object.assign(s, advance(s.x, s.y, s.d, s.bad ? 0.063 : 0.105, false));
+        if (s.x < -0.5 || s.y < -0.5 || s.x >= 20.5 || s.y >= 14.5)
+          return false;
+        const i = idx(s.x, s.y),
+          t = this.m[i];
+        if (t === 1 || t === 2 || t === 6) {
+          if (t === 1) this.m[i] = 0;
+          if (t === 6 && s.bad) this.base -= s.power;
+          this.fx(s, t === 6 && s.bad ? 5 : 1);
+          return false;
+        }
+        return true;
+      });
+      this.intercept();
+      this.shots = this.shots.filter((s) => {
+        const u = this.units.find(
+          (v) => v.id < 0 !== s.bad && hit(rect(v), rect(s, 0.09)),
+        );
+        if (!u) return true;
+        if (u.shield <= 0) {
+          u.hp -= s.power;
+          u.flash = 9;
+          if (s.bad) {
+            this.hits++;
+            this.combo = 0;
           }
-        } else if (s.bad) u.shield = 90;
-      }
-      return false;
-    });
+          this.fx(u, u.hp <= 0 ? 6 : s.bad ? 5 : 7);
+          if (u.hp <= 0) {
+            this.units.splice(this.units.indexOf(u), 1);
+            if (s.bad === false) {
+              this.combo = this.time <= this.until ? this.combo + 1 : 1;
+              this.until = this.time + 360;
+              this.bestCombo = Math.max(this.combo, this.bestCombo);
+              this.score +=
+                100 + u.kind * 50 + Math.min(4, this.combo - 1) * 50;
+              if (++this.kills % 2 === 0)
+                this.drops.push({
+                  x: u.x,
+                  y: u.y,
+                  type: (this.kills / 2 - 1) % 3,
+                });
+            }
+          } else if (s.bad) u.shield = 48;
+        } else this.fx(s, 8);
+        return false;
+      });
+    }
     if (this.base <= 0 || !this.units.some((v) => v.id >= 0))
       this.result = "lose";
     else if (!this.left && !this.units.some((v) => v.id < 0))
