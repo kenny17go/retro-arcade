@@ -700,7 +700,7 @@ function step() {
   if (frame % 24 === 0) sound(0, 7);
   if(frame%45===0) for(const d of [-1,1]) shots.push({x:x+d*17,y:y+3,dx:d*1.3,dy:-6,red:false,damage:2,homing:spread});
   if (model === 0) {
-    if (frame % 8 === 0) for(let n=-power;n<=power;n++) shots.push({x:x+n*5,y:y-18,dx:n*1.15,dy:-9,red:false});
+    if (frame % 10 === 0) for(let i=0;i<power+2;i++){const n=i-(power+1)/2;shots.push({x:x+n*5,y:y-18,dx:n*1.15,dy:-9,red:false});}
   } else if (model === 1) {
     if (frame % 5 === 0) for(const n of power===3?[-1,0,1]:[0]) shots.push({x:x+n*10,y:y-20,dx:0,dy:-15,red:false,damage:power,laser:true});
   } else {
