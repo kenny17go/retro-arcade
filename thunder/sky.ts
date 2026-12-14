@@ -62,7 +62,7 @@ let leftPilot = read("thunder.leftPilot", false);
 function handLabel() {
   roll.classList.toggle("right", leftPilot);
   hand.textContent =
-    (leftPilot ? "左手操控 · 右下迴旋" : "右手操控 · 左下迴旋") + "　⇄";
+    (leftPilot ? "左手操控 · 右下炸彈" : "右手操控 · 左下炸彈") + "　⇄";
 }
 handLabel();
 hand.onclick = () => {
@@ -70,6 +70,7 @@ hand.onclick = () => {
   save("thunder.leftPilot", leftPilot);
   handLabel();
 };
+let bombs = 3;
 let spread = read("thunder.wide", false),
   power = 1,
   spin = 0,
@@ -85,9 +86,11 @@ wing.onclick = () => {
   wingLabel();
 };
 function evade() {
-  if (state !== "run" || cool) return;
+  if (state !== "run" || cool || bombs<=0) return;
+  bombs--;
+  for(const e of enemies) if(e.hp>1) e.hp=Math.max(1,e.hp-(e.boss?35:8));
   spin = 66;
-  cool = 600;
+  cool = 90;
   guard = Math.max(guard, 66);
   shots = shots.filter((b) => !b.red);
   sound(2, 40);
@@ -157,7 +160,7 @@ function offer() {
   supply.hidden = false;
   const full = endless && power === 3;
   supply.querySelector("button")!.innerHTML = full
-    ? "迴旋<br>立即充能"
+    ? "炸彈<br>立即充能"
     : "火力<br>升一階";
   pick(full ? 1 : 0);
 }
@@ -326,7 +329,7 @@ function lobby() {
       `
   <span class="tips">
     <b>移動</b><span>拖曳或使用方向鍵，自動連射</span>
-    <b>迴旋</b><span>第二指輕點或按空白鍵清彈</span>
+    <b>炸彈</b><span>第二指輕點或按空白鍵清彈</span>
     <b>道具</b><span class="items"><span><i>P</i> 升級</span><span><i>W</i> 僚機</span><span><i>＋</i> 修復</span></span>
   </span>`,
     "開始出擊",
@@ -399,6 +402,7 @@ play.addEventListener("click", () => {
     finale = upgrade = 0;
     power = 1;
     spin = cool = 0;
+    bombs = 3;
     wrecks = [];
     items = [];
     bank = escort = kills = 0;
@@ -645,7 +649,9 @@ function step() {
     p.y += 1.65;
     p.x += Math.max(-1.6, Math.min(1.6, (x - p.x) / 60));
     if (Math.hypot(p.x - x, p.y - y) < 32) {
-      if (p.label === "+") hp = Math.min(4, hp + 1);
+      if (p.label === "B") bombs=Math.min(5,bombs+1);
+      else if (p.label === "R" || p.label === "L" || p.label === "H") { choose(["R","L","H"].indexOf(p.label)); }
+      else if (p.label === "+") hp = Math.min(4, hp + 1);
       else if (p.label === "P") {
         if (power < 3) upgrade = 60;
         power = Math.min(3, power + 1);
@@ -666,6 +672,7 @@ function step() {
         red: false,
       });
   if (frame % 24 === 0) sound(0, 7);
+  if(frame%45===0) for(const d of [-1,1]) shots.push({x:x+d*17,y:y+3,dx:d*1.3,dy:-6,red:false,damage:2,homing:spread});
   if (model === 0) {
     if (frame % 8 === 0) for(let n=-power;n<=power;n++) shots.push({x:x+n*5,y:y-18,dx:n*1.15,dy:-9,red:false});
   } else if (model === 1) {
@@ -821,7 +828,7 @@ function step() {
             items.push({
               x: e.x,
               y: e.y,
-              label: ["P", "W", "+"][Math.floor(kills / 3 - 1) % 3],
+              label: ["P", "R", "L", "H", "B", "+", "W"][Math.floor(kills / 3 - 1) % 7],
             });
           streak();
           score += e.ship ? 300 * e.ship : e.boss ? 2000 : 100;
@@ -1228,8 +1235,8 @@ function draw() {
   if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
     if (b.damage) {
-      r(b.x - 6, b.y - 6, 12, 29, "#a466ff99");
-      r(b.x - 4, b.y - 6, 8, 21, "#e7beff");
+      r(b.x - 6, b.y - 6, 12, 29, b.homing?"#a466ff99":"#32baff99");
+      r(b.x - 4, b.y - 6, 8, 21, b.homing?"#e7beff":"#a8faff");
       r(b.x - 2, b.y - 4, 4, 15, "white");
       continue;
     }
@@ -1239,7 +1246,7 @@ function draw() {
       b.y - 4,
       8,
       b.red ? 8 : 14,
-      b.red ? "#ff3349" : model === 1 ? "#ffbf40" : "#67ffff",
+      b.red ? "#ff3349" : model === 0 ? "#ff5840" : "#67ffff",
     );
     r(b.x - 2, b.y - 2, 4, b.red ? 4 : 10, "#fffad8");
   }
@@ -1288,7 +1295,7 @@ function draw() {
     r(77, 254, 206, 38, "#07192de6");
     c.font = "bold 17px system-ui";
     c.fillStyle = "#ffcd77";
-    c.fillText("玄潮艦現身 · 迴旋就緒", 91, 279);
+    c.fillText("玄潮艦現身 · 炸彈就緒", 91, 279);
   }
   if (state === "run") {
     c.font = "bold 13px system-ui";
@@ -1323,12 +1330,12 @@ function draw() {
     );
     c.restore();
   }
-  roll.disabled = cool > 0;
+  roll.disabled = cool > 0 || bombs===0;
   roll.textContent = spin
     ? "旋轉中"
     : cool
       ? "↻ " + Math.ceil(cool / 60) + "s"
-      : "迴旋";
+      : "炸彈 ×"+bombs;
   hud.textContent =
     "♥ " +
     hp +
