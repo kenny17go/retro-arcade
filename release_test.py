@@ -35,7 +35,20 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.close()
     t=ctx.new_page()
     t.goto(url+'sky/')
-    t.tap('a')
+    for w,h in [(390,844),(430,726),(375,667),(320,568),(1024,768),(1280,800)]:
+        t.set_viewport_size(dict(width=w,height=h))
+        a,b=[i.bounding_box() for i in t.locator('.games a').all()]
+        assert a['y']==b['y'] and a['x']+a['width']<b['x'] and b['x']+b['width']<=w
+        assert t.locator('.games').evaluate('e=>e.scrollWidth<=e.clientWidth')
+        if w==390:t.screenshot(path='/tmp/sky390.png')
+    t.set_viewport_size(dict(width=390,height=844))
+    t.tap('.games a:last-child')
+    t.wait_for_selector('#go')
+    assert t.url==url+'tank.html'
+    t.tap('.games a:last-child')
+    t.wait_for_selector('#play')
+    assert t.url==url+'sky/'
+    t.tap('.games a:first-child')
     t.wait_for_selector('#sky')
     t.tap('#sky')
     t.tap('#play')

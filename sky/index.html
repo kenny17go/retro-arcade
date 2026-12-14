@@ -369,7 +369,7 @@
       background: #304557;
       box-shadow: inset 0 -3px #ffdc81;
     }
-    section:has(#supply:not([hidden])) :is(#hand, #wing, a) {
+    section:has(#supply:not([hidden])) :is(#hand, #wing, .games) {
       display: none;
     }
     section.resupply :is(#rules, #hangar, #stage) {
@@ -377,6 +377,48 @@
     }
     section.resupply {
       background: #001626de;
+    }
+    main:has(section:not([hidden])) header {
+      visibility: hidden;
+    }
+    .games {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: min(94vw, 53dvh, 420px);
+      justify-self: center;
+      margin: 0 0 12px;
+    }
+    .games a {
+      display: grid;
+      place-items: center;
+      margin: 0;
+      min-height: 44px;
+      padding: 8px 0;
+      border: 1px solid #397b93;
+      border-radius: 8px;
+      font: bold 13px system-ui;
+      text-decoration: none;
+      color: #96f1f0;
+      background: #123449;
+    }
+    .games a:hover,
+    .games a:focus-visible {
+      background: #1d536d;
+    }
+    @media (max-height: 660px) {
+      .games {
+        margin-bottom: 6px;
+      }
+    }
+    @media (max-height: 530px) {
+      .games {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .games a {
+        min-height: 36px;
+      }
     }
   </style>
   <main>
@@ -387,6 +429,10 @@
       <small>RETRO ARCADE　02 · α 0.7</small>
       <h1>蒼潮飛行隊</h1>
       <div id="offline">檢查離線資源中…</div>
+      <nav class="games" aria-label="切換遊戲">
+        <a href="../../">‹　返回遊戲大廳</a>
+        <a href="../../tank.html">01　鋼鐵戰線　↗</a>
+      </nav>
       <div id="rules">
         <select id="mode" aria-label="遊戲模式">
           <option value="story">五關生涯</option>
@@ -411,8 +457,7 @@
       </div>
       <button id="hand"></button><button id="wing"></button
       ><button id="play">開始出擊</button
-      ><button id="leave" hidden>結束本局</button
-      ><a href="../../">返回鋼鐵戰線</a>
+      ><button id="leave" hidden>結束本局</button>
     </section>
   </main>
   <script type="module" src="./sky.ts"></script>
