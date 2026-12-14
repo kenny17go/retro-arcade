@@ -251,7 +251,7 @@ export function renderer(canvas: HTMLCanvasElement) {
           "#465164",
           rivers[zone],
           "#1b473c",
-          "#80b7c3",
+          "#d5edf3",
           "#192d42",
         ][t],
       );
@@ -293,15 +293,24 @@ export function renderer(canvas: HTMLCanvasElement) {
         r(0, 3, 3, 42, "#438eb8");
         r(45, 3, 3, 42, "#438eb8");
       }
-      if (t === 3 || t === 5)
+      if (t === 3)
         for (let j = 0; j < 4; j++)
           r(
             (j * 17 + i * 9 + Math.floor((g?.time || 0) / 9)) % 31,
             6 + j * 11,
             16,
             3,
-            t === 3 ? wave[zone] : "#def7fc",
+            wave[zone],
           );
+      if (t === 5) {
+        r(0, 0, 48, 2, "#f8ffff");
+        for (let j = 0; j < 6; j++) {
+          r(5 + j * 5, 29 - j * 4, 8, 3, "#ffffff");
+          r(18 + j * 4, 43 - j * 4, 5, 2, "#a1cbd9");
+        }
+        r(10, 9, 2, 10, "#83b8cc");
+        r(6, 13, 10, 2, "#83b8cc");
+      }
       if (t === 4)
         for (let a of [11, 34])
           for (let b of [2, 22])
