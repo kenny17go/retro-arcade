@@ -218,3 +218,19 @@ for (let n = 1; n <= 5; n++) {
   assert(a.bossDown && a.score >= 1100 && a.result === "win");
 }
 console.log("All five boss introductions, abilities, bonus and victory OK");
+
+// Compare unobstructed movement under identical commands at all difficulties.
+for (let diff = 0; diff < 4; diff++) {
+  for (let kind = 0; kind < 4; kind++) {
+    const a = new Game(1, diff, 0, blank());
+    a.spawn = 999;
+    const enemy = tank(110, -1, kind);
+    a.units.push(enemy);
+    a.bot = () => ({d: 1, fire: false});
+    const px = a.units[0].x, ex = enemy.x;
+    a.step([{d: 1, fire: false}]);
+    assert(Math.abs(a.units[0].x - px - 0.0504) < 1e-9);
+    assert(Math.abs(enemy.x - ex - 0.0504 * [1,1.4,0.7,1.15][kind]) < 1e-9);
+  }
+}
+console.log("V1.1 movement speed parity OK");
