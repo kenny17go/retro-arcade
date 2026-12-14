@@ -1251,6 +1251,7 @@ function draw() {
     }
     if(b.laser){r(b.x-5,b.y-5,10,82,'#279dff88');r(b.x-2,b.y-5,4,82,'#bafaff');continue;}
     if (b.damage) {
+      if(!b.red){c.save();for(let j=1;j<=5;j++){c.globalAlpha=(6-j)*.10;c.fillStyle=j<3?"#ffb55c":"#b5c5d4";c.beginPath();c.arc(b.x-b.dx*j*.7,b.y-b.dy*j*.7,2+j*.7,0,Math.PI*2);c.fill();}c.restore();}
       r(b.x - 6, b.y - 6, 12, 29, b.homing?"#a466ff99":"#32baff99");
       r(b.x - 4, b.y - 6, 8, 21, b.homing?"#e7beff":"#a8faff");
       r(b.x - 2, b.y - 4, 4, 15, "white");
