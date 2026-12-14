@@ -12,6 +12,18 @@ with sync_playwright() as p:
  t.goto(url)
  t.tap('#play',timeout=3000);t.wait_for_timeout(1100);print(t.inner_text('header'));t.tap('#pause');assert t.inner_text('h1')=='暫停'
  t.tap('#play');t.keyboard.down('ArrowRight');t.wait_for_timeout(300);t.keyboard.up('ArrowRight');assert t.locator('section').is_hidden()
+ t.evaluate("window.dispatchEvent(new Event('blur'))")
+ assert t.locator('section').is_hidden()
+ t.set_viewport_size(dict(width=390,height=750))
+ c=t.context.new_cdp_session(t)
+ for event,y in [('touchStart',500),('touchMove',300),('touchEnd',0)]:
+  c.send('Input.dispatchTouchEvent',dict(type=event,touchPoints=[dict(x=180,y=y)] if y else []))
+ assert t.locator('section').is_hidden()
+ t.keyboard.press('p');assert t.inner_text('h1')=='暫停';t.tap('#play')
+ t.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden")
+ assert t.inner_text('h1')=='暫停';t.tap('#play')
+ t.evaluate("window.dispatchEvent(new Event('pagehide'))");assert t.inner_text('h1')=='暫停'
+ print('Focus, resize, drag, manual pause and background simulation OK')
  t.reload()
  t.evaluate("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=performance.now()")
  t.wait_for_timeout(80);t.tap('#play')

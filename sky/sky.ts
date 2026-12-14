@@ -63,13 +63,15 @@ function pause() {
   }
 }
 document.querySelector("#pause")!.addEventListener("click", pause);
-window.onblur = pause;
+// A visible browser may briefly lose focus while swiping or using browser chrome.
+window.onblur = () => keys.clear();
+window.addEventListener("pagehide", pause);
 document.onvisibilitychange = () => {
   if (document.hidden) pause();
 };
 window.onkeydown = (e) => {
   keys.add(e.key);
-  if (e.key === "Escape" || e.key === "p") pause();
+  if (!e.repeat && (e.key === "Escape" || e.code === "KeyP")) pause();
 };
 window.onkeyup = (e) => keys.delete(e.key);
 canvas.onpointerdown = (e) => {

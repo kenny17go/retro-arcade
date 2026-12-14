@@ -58,3 +58,6 @@ npm test、npm run build、mobile.py 六尺寸 Chromium 通過，涵蓋八頁切
 ## 蒼潮飛行隊 Alpha 0.2
 gh-pages 6056641，只更新 /preview/sky/。原創螺旋槳戰機、轉向傾斜、六種出場排列、四引擎旗艦、命中閃光、受擊保護圈、彈道和音效。每三架交替掉 W（雙僚機 12 秒）及 +（修復一點，上限四點）。保留單指相對拖曳、鍵盤、最高分。
 TypeScript、Vite、坦克回歸測試通過。Chromium 390×844 觸控開局與暫停、方向鍵操作、加速模擬六波後擊破首領並重試成功。待 iPhone 真機與道具平衡、獨立離線、後續關卡。未升正式版。
+
+## 蒼潮飛行隊 Alpha 0.2.1
+gh-pages 9a4507d。可見頁面短暫 blur 僅清除鍵盤狀態，保留 hidden、pagehide 和手動暫停。忽略暫停鍵自動重複。不改畫面或玩法。TypeScript、Vite、sky_test.py Chromium 測試通過，包含模擬失焦、尺寸變化、觸控拖曳、手動與背景暫停、首領通關。尚待 iPhone 實機確認原情境。
