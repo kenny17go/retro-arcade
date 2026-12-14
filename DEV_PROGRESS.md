@@ -197,3 +197,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 十關素材載入
 背景引擎支援 thunder-city.webp 及 thunder-stage-02.webp 至 thunder-stage-10.webp，缺圖時保留原程式背景。九張獨立高解析素材仍待製作上傳；本次未更動戰鬥規則。待CI。
+
+### 十關背景素材製作完成
+第02–10關九張獨立720×1280 WebP已製作並驗證可解碼，完整ZIP共3,678,514 bytes，待使用者解壓上傳 thunder/public/。第一關已驗收。部分背景含固定地面車輛作為景物；捲動接縫、部署及實機仍待驗證。下一步機體、敵軍及Boss素材。
