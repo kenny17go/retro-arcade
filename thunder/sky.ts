@@ -1044,12 +1044,12 @@ function cityDetail(){
  for(const dx of [142,215]){r(dx,yy+24,2,70,"#abb5b6");r(dx-3,yy+28,8,3,"#d2d6c7");}
  }
 }
-const cityArt=new Image();cityArt.src=import.meta.env.BASE_URL+"thunder-city.webp";
+const stageArtNames=["thunder-city.webp",...Array.from({length:9},(_,i)=>"thunder-stage-"+String(i+2).padStart(2,"0")+".webp")];
+const stageArt=stageArtNames.map(name=>{const img=new Image();img.src=import.meta.env.BASE_URL+name;return img;});
 function battlefield(){
- if(stage===0){
- if(cityArt.complete&&cityArt.naturalWidth){const h=360*cityArt.naturalHeight/cityArt.naturalWidth;const offset=(frame*1.36)%h;for(let yy=offset-h;yy<640;yy+=h)c.drawImage(cityArt,0,yy,360,h);r(0,0,360,640,"#08152233");}
- else cityDetail();return;
- }
+ const art=stageArt[stage];
+ if(art?.complete&&art.naturalWidth){const h=360*art.naturalHeight/art.naturalWidth;const offset=(frame*1.36)%h;for(let yy=offset-h;yy<640;yy+=h)c.drawImage(art,0,yy,360,h);r(0,0,360,640,"#08152233");return;}
+ if(stage===0){cityDetail();return;}
  const palettes=["#52636a","#62594d","#c0d4dc","#222b43","#514044","#687e8c","#b69a65","#365b43","#242345","#52637b"];
  r(0,0,360,640,palettes[stage]);
  for(let k=0;k<9;k++){
