@@ -8,6 +8,8 @@ type P = { x: number; y: number };
 type E = P & {
   ship?: number;
   scout?: boolean;
+  lane?: number;
+  path?: number;
   flash?: number;
   hp: number;
   boss: boolean;
@@ -115,7 +117,40 @@ function setupHangar() {
   c = main;
   choose(preferred);
 }
+const supply = document.querySelector<HTMLElement>("#supply")!;
+let damageFlash = 0,
+  choice = 0,
+  naval = false;
+function pick(n: number) {
+  choice = n;
+  Array.from(supply.querySelectorAll("button")).forEach((b, i) =>
+    b.setAttribute("aria-pressed", String(i === n)),
+  );
+}
+supply
+  .querySelectorAll("button")
+  .forEach((b, i) => (b.onclick = () => pick(i)));
+function offer() {
+  supply.hidden = false;
+  const full = endless && power === 3;
+  supply.querySelector("button")!.innerHTML = full
+    ? "迴旋<br>立即充能"
+    : "火力<br>升一階";
+  pick(full ? 1 : 0);
+}
+function equip() {
+  if (supply.hidden) return;
+  if (choice === 0) {
+    if (power === 3) cool = 0;
+    else power++;
+  }
+  if (choice === 1) guard = 720;
+  if (choice === 2) escort = 1200;
+  supply.hidden = true;
+  panel.classList.remove("resupply");
+}
 function overlay(name: string, msg: string, label: string) {
+  supply.hidden = true;
   rules.hidden = hangar.hidden = state === "paused";
   leave.hidden = state !== "paused";
   select.hidden = endless || state === "paused";
@@ -162,7 +197,8 @@ const runs = read("azure.survival", [0, 0, 0, 0]);
 const level = () => difficulty.selectedIndex;
 const pressure = () =>
   [0.8, 1, 1.24, 1.48][level()] + Math.min(0.8, sector * 0.08);
-const bossLife = () => Math.round((100 + stage * 12) * pressure());
+const bossLife = () =>
+  Math.round((naval ? 144 : stage === 3 ? 104 : 100 + stage * 12) * pressure());
 function bankRun() {
   runs[level()] = Math.max(runs[level()], score);
   save("azure.survival", runs);
@@ -184,6 +220,7 @@ function advance() {
   shots = [];
   sparks = [];
   wrecks = [];
+  naval = false;
   guard = 90;
 }
 mode.onchange = () => {
@@ -232,9 +269,9 @@ function lobby() {
     "蒼潮飛行隊",
     (endless
       ? "五戰場循環 · 保留機體與火力<br>每輪加速，暫停可結算"
-      : maps[stage][1] +
+      : (stage === 3 ? "雷鴞 → 玄潮" : maps[stage][1]) +
         " · " +
-        maps[stage][2] +
+        (stage === 3 ? "雙首領" : maps[stage][2]) +
         "　最佳 " +
         record.scores[stage] +
         "<br>★ 通關　★ 8 連擊　★ 無傷") +
@@ -291,7 +328,12 @@ async function offline() {
 void offline();
 play.addEventListener("click", () => {
   unlock();
-  if (state !== "paused") {
+  if (state === "reward") {
+    advance();
+    equip();
+  } else if (state !== "paused") {
+    damageFlash = 0;
+    naval = false;
     stage = endless ? 0 : Number(select.value);
     sector = combo = ttl = peak = damage = bonus = 0;
     finale = upgrade = 0;
@@ -304,6 +346,7 @@ play.addEventListener("click", () => {
     x = 180;
     y = 520;
     hp = 4;
+    equip();
     enemies = [];
     shots = [];
     sparks = [];
@@ -417,6 +460,7 @@ function end(win: boolean, quit = false) {
       " 次",
     win && stage < 4 ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
   );
+  if (win && stage < 4) offer();
 }
 let burst = { x: 0, y: 0 };
 function hit() {
@@ -424,6 +468,7 @@ function hit() {
   hp--;
   damage++;
   combo = ttl = 0;
+  damageFlash = 9;
   guard = 100;
   sound(5, 45);
   sparks.push({ x, y, t: 24 });
@@ -441,8 +486,28 @@ function step() {
       sound(6, 36);
     }
     if (!--finale) {
-      if (endless) advance();
-      else end(true);
+      if (stage === 3 && !naval) {
+        naval = true;
+        guard = Math.max(guard, 120);
+        hp = Math.min(4, hp + 1);
+        cool = 0;
+        combo = ttl = 0;
+        enemies = [{ x: 180, y: -48, hp: bossLife(), age: 0, boss: true }];
+        items = [];
+        wrecks = [];
+        shots = [];
+        sparks = [];
+      } else if (endless) {
+        bankRun();
+        state = "reward";
+        overlay(
+          "戰場突破",
+          maps[stage][0] + " · 累計 " + score + " 分",
+          "第 " + (sector + 2) + " 戰 · " + maps[(sector + 1) % 5][0],
+        );
+        panel.classList.add("resupply");
+        offer();
+      } else end(true);
     }
     return;
   }
@@ -455,6 +520,7 @@ function step() {
   y += 4 * (key("Down") - key("Up"));
   clamp();
   guard--;
+  damageFlash--;
   if (spin) spin--;
   if (cool) cool--;
   wrecks = wrecks.filter((w) => {
@@ -478,6 +544,8 @@ function step() {
     for (let i = 0; i < 5; i++)
       enemies.push({
         x: 52 + i * 64,
+        lane: i - 2,
+        path: wave === 2 ? 1 : wave === 4 ? 2 : wave === 6 ? 3 : 0,
         y:
           -30 -
           [
@@ -507,7 +575,7 @@ function step() {
       else if (p.label === "P") {
         if (power < 3) upgrade = 60;
         power = Math.min(3, power + 1);
-      } else escort = 720;
+      } else escort = Math.max(escort, 720);
       sound(2, 40);
       score += 50;
       return false;
@@ -563,6 +631,23 @@ function step() {
     e.flash = Math.max(0, (e.flash || 0) - 1);
     if (e.ship) {
       e.y += 1.36;
+    } else if (e.boss && naval) {
+      e.y = Math.min(131, e.y + 1.55);
+      e.x = 180 + 65 * Math.sin(e.age / 74);
+      const cycle = Math.round((e.hp > bossLife() / 2 ? 94 : 72) / pressure());
+      const t = e.age % cycle;
+      if (e.y > 105 && (t === 0 || t === Math.floor(cycle / 2))) {
+        const d = t === 0 ? -1 : 1;
+        for (let j = -2; j <= 2; j++)
+          shots.push({
+            x: e.x + d * 55,
+            y: e.y + 23,
+            dx: (j * 0.85 - d * 0.48) * Math.sqrt(pressure()),
+            dy: 2.45 * Math.sqrt(pressure()),
+            red: true,
+          });
+      }
+      continue;
     } else if (e.boss) {
       e.y = Math.min(115, e.y + 1.7);
       e.x =
@@ -573,7 +658,13 @@ function step() {
         e.y = 112 + Math.sin((e.age - 110) / 30) * [0, 18, 10, 22, 26][stage];
     } else {
       e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
-      e.x += Math.sin(e.age / 27) * (wave % 2 === 0 ? -0.73 : 0.73);
+      const lane = e.lane ?? 0;
+      if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
+      else if (e.path === 2)
+        e.x = 180 + lane * 64 * Math.cos(e.age / 49) + Math.sin(lane * 2) * 16;
+      else if (e.path === 3)
+        e.x = 180 + lane * 54 + 44 * Math.sin(e.age / 32 + lane * 0.7);
+      else e.x += Math.sin(e.age / 27) * (wave % 2 === 0 ? -0.73 : 0.73);
     }
     const rage = e.hp < bossLife() / 2;
     const interval = e.ship
@@ -629,9 +720,25 @@ function step() {
         (a) =>
           a.hp > 0 &&
           Math.abs(a.x - b.x) <
-            (a.ship ? (a.ship === 2 ? 21 : 12) : a.boss ? 47 : 16) &&
+            (a.ship
+              ? a.ship === 2
+                ? 21
+                : 12
+              : a.boss
+                ? naval
+                  ? 91
+                  : 47
+                : 16) &&
           Math.abs(a.y - b.y) <
-            (a.ship ? (a.ship === 2 ? 48 : 27) : a.boss ? 31 : 16),
+            (a.ship
+              ? a.ship === 2
+                ? 48
+                : 27
+              : a.boss
+                ? naval
+                  ? 24
+                  : 31
+                : 16),
       );
       if (e) {
         e.hp = Math.max(0, e.hp - (b.damage ?? 1));
@@ -809,6 +916,68 @@ function flagship(e: E) {
       }
   c.restore();
 }
+function warship(e: E) {
+  c.save();
+  c.translate(Math.round(e.x), Math.round(e.y));
+  const dark = "#0c1a30",
+    line = "#a1bacb",
+    hot = e.hp <= bossLife() / 2;
+  const cycle = Math.round((hot ? 72 : 94) / pressure());
+  for (const d of [-1, 1]) {
+    c.save();
+    c.scale(d, 1);
+    for (let j = 0; j < 19; j++) {
+      const a = j * 5,
+        h = 23 - Math.max(0, j - 12) * 3;
+      r(a, -h + 5, 5, 2 * h + 4, "#071f35");
+      r(a, -h, 5, h * 2, dark);
+      r(a, 3 - h, 5, h * 2 - 6, e.flash ? "#e6efff" : "#677c91");
+      r(a, h - 6, 5, 3, "#f28b50");
+      r(a, -h + 3, 5, 2, line);
+      const k = (frame + j * 7) % 18;
+      r(a, h + k, 4, 3, "#caf8ff80");
+    }
+    r(18, -14, 56, 25, "#27394d");
+    r(20, -11, 52, 18, "#506779");
+    for (const a of [24, 33, 70]) {
+      r(a, -9, 6, 15, dark);
+      r(a, -7, 5, 3, line);
+      r(a, 1, 5, 3, line);
+    }
+    const remaining =
+      ((d === -1 ? cycle : Math.floor(cycle / 2)) - (e.age % cycle) + cycle) %
+      cycle;
+    const lit = remaining < 16;
+    r(43, -13, 24, 24, dark);
+    r(46, -10, 18, 18, line);
+    r(48, -8, 14, 12, lit ? "#ff7844" : "#344960");
+    for (const a of [49, 57]) {
+      r(a, 2, 5, 21, dark);
+      r(a + 1, 3, 2, 18, line);
+      if (lit) r(a, 21, 5, 4, "#ffe982");
+    }
+    if (hot)
+      for (let j = 0; j < 6; j++) {
+        const t = (e.age + 5 * j) % 30;
+        r(
+          35 + Math.sin(t) * 4,
+          -12 - t,
+          7,
+          8,
+          t < 10 ? "#ff9539" : "#243044bb",
+        );
+      }
+    c.restore();
+  }
+  r(-20, -17, 40, 33, dark);
+  r(-17, -14, 34, 25, line);
+  r(-14, -11, 28, 18, "#334659");
+  for (let i = -2; i <= 2; i++) r(i * 5 - 2, -4, 4, 5, "#ffd774");
+  r(-3, -36, 6, 25, dark);
+  r(-10, -29, 20, 3, line);
+  r(-2, -36, 4, 4, "#ff6a44");
+  c.restore();
+}
 function draw() {
   r(0, 0, 360, 640, maps[stage][3]);
   for (let i = 0; i < 160; i++)
@@ -920,11 +1089,16 @@ function draw() {
     if (e.ship) continue;
     if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
     else {
-      flagship(e);
+      if (naval) warship(e);
+      else flagship(e);
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
       c.fillStyle = "#ffe9ac";
-      c.fillText(maps[stage][1] + " · " + maps[stage][2], 38, 67);
+      c.fillText(
+        naval ? "玄潮 · 雙舷交替" : maps[stage][1] + " · " + maps[stage][2],
+        38,
+        67,
+      );
       r(30, 73, 300, 5, "#122234");
       r(30, 73, (300 * e.hp) / bossLife(), 5, "#ff685e");
     }
@@ -944,7 +1118,7 @@ function draw() {
   }
   if (escort) {
     for (const dx of [-31, 31]) plane(x + dx, y + 21, false, 0.62);
-    r(0, 636, (360 * escort) / 720, 4, "#ffcb6b");
+    r(0, 636, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
   }
   if (guard > 0) {
     c.strokeStyle = "#8cf8ff";
@@ -963,8 +1137,9 @@ function draw() {
     c.beginPath();
     c.arc(x, y, 30 + (66 - spin) * 3, 0, 7);
     c.stroke();
-  } else if (guard <= 0 || frame % 8 < 5) plane(x, y, false);
-  if (guard > 90 && !spin) r(0, 0, 360, 640, "#ff47262b");
+  } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
+    plane(x, y, false);
+  if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
     if (b.damage) {
       r(b.x - 6, b.y - 6, 12, 29, "#a466ff99");
@@ -1022,6 +1197,12 @@ function draw() {
         j % 2 ? "#ff9344" : "#fff5a2",
       );
     }
+  }
+  if (naval && wave === 7 && enemies[0]?.age < 100) {
+    r(77, 254, 206, 38, "#07192de6");
+    c.font = "bold 17px system-ui";
+    c.fillStyle = "#ffcd77";
+    c.fillText("玄潮艦現身 · 迴旋就緒", 91, 279);
   }
   if (state === "run") {
     c.font = "bold 13px system-ui";

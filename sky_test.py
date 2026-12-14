@@ -70,7 +70,7 @@ with sync_playwright() as p:
  ctx.set_offline(True)
  t.add_init_script("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=0")
  t.reload()
- t.screenshot(path='/tmp/menu6.png')
+ t.screenshot(path='/tmp/menu7.png')
  t.wait_for_timeout(80)
  for model in range(3):
   if model:t.select_option('#stage','0')
@@ -82,19 +82,27 @@ with sync_playwright() as p:
    t.locator('#play').evaluate('e=>e.click()')
    result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
    print(result)
+   assert t.locator('#supply').is_visible()==(i<4)
+   if i<4:
+    t.locator('#supply button').nth(i%3).evaluate('e=>e.click()')
+    assert t.locator('#supply button[aria-pressed=true]').count()==1
+    if i==0 and model==0:t.screenshot(path='/tmp/reward.png')
    assert result[1]==title,result
    assert len(result[0])==7 and 'BOSS' in result[0]
    if i==0: assert result[2]==["P1","P2","P3"]
+   if i in (1,4):assert result[2][0]=="P2"
  assert t.evaluate("JSON.parse(localStorage['azure.stars'])[1].every(n=>n>=1 && n<=3)")
  before=t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
+ t.reload()
  t.select_option('#mode','survival')
  assert t.locator('#stage').is_hidden()
  t.select_option('#difficulty',index=0)
  t.locator('#hangar button').first.evaluate('e=>e.click()')
- t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 珊瑚'))window.six=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
+ t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 珊瑚'))window.six=true;if(msg.includes('玄潮 ·'))window.ship=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
  t.locator('#play').evaluate('e=>e.click()')
- print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six || !document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
- assert t.evaluate('window.six && window.chain')
+ print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six)break;if(!document.querySelector('section').hidden){if(!document.querySelector('.resupply'))break;document.querySelectorAll('#supply button')[1].click();document.querySelector('#play').click()}}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+ print(t.inner_text('p'))
+ assert t.evaluate('window.six && window.chain && window.ship')
  t.keyboard.press('p')
  t.locator('#leave').evaluate('e=>e.click()')
  assert t.inner_text('h1')=='生存結算'
