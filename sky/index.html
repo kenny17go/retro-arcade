@@ -3,9 +3,13 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover"
-  /><meta name="robots" content="noindex,nofollow" /><title>
-    蒼潮飛行隊｜Retro Arcade
-  </title>
+  /><meta name="robots" content="noindex,nofollow" /><link
+    rel="manifest"
+    href="./manifest.webmanifest"
+  /><link rel="apple-touch-icon" href="./icon.png" /><meta
+    name="theme-color"
+    content="#041423"
+  /><title>蒼潮飛行隊｜Retro Arcade</title>
   <style>
     * {
       box-sizing: border-box;
@@ -188,14 +192,47 @@
         margin-bottom: 4px;
       }
     }
+    #stage {
+      font: inherit;
+      background: #122e45;
+      color: #ffe199;
+      padding: 10px;
+      border: 1px solid #7193a7;
+      border-radius: 7px;
+      width: 100%;
+    }
+    #offline {
+      font-size: 13px;
+      color: #93efcd;
+      margin: 8px;
+    }
+    section {
+      overflow: auto;
+      touch-action: pan-y;
+      place-content: safe center;
+    }
+    section * {
+      touch-action: pan-y;
+    }
+    @media (max-height: 530px) {
+      #stage {
+        padding: 3px;
+        font-size: 12px;
+      }
+      #offline {
+        margin: 2px;
+      }
+    }
   </style>
   <main>
     <canvas width="360" height="640"></canvas>
     <header><span></span><button id="pause">Ⅱ</button></header>
     <button id="roll">迴旋</button>
     <section>
-      <small>RETRO ARCADE　02 · α 0.3.2</small>
+      <small>RETRO ARCADE　02 · α 0.4</small>
       <h1>蒼潮飛行隊</h1>
+      <div id="offline">檢查離線資源中…</div>
+      <select id="stage" aria-label="選擇戰場"></select>
       <p></p>
       <button id="hand"></button><button id="wing"></button
       ><button id="play">開始出擊</button><a href="../../">返回鋼鐵戰線</a>

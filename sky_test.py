@@ -7,7 +7,8 @@ threading.Thread(target=s.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{s.server_port}/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
- t=b.new_page(is_mobile=True,has_touch=True,viewport=dict(width=390,height=844))
+ ctx=b.new_context(is_mobile=True,has_touch=True,viewport=dict(width=390,height=844))
+ t=ctx.new_page()
  t.on('pageerror',lambda e:print(e))
  t.goto(url)
  assert '右手操控' in t.inner_text('#hand')
@@ -64,10 +65,28 @@ with sync_playwright() as p:
  t.evaluate("window.dispatchEvent(new Event('pagehide'))");assert t.inner_text('h1')=='暫停'
  print('Focus, resize, drag, manual pause and background simulation OK')
  t.reload()
+ t.wait_for_function("document.querySelector('#offline').textContent.includes('已可離線')",timeout=6000)
+ assert t.locator('#stage option:disabled').count()==4
+ ctx.set_offline(True)
+ t.reload()
+ t.screenshot(path='/tmp/menu4.png')
  t.evaluate("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=performance.now()")
- t.wait_for_timeout(80);t.tap('#play')
- result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
- t.tap('#play');assert t.locator('section').is_hidden()
- print(result)
- assert result[1]=='海峽突破',result
- assert result[2]==["P1","P2","P3"]
+ t.wait_for_timeout(80)
+ for i,title in enumerate(['海峽突破','戰場突破','戰場突破','戰場突破','全線制霸']):
+  assert t.input_value('#stage')==str(i)
+  t.locator('#play').evaluate('e=>e.click()')
+  result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+  print(result)
+  assert result[1]==title,result
+  assert len(result[0])==7 and 'BOSS' in result[0]
+  if i==0: assert result[2]==["P1","P2","P3"]
+ t.close()
+ fresh=ctx.new_page()
+ fresh.goto(url)
+ assert fresh.input_value('#stage')=='4'
+ assert fresh.locator('#stage option:disabled').count()==0
+ assert fresh.evaluate("JSON.parse(localStorage['azure.campaign']).scores.every(n=>n>0)")
+ fresh.select_option('#stage','1')
+ fresh.tap('#play')
+ assert fresh.locator('section').is_hidden()
+ print('Offline campaign, scores, new tab and replay OK')

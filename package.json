@@ -6,7 +6,7 @@
     "build": "tsc --noEmit && vite build --base=./ && node offline.mjs",
     "test": "node test.mjs",
     "dev": "vite",
-    "build:sky": "vite build sky --base=./ --outDir ../sky-dist --emptyOutDir"
+    "build:sky": "vite build sky --base=./ --outDir ../sky-dist --emptyOutDir && node sky/offline.mjs"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

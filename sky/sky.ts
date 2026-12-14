@@ -88,14 +88,98 @@ function overlay(name: string, msg: string, label: string) {
 let finger = -1,
   px = 0,
   py = 0;
-overlay(
-  "蒼潮飛行隊",
-  "01　珊瑚海峽　／　突破六波編隊<br>單指拖曳或方向鍵移動，自動連射<br>避開紅彈，擊破四引擎旗艦<br>P 升級　W 雙僚機 12 秒　＋ 修復<br>迴旋清除紅彈 · 點按鈕或按空白鍵",
-  "開始出擊",
-);
+const maps = [
+  ["珊瑚海峽", "蒼鷹", "扇形齊射", "#085477", "#167799", "#12638a", "#b5a88b"],
+  ["夕照群礁", "赤隼", "交錯雙翼", "#713f54", "#a15c57", "#874757", "#ff8149"],
+  ["極光冰灣", "白鯨", "旋轉星環", "#246077", "#75b6c9", "#4193af", "#cbf9ff"],
+  ["雨夜軍港", "雷鴞", "三連追擊", "#112743", "#254266", "#153753", "#b393fd"],
+  ["熔岩群島", "焰凰", "半血變陣", "#3f2634", "#783d39", "#58343b", "#ff5061"],
+];
+const select = document.querySelector<HTMLSelectElement>("#stage")!;
+const record = read("azure.campaign", { max: 0, scores: [0, 0, 0, 0, 0] });
+let stage = record.max;
+function stages() {
+  select.replaceChildren(
+    ...maps.map(([name], i) => {
+      const o = new Option(
+        "0" +
+          (i + 1) +
+          "　" +
+          name +
+          (i > record.max ? " · 未解鎖" : record.scores[i] ? " ✓" : ""),
+        String(i),
+      );
+      o.disabled = i > record.max;
+      return o;
+    }),
+  );
+  select.value = String(stage);
+}
+function lobby() {
+  state = "menu";
+  select.hidden = false;
+  stages();
+  overlay(
+    "蒼潮飛行隊",
+    maps[stage][1] +
+      " · " +
+      maps[stage][2] +
+      "　最佳 " +
+      record.scores[stage] +
+      "<br>單指拖曳或方向鍵移動，自動連射<br>P 升級　W 雙僚機　＋ 修復<br>迴旋清彈 · 第二指或空白鍵",
+    "開始出擊",
+  );
+}
+select.onchange = () => {
+  stage = Number(select.value);
+  lobby();
+};
+lobby();
+async function offline() {
+  const el = document.querySelector("#offline")!;
+  try {
+    if (!("serviceWorker" in navigator) || !import.meta.env.PROD) throw Error();
+    const reg = await navigator.serviceWorker.register("./sw.js", {
+      updateViaCache: "none",
+    });
+    await navigator.serviceWorker.ready;
+    const check = async () => {
+      const keys = (await caches.keys()).filter((k) =>
+        k.startsWith("azure:" + reg.scope),
+      );
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        if (
+          (
+            await Promise.all(
+              [
+                "./",
+                "./index.html",
+                "./manifest.webmanifest",
+                "./icon.png",
+                "./small.png",
+                document.querySelector<HTMLScriptElement>("script[src]")!.src,
+              ].map((f) => cache.match(f)),
+            )
+          ).every(Boolean)
+        ) {
+          el.textContent = "● 已可離線遊玩";
+          return;
+        }
+      }
+      el.textContent = "請連線重開完成更新";
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", check);
+    await check();
+  } catch {
+    el.textContent = "離線尚未就緒";
+  }
+}
+void offline();
 play.addEventListener("click", () => {
   unlock();
   if (state !== "paused") {
+    stage = Number(select.value);
     power = 1;
     spin = cool = 0;
     wrecks = [];
@@ -114,6 +198,7 @@ play.addEventListener("click", () => {
 });
 function pause() {
   if (state === "run") {
+    select.hidden = true;
     state = "paused";
     overlay("暫停", "第 " + wave + " 波　分數 " + score, "繼續飛行");
   }
@@ -165,13 +250,28 @@ function clamp() {
 }
 function end(win: boolean) {
   state = "end";
+  select.hidden = false;
+  if (win) {
+    record.scores[stage] = Math.max(record.scores[stage], score);
+    record.max = Math.max(record.max, Math.min(4, stage + 1));
+    save("azure.campaign", record);
+  }
+  stages();
+  if (win && stage < 4) select.value = String(stage + 1);
+
   best = Math.max(score, best);
   save("azure.best", best);
   sound(win ? 3 : 6, 60);
   overlay(
-    win ? "海峽突破" : "任務失敗",
+    win
+      ? stage === 4
+        ? "全線制霸"
+        : stage === 0
+          ? "海峽突破"
+          : "戰場突破"
+      : "任務失敗",
     "得分 " + score + "　／　剩餘機體 " + hp,
-    "重新挑戰",
+    win && stage < 4 ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
   );
 }
 function hit() {
@@ -195,7 +295,7 @@ function step() {
     w.y += 1.7;
     return --w.t > 0;
   });
-  if ([300, 900, 1350].includes(frame)) {
+  if ([300 - stage * 30, 900 - stage * 25, 1350].includes(frame)) {
     const carrier = frame === 1350;
     for (const sx of carrier ? [180] : [89, 271])
       enemies.push({
@@ -221,15 +321,15 @@ function step() {
             (i % 2) * 88,
             (2 - Math.abs(2 - i)) * 46,
             Math.abs(2 - i) * 45,
-          ][wave - 1],
-        scout: wave >= 2 && i % 2 === 1,
+          ][(wave - 1 + stage) % 6],
+        scout: wave >= 2 && (i + stage) % 2 === 1,
         hp: wave > 3 ? 3 : 2,
         boss: false,
         age: 0,
       });
   } else if (frame === 1800) {
     wave = 7;
-    enemies.push({ x: 180, y: -70, boss: true, hp: 100, age: 0 });
+    enemies.push({ x: 180, y: -70, boss: true, hp: 100 + stage * 12, age: 0 });
   }
   frame++;
   if (escort > 0) escort--;
@@ -271,23 +371,52 @@ function step() {
       e.y += 1.36;
     } else if (e.boss) {
       e.y = Math.min(115, e.y + 1.7);
-      e.x = 180 + 108 * Math.sin(e.age / 68);
+      e.x =
+        180 +
+        [108, 116, 72, 100, 102][stage] *
+          Math.sin(e.age / [68, 48, 80, 53, 46][stage]);
+      if (stage && e.age > 110)
+        e.y = 112 + Math.sin((e.age - 110) / 30) * [0, 18, 10, 22, 26][stage];
     } else {
       e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
       e.x += Math.sin(e.age / 27) * (wave % 2 === 0 ? -0.73 : 0.73);
     }
+    const rage = e.hp < (100 + stage * 12) / 2;
+    const interval = e.ship
+      ? 155
+      : e.boss
+        ? [rage ? 41 : 62, 47, 72, 96, rage ? 44 : 56][stage]
+        : 119;
+    const tick = e.age % interval;
     if (
       e.y > 62 &&
       e.y < 490 &&
-      e.age % (e.ship ? 155 : e.boss ? (e.hp < 50 ? 41 : 62) : 119) === 0
+      (tick === 0 || (e.boss && stage === 3 && (tick === 12 || tick === 24)))
     ) {
       const angle = Math.atan2(y - e.y, x - e.x);
-      for (const d of e.boss ? [-0.6, -0.3, 0, 0.3, 0.6] : [0])
+      let angles = [angle];
+      if (e.boss) {
+        if (stage === 1)
+          angles = [0.76, 1.2, 1.64, 2.08].map(
+            (v) => v + ((e.age / 47) % 2) * 0.27,
+          );
+        else if (stage === 2 || (stage === 4 && rage))
+          angles = Array.from(
+            { length: stage === 2 ? 12 : 15 },
+            (_, j) =>
+              (j * Math.PI * 2) / (stage === 2 ? 12 : 15) + e.age * 0.013,
+          );
+        else
+          angles = (
+            stage === 3 ? [-0.18, 0, 0.18] : [-0.6, -0.3, 0, 0.3, 0.6]
+          ).map((d) => angle + d);
+      }
+      for (const dir of angles)
         shots.push({
           x: e.x,
           y: e.y,
-          dx: Math.cos(angle + d) * 2.55,
-          dy: Math.sin(angle + d) * 2.55,
+          dx: Math.cos(dir) * 2.55,
+          dy: Math.sin(dir) * 2.55,
           red: true,
         });
     }
@@ -353,7 +482,7 @@ function plane(
     paint = flash
       ? "#fff"
       : heavy
-        ? "#b5a88b"
+        ? maps[stage][6]
         : enemy
           ? scout
             ? "#ea9b31"
@@ -408,18 +537,26 @@ function plane(
   c.restore();
 }
 function draw() {
-  r(0, 0, 360, 640, "#085477");
+  r(0, 0, 360, 640, maps[stage][3]);
   for (let i = 0; i < 160; i++)
     r(
       (i * 173) % 360,
       (i * 91 + frame * 2) % 640,
       3 + (i % 14),
       2,
-      i % 2 ? "#167799" : "#12638a",
+      maps[stage][i % 2 ? 4 : 5],
     );
   for (let i = 0; i < 5; i++) {
     const a = i % 2 ? 345 : 12,
       b = ((frame * 1.35 + i * 180) % 900) - 120;
+    if (stage === 3) {
+      r(a - 33, b - 70, 66, 140, "#25344a");
+      for (let j = 0; j < 6; j++) {
+        r(a - 28, b - 65 + j * 22, 55, 18, "#43536a");
+        r(a - 25, b - 61 + j * 22, 48, 3, "#ffcf72");
+      }
+      continue;
+    }
     for (let j = -12; j <= 12; j++) {
       const w = 66 - j * j * 0.4 + 9 * Math.sin(j + i);
       for (const [v, f] of [
@@ -429,8 +566,22 @@ function draw() {
         "#448966",
         "#276352",
       ].entries())
-        if (w > v * 9) r(a - w + v * 9, b + j * 6, 2 * (w - v * 9), 6, f);
+        if (w > v * 9)
+          r(
+            a - w + v * 9,
+            b + j * 6,
+            2 * (w - v * 9),
+            6,
+            stage === 2
+              ? ["#69bace", "#cdfdff", "#f7ffff", "#aed0e0", "#91afcb"][v]
+              : stage === 4
+                ? ["#d85428", "#ffb13a", "#63363a", "#492533", "#211e2b"][v]
+                : stage === 1
+                  ? ["#db7754", "#ffbd76", "#ef9655", "#744442", "#43273b"][v]
+                  : f,
+          );
     }
+    if (stage !== 0 && stage !== 1) continue;
     for (let j = 0; j < 12; j++) {
       let tx = a + Math.sin(j * 8 + i) * 19,
         ty = b + Math.cos(j * 3) * 37;
@@ -439,6 +590,15 @@ function draw() {
       r(tx - 2, ty - 4, 5, 9, "#92ba53");
     }
   }
+  if (stage > 0)
+    for (let i = 0; i < 44; i++)
+      r(
+        (i * 71 + frame * 0.3) % 360,
+        (i * 147 + frame * [0, 1, 1.4, 6, 639][stage]) % 640,
+        stage === 1 ? 12 : 2,
+        stage === 3 ? 10 : 2,
+        ["", "#ffecaa66", "#ffffffaa", "#adcfff77", "#ff8133bb"][stage],
+      );
   for (const e of enemies)
     if (e.ship) {
       const big = e.ship === 2,
@@ -487,8 +647,22 @@ function draw() {
     if (e.ship) continue;
     plane(e.x, e.y, true, e.boss ? 2.5 : 0.9, !!e.flash, !!e.scout);
     if (e.boss) {
-      r(30, 58, 300, 6, "#122234");
-      r(30, 58, 3 * e.hp, 6, "#ff685e");
+      for (const side of [-1, 1]) {
+        const a = e.x + side * 34;
+        if (stage === 1 || stage === 4)
+          r(a - 5, e.y - 33, 10, 32, maps[stage][6]);
+        if (stage >= 2) {
+          r(a - 10, e.y - 6, 20, 18, "#233742");
+          r(a - 7, e.y - 4, 14, 10, maps[stage][6]);
+        }
+        if (stage >= 3) r(e.x + side * 17 - 3, e.y - 32, 6, 65, "#ffdc65");
+      }
+      r(30, 51, 300, 25, "#06182bdd");
+      c.font = "bold 13px system-ui";
+      c.fillStyle = "#ffe9ac";
+      c.fillText(maps[stage][1] + " · " + maps[stage][2], 38, 67);
+      r(30, 73, 300, 5, "#122234");
+      r(30, 73, (300 * e.hp) / (100 + stage * 12), 5, "#ff685e");
     }
   }
   for (const p of items) {
