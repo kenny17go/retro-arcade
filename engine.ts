@@ -55,6 +55,11 @@ export function tank(i: number, id: number, kind = 0) {
     d: id < 0 ? 2 : 0,
     hp: id < 0 ? [1, 1, 3, 2][kind] : 3,
     cd: 0,
+    burst: false,
+    boss: 0,
+    maxHp: 0,
+    intro: 0,
+    cycle: 0,
     elite: false,
     flash: 0,
     recoil: 0,
@@ -83,7 +88,26 @@ export const missions = [
   "擊破 3 精英",
   "全隊無傷",
 ];
+export const bosses = [
+  "松林鐵衛",
+  "赤砂疾風",
+  "冰原堡壘",
+  "港灣雷鳴",
+  "熔岩霸主",
+];
+export const traits = [
+  "交替二連發",
+  "週期衝刺",
+  "每五秒護盾一秒",
+  "四向齊射",
+  "半血後加速連射",
+];
 export class Game {
+  bossDown = false;
+  get leader() {
+    return this.units.find((u) => u.boss > 0);
+  }
+
   frozen = 0;
   rapid = 0;
   eliteKills = 0;
@@ -251,6 +275,14 @@ export class Game {
           enemy.elite = true;
           enemy.hp = zone === 2 ? 5 : zone === 4 ? 4 : 3;
         }
+        if (this.challenge && this.left === 1) {
+          enemy.boss = zone + 1;
+          enemy.kind = [0, 1, 2, 0, 3][zone];
+          enemy.maxHp = enemy.hp = 5 + zone + this.diff;
+          enemy.intro = enemy.shield = 75;
+          enemy.cd = 20;
+          this.fx(enemy, 3);
+        }
         this.units.push(enemy);
         this.left--;
         this.spawn = Math.max(54, 215 - this.diff * 29 - this.level * 2);
@@ -260,10 +292,19 @@ export class Game {
       const bad = u.id < 0,
         auto = bad || (u.id === 1 && this.mode === 2),
         old = u.d;
+      if (u.intro > 0) {
+        u.intro--;
+        u.shield = u.intro;
+        continue;
+      }
       if (bad && this.frozen > 0) {
         u.flash = 0;
         u.recoil = 0;
         continue;
+      }
+      if (u.boss) {
+        u.cycle++;
+        if (u.boss === 3 && u.cycle % 300 === 240) u.shield = 61;
       }
       const cmd = auto ? this.bot(u) : input[u.id] || { d: -1, fire: false };
       u.shield--;
@@ -277,6 +318,8 @@ export class Game {
           ? [0.032, 0.052, 0.024, 0.035][u.kind] *
             (0.76 + this.diff * 0.14 + this.level * 0.005)
           : 0.063;
+        if (u.boss === 2 && u.cycle % 150 >= 120) speed *= 1.7;
+        if (u.boss === 5 && u.hp * 2 <= u.maxHp) speed *= 1.4;
         const p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
         if (this.free(p, u)) {
           Object.assign(u, p);
@@ -301,6 +344,18 @@ export class Game {
         u.cd = bad
           ? Math.max(38, 119 - this.diff * 15 - this.level) + randomInt(0, 34)
           : 19 - u.star * 3;
+        if (u.boss) {
+          u.cd = 85 - this.diff * 7;
+          if (u.boss === 1) {
+            u.burst = !u.burst;
+            if (u.burst) u.cd = 18;
+          }
+          if (u.boss === 4)
+            for (let d = 0; d < 4; d++)
+              if (d !== u.d)
+                this.shots.push({ x: u.x, y: u.y, d, bad: true, power: 1 });
+          if (u.boss === 5 && u.hp * 2 <= u.maxHp) u.cd = 34;
+        }
         if (u.elite) u.cd = Math.max(32, Math.floor(u.cd * 0.72));
         if (!bad && this.rapid) u.cd = Math.ceil(u.cd * 0.55);
         u.recoil = 6;
@@ -337,7 +392,9 @@ export class Game {
       this.intercept();
       this.shots = this.shots.filter((s) => {
         const u = this.units.find(
-          (v) => v.id < 0 !== s.bad && hit(rect(v), rect(s, 0.09)),
+          (v) =>
+            v.id < 0 !== s.bad &&
+            hit(rect(v, v.boss ? 0.56 : 0.39), rect(s, 0.09)),
         );
         if (!u) return true;
         if (u.shield <= 0) {
@@ -351,6 +408,10 @@ export class Game {
           if (u.hp <= 0) {
             this.units.splice(this.units.indexOf(u), 1);
             if (s.bad === false) {
+              if (u.boss) {
+                this.bossDown = true;
+                this.score += 1000;
+              }
               if (u.elite) {
                 this.eliteKills++;
                 this.score += 150;

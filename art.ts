@@ -135,8 +135,9 @@ export function renderer(canvas: HTMLCanvasElement) {
   const wave = ["#4a9ebd", "#48b5ac", "#68a5d4", "#4379ff", "#ff9236"];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   function vehicle(u: Tank, frozen: boolean) {
-    const f =
-      u.id === 0
+    const f = u.boss
+      ? ["#8fea96", "#ff9946", "#a7ecff", "#c69aff", "#ff443c"][u.boss - 1]
+      : u.id === 0
         ? "#ffbf39"
         : u.id === 1
           ? "#39dbed"
@@ -144,6 +145,24 @@ export function renderer(canvas: HTMLCanvasElement) {
     c.save();
     c.translate(Math.round(u.x * 48) + 24, Math.round(u.y * 48) + 24);
     c.rotate((u.d * Math.PI) / 2);
+    if (u.boss) {
+      if (u.intro) {
+        const size = 32 + (u.intro % 25);
+        c.strokeStyle = f;
+        c.lineWidth = 3;
+        c.strokeRect(-size, -size, size * 2, size * 2);
+      }
+      c.scale(1.28, 1.28);
+      for (const side of [-1, 1]) {
+        r(side * 21 - 5, -20, 10, 40, "#101426");
+        r(side * 21 - 3, -18, 6, 36, f);
+        for (let n = 0; n < u.boss; n++)
+          r(side * 21 - 3, 13 - n * 6, 6, 3, "#351c38");
+        if (u.boss === 1 || u.boss === 5) r(side * 10 - 3, -28, 6, 21, f);
+        if (u.boss === 4) r(side * 23 - 7, -4, 14, 8, f);
+        if (u.boss === 2) r(side * 20 - 3, 18, 6, 8, "#ffc65d");
+      }
+    }
     if (u.shield > 0) {
       c.fillStyle = "#29cdff38";
       c.beginPath();
@@ -190,11 +209,18 @@ export function renderer(canvas: HTMLCanvasElement) {
       for (let j = 0; j < u.hp; j++)
         r(x - u.hp * 4 + j * 8, y + 16, 7, 5, "#ffdf69");
     }
+    if (u.boss) {
+      const x = Math.max(32, Math.min(976, u.x * 48 + 24)),
+        y = u.y * 48 + 24;
+      const by = y < 45 ? y + 33 : y - 42;
+      r(x - 32, by, 64, 9, "#11131e");
+      r(x - 30, by + 2, (60 * u.hp) / u.maxHp, 5, "#ff5252");
+    }
     if (frozen) {
       r(u.x * 48 + 2, u.y * 48 + 2, 44, 44, "#88eeff88");
       stamp("❄", u.x * 48 + 24, u.y * 48 + 24, "#ffffff");
     }
-    if (!u.elite && u.id < 0 && u.kind >= 2) {
+    if (!u.boss && !u.elite && u.id < 0 && u.kind >= 2) {
       for (let j = 0; j < (u.kind === 2 ? 3 : 2); j++)
         r(
           u.x * 48 + 9 + j * 11,

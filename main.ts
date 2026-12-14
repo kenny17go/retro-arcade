@@ -4,6 +4,8 @@ import {
   Game,
   sector,
   sectors,
+  bosses,
+  traits,
   missions,
   map,
   starts,
@@ -89,6 +91,10 @@ function hint() {
   if (mode.selectedIndex < 3 && n % 10 === 0)
     $("hint").textContent =
       "◆ 加分挑戰　" +
+      bosses[sector(n)] +
+      " · " +
+      traits[sector(n)] +
+      "　" +
       missions[sector(n)] +
       " 並過關可加 500 分。未達成也能解鎖下一關。";
 }
@@ -199,7 +205,15 @@ function pause() {
       "　第 " +
       g.level +
       " 關" +
-      (g.challenge ? "<br>◆ " + g.objective + " 並通關 +500" : "") +
+      (g.challenge
+        ? "<br>" +
+          bosses[sector(g.level)] +
+          " · " +
+          traits[sector(g.level)] +
+          "<br>◆ " +
+          g.objective +
+          " 並通關 +500"
+        : "") +
       "<br>金邊精英額外加 150 分<br>★ 升級　◇ 護盾　＋ 修復<br>❄ 凍結敵軍 4 秒　» 全隊速射 7 秒<br>回大廳後需重新挑戰本關。</p>",
     [
       [
@@ -267,6 +281,7 @@ function finish(a: Game) {
       a.blocks +
       " 次　最高連擊 " +
       a.bestCombo +
+      (a.bossDown ? "<br>首領擊破 +1000" : "") +
       (a.eliteKills ? "<br>精英擊破 " + a.eliteKills : "") +
       (a.challenge
         ? "<br>◆ " + a.objective + (a.reward ? "　達成 +500" : "　未達成")
@@ -381,8 +396,13 @@ function frame(t: number) {
       (g.left + g.units.filter((v) => v.id < 0).length) +
       gap +
       g.score;
+    const boss = g.leader;
     const info = [
-      sectors[sector(g.level)],
+      boss
+        ? bosses[boss.boss - 1] +
+          (split ? "\n" : " ") +
+          (boss.intro ? "登場中" : boss.hp + "/" + boss.maxHp)
+        : sectors[sector(g.level)],
       g.progress,
       g.frozen ? "凍結 " + Math.ceil(g.frozen / 60) + "s" : "",
       g.rapid ? "速射 " + Math.ceil(g.rapid / 60) + "s" : "",

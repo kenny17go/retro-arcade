@@ -189,3 +189,32 @@ assert.equal(g.rapid, 0);
 console.log(
   "50 elite schedules, five bonus successes and failures, freeze and rapid OK",
 );
+for (let n = 1; n <= 5; n++) {
+  const a = new Game(n * 10, 1, 0, blank());
+  a.left = 1;
+  a.step();
+  const b = a.leader;
+  assert.equal(b.boss, n);
+  assert.equal(b.maxHp, 5 + n);
+  run(a, 74);
+  assert.equal(b.intro, 0);
+  assert.equal(a.shots.length, 0);
+  Object.assign(b, { x: 10, y: 5, d: 2, think: 100, cd: 0 });
+  if (n === 2) b.cycle = 119;
+  if (n === 3) b.cycle = 239;
+  if (n === 5) b.hp = 3;
+  a.step();
+  if (n === 1) assert.equal(b.cd, 18);
+  if (n === 2) assert(b.y > 5.08);
+  if (n === 3) assert.equal(b.shield, 60);
+  if (n === 4) assert.equal(a.shots.length, 4);
+  if (n === 5) assert.equal(b.cd, 34);
+  b.shield = 0;
+  a.frozen = 100;
+  while (b.hp > 0) {
+    a.shots = [bullet(b.x - 0.3, b.y)];
+    a.step();
+  }
+  assert(a.bossDown && a.score >= 1100 && a.result === "win");
+}
+console.log("All five boss introductions, abilities, bonus and victory OK");
