@@ -849,70 +849,26 @@ function r(x: number, y: number, w: number, h: number, color: string) {
   c.fillStyle = color;
   c.fillRect(Math.round(x), Math.round(y), w, h);
 }
-function plane(
-  px: number,
-  py: number,
-  enemy: boolean,
-  size = 1,
-  flash = false,
-  scout = false,
-) {
-  const paint = flash
-      ? "#fff"
-      : enemy
-        ? scout
-          ? "#ea9b31"
-          : "#df4e39"
-        : size < 1 && spread
-          ? "#b9ff65"
-          : fleet[model][2],
-    trim = enemy ? "#ffcb6a" : "#f5f4da";
-  c.save();
-  c.translate(Math.round(px), Math.round(py));
-  c.scale(size * (enemy ? 1 : 1 - Math.abs(bank) * 0.13), enemy ? -size : size);
-  if (scout) c.scale(0.77, 1.08);
-  r(-17, -10, 39, 10, "#00224055");
-  r(1, -20, 8, 35, "#00224055");
-  for (const side of [-1, 1]) {
-    c.save();
-    c.scale(side, 1);
-    r(2, -7, 17, 11, "#122839");
-    r(3, -6, 16, 8, paint);
-    r(5, -6, 13, 2, trim);
-    r(17, -4, 4, 6, paint);
-    r(12, -6, 3, 9, trim);
-    r(13, -4, 2, 4, "#9e3427");
-    r(2, 10, 8, 5, "#172d3b");
-    r(2, 10, 7, 3, paint);
-    r(7, 11, 3, 3, trim);
-    if (!enemy && model === 1) {
-      for (let a = 0; a < 4; a++) r(5 + 4 * a, -4 + 3 * a, 5, 6, paint);
-      r(18, 4, 3, 5, trim);
-    }
-    if (!enemy && model === 2) {
-      r(8, -11, 7, 23, "#182237");
-      r(9, -10, 5, 18, paint);
-      r(10, -8, 3, 8, trim);
-      r(10, 9, 3, 5, "#80fdff");
-    }
+function plane(px:number,py:number,enemy:boolean,size=1,flash=false,scout=false){
+  const kind=enemy?(scout?2:0):model;
+  const paint=flash?"#fff":enemy?"#b88c62":fleet[model][2];
+  c.save();c.translate(Math.round(px),Math.round(py));c.scale(size,enemy?-size:size);
+  const poly=(pts:number[][],fill:string)=>{c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();};
+  const wing=kind===0?[[3,-12],[23,7],[22,14],[7,8]]:kind===1?[[3,-17],[18,3],[21,15],[5,12]]:[[4,-9],[24,-1],[20,12],[9,15]];
+  for(const d of [-1,1]){
+    c.save();c.scale(d,1);
+    poly(wing,"#101a2b");
+    poly(wing.map(([a,b])=>[a*.88,b*.86]),"#8b9eaf");
+    poly([[5,-6],[wing[1][0]-3,wing[1][1]+2],[15,8],[6,4]],paint);
+    poly([[6,4],[13,9],[12,16],[7,13]],"#364b61");
+    r(5,3,5,13,"#253448");r(6,4,3,9,"#c3d2dc");
+    r(5,15,5,3,"#111c2a");r(6,18,3,4+frame%4,"#ff923c");r(7,18,1,4,"#e7ffff");
     c.restore();
   }
-  r(-4, -15, 8, 25, "#183349");
-  r(-3, -14, 6, 24, paint);
-  r(-2, 7, 4, 11, trim);
-  r(-4, -14, 8, 4, trim);
-  r(-2, -8, 5, 10, "#132738");
-  r(-1, -7, 3, 6, "#69aabd");
-  r(-1, -7, 2, 3, "white");
-  r(-1, 8, 2, 10, paint);
-  {
-    const blade = [10, 6, 2, 7][frame % 4];
-    r(-10, -17, 20, 2, "#ebffff55");
-    r(-blade, -17, blade * 2, 2, "#d9eeee");
-    r(-2, -19, 4, 4, "#ffbf47");
-  }
-  if (!enemy && frame % 8 < 2)
-    for (const dx of [-8, 8]) r(dx - 2, -13, 4, 7, "#fff596");
+  poly([[0,-24],[5,-11],[6,9],[3,18],[-3,18],[-6,9],[-5,-11]],"#152337");
+  poly([[0,-21],[4,-9],[4,10],[0,15],[-4,10],[-4,-9]],"#c5d4df");
+  poly([[0,-14],[3,-6],[2,2],[-2,2],[-3,-6]],"#174765");
+  r(-1,-10,2,5,"#9cf1ff");r(-1,5,2,8,paint);
   c.restore();
 }
 function flagship(e: E) {
