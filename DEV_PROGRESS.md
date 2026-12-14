@@ -6,3 +6,7 @@ npm install --ignore-scripts --legacy-peer-deps，npm run build 成功，PWA 預
 port.ts 沿用 util/index 的 AABB 和 randomInt、object/ticker，改編 entity-moveable 轉向對格與位移、enemy-controller 偏向目標的隨機方向。Copyright (c) 2022 hec9527，完整 MIT 見 public/MIT.txt。上游圖片、地圖、聲音未確認獨立授權，一律未用。另兩個參考庫未取碼。畫面為原創 Canvas 程序繪圖，無外部素材。Vite、Prettier (MIT) 與 TypeScript (Apache-2.0) 僅開發用。
 ## 第一階段
 核心、地形、原創封面與戰場繪圖已寫入。50 張地圖初步通路檢查成功。待整合 UI、操作、存檔、PWA、測試及預覽。
+
+## 第二階段
+已整合五種模式、四難度、關卡解鎖、最高分與最近十局、編輯器、操作與音量、合成音效、離線建置、noindex。自動保存至已解鎖關卡，未保存關內位置。雙人同機需鍵盤或手把。每關重置生命與升級，連關累計分數。隨機生存以第 50 關強度為上限。
+npm test、npm run build 成功，50 張不重複與清磚後通路、末敵擊殺勝利、基地歸零失敗、1000 張生成圖、AI、計時、碰撞與升級通過。非 50 關全程通關。mobile.py Chromium 844×390、667×375、1024×768、390×844、1280×800 走過啟動、自訂圖存取、暫停恢復、離線重載；前四組 CDP 雙點觸控。待 CI、預覽及實機。

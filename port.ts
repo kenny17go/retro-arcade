@@ -1,6 +1,9 @@
 // hec9527 MIT 2022, see public/MIT.txt
-type IEntityRect=number[]
-export function isEntityCollision(rect1: IEntityRect, rect2: IEntityRect): boolean {
+type IEntityRect = number[];
+export function isEntityCollision(
+  rect1: IEntityRect,
+  rect2: IEntityRect,
+): boolean {
   const [x1, y1, w1, h1] = rect1;
   const [x2, y2, w2, h2] = rect2;
 
@@ -18,9 +21,9 @@ export default class Ticker {
   private finished = false;
   private tick = 0;
   private tickOut: number;
-  private callback?: ()=>void;
+  private callback?: () => void;
 
-  constructor(tickOut: number, callback?: ()=>void) {
+  constructor(tickOut: number, callback?: () => void) {
     this.tickOut = tickOut;
     this.callback = callback;
   }
@@ -39,16 +42,25 @@ export default class Ticker {
   }
 }
 // EntityMoveable.turnDirection and getNextFrameRect adapted to cell centres.
-export function advance(x:number,y:number,d:number,speed:number,turn:boolean){
- if(turn){if(d%2)y=Math.round(y);else x=Math.round(x)}
- if(d===0)y-=speed
- if(d===1)x+=speed
- if(d===2)y+=speed
- if(d===3)x-=speed
- return {x,y}
+export function advance(
+  x: number,
+  y: number,
+  d: number,
+  speed: number,
+  turn: boolean,
+) {
+  if (turn) {
+    if (d % 2) y = Math.round(y);
+    else x = Math.round(x);
+  }
+  if (d === 0) y -= speed;
+  if (d === 1) x += speed;
+  if (d === 2) y += speed;
+  if (d === 3) x -= speed;
+  return { x, y };
 }
 // EnemyController.getRandomDirection
-export function choose(prefer:number,bias=.3){
- if(Math.random()<bias)return prefer
- return Math.floor(Math.random()*4)
+export function choose(prefer: number, bias = 0.3) {
+  if (Math.random() < bias) return prefer;
+  return Math.floor(Math.random() * 4);
 }

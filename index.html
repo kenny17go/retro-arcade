@@ -1,13 +1,71 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111923"><title>Retro Arcade｜鋼鐵戰線 Beta</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"></head>
-<body><main id="home">
-<header><b>▟▙　RETRO ARCADE</b><small>經典遊戲工坊　 /　 01</small><button id="settings">⚙　設定</button></header>
-<section><div id="art"><canvas id="cover" width="400" height="280"></canvas><article><small>▰▰▰　ARCADE SERIES　 /　 001</small><h1>TANK<br>LEGENDS</h1><strong>鋼 鐵 戰 線</strong>　<em>BETA</em></article></div>
-<aside><h2>出擊準備 <small id="high"></small></h2>
-<label>作戰模式<select id="mode"><option>單人生涯</option><option>雙人合作</option><option>電腦隊友</option><option>無限生存</option><option>自訂地圖</option></select></label>
-<label>難度<select id="diff"><option>新兵</option><option selected>標準</option><option>精銳</option><option>傳奇</option></select></label>
-<label id="stageRow">生涯關卡<select id="level"></select></label>
-<button id="go" class="gold">▶　開始作戰</button>
-<footer><button id="edit">▦ 地圖編輯</button><button id="records">☰ 戰績</button></footer></aside></section>
-<p id="hint"></p></main>
-<div id="game" hidden><nav id="bar"><span id="hud"></span><button id="pause">Ⅱ 暫停</button></nav><canvas id="board" width="1008" height="720"></canvas><div id="pad"><i></i></div><div id="fire">射擊</div><div id="tools" hidden></div></div>
-<dialog id="modal"></dialog><script type="module" src="./main.ts"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111923" />
+    <title>Retro Arcade｜鋼鐵戰線 Beta</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+  </head>
+  <body>
+    <main id="home">
+      <header>
+        <b>▟▙　RETRO ARCADE</b><small>經典遊戲工坊　 /　 01</small
+        ><button id="settings">⚙　設定</button>
+      </header>
+      <section>
+        <div id="art">
+          <canvas id="cover" width="400" height="280"></canvas>
+          <article>
+            <small>▰▰▰　ARCADE SERIES　 /　 001</small>
+            <h1>TANK<br />LEGENDS</h1>
+            <strong>鋼 鐵 戰 線</strong>　<em>BETA</em>
+          </article>
+        </div>
+        <aside>
+          <h2>出擊準備 <small id="high"></small></h2>
+          <label
+            >作戰模式<select id="mode">
+              <option>單人生涯</option>
+              <option>雙人合作</option>
+              <option>電腦隊友</option>
+              <option>無限生存</option>
+              <option>自訂地圖</option>
+            </select></label
+          >
+          <label
+            >難度<select id="diff">
+              <option>新兵</option>
+              <option selected>標準</option>
+              <option>精銳</option>
+              <option>傳奇</option>
+            </select></label
+          >
+          <label id="stageRow">生涯關卡<select id="level"></select></label>
+          <button id="go" class="gold">▶　開始作戰</button>
+          <footer>
+            <button id="edit">▦ 地圖編輯</button
+            ><button id="records">☰ 戰績</button>
+          </footer>
+        </aside>
+      </section>
+      <p id="hint"></p>
+    </main>
+    <div id="game" hidden>
+      <nav id="bar">
+        <span id="hud"></span><button id="pause">Ⅱ 暫停</button>
+      </nav>
+      <canvas id="board" width="1008" height="720"></canvas>
+      <div id="pad"><i></i></div>
+      <div id="fire">射擊</div>
+      <div id="tools" hidden></div>
+    </div>
+    <dialog id="modal"></dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

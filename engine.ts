@@ -1,124 +1,250 @@
-import Ticker,{advance,choose,isEntityCollision as hit,randomInt} from './port.ts'
-export const W=21,H=15,B=304,starts=[1,10,19,280,286],D=[-21,1,21,-1]
-export type Point={x:number,y:number}
-export const pos=(i:number)=>({x:i%W,y:Math.floor(i/W)})
-const idx=(x:number,y:number)=>Math.round(y)*W+Math.round(x)
-const rect=(p:Point,r=.39)=>[p.x-r,p.y-r,r*2,r*2]
-export function valid(m:number[]){
- if(m.length!==315||m[B]!==6||starts.some(i=>m[i]))return false
- const seen=new Set([280])
- for(const i of seen)for(const d of D){
- let j=i+d
- if(j>=0&&j<315&&Math.abs(j%W-i%W)<=1&&![2,3,6].includes(m[j]))seen.add(j)
- }
- return starts.every(i=>seen.has(i))&&[283,303,305].some(i=>seen.has(i))
+import Ticker, {
+  advance,
+  choose,
+  isEntityCollision as hit,
+  randomInt,
+} from "./port.ts";
+export const W = 21,
+  H = 15,
+  B = 304,
+  starts = [1, 10, 19, 280, 286],
+  D = [-21, 1, 21, -1];
+export type Point = { x: number; y: number };
+export const pos = (i: number) => ({ x: i % W, y: Math.floor(i / W) });
+const idx = (x: number, y: number) => Math.round(y) * W + Math.round(x);
+const rect = (p: Point, r = 0.39) => [p.x - r, p.y - r, r * 2, r * 2];
+export function valid(m: number[]) {
+  if (m.length !== 315 || m[B] !== 6 || starts.some((i) => m[i])) return false;
+  const seen = new Set([280]);
+  for (const i of seen)
+    for (const d of D) {
+      let j = i + d;
+      if (
+        j >= 0 &&
+        j < 315 &&
+        Math.abs((j % W) - (i % W)) <= 1 &&
+        ![2, 3, 6].includes(m[j])
+      )
+        seen.add(j);
+    }
+  return (
+    starts.every((i) => seen.has(i)) && [283, 303, 305].some((i) => seen.has(i))
+  );
 }
-export function map(n:number){
- let seed=n*789221+17
- const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
- const m=Array(315).fill(0)
- for(let k=0;k<41+n%9;k++){
- let x=Math.floor(rand()*20),y=1+Math.floor(rand()*11),t=[1,1,1,2,3,4,4,5][Math.floor(rand()*8)]
- for(let j=0;j<2+rand()*2;j++)m[y*W+Math.min(20,x+j)]=t
- }
- for(let y=0;y<13;y++)for(const x of [1,7,13,19])m[y*W+x]=0
- for(const i of [282,283,284,303,305])m[i]=1
- m[B]=6
- return m
+export function map(n: number) {
+  let seed = n * 789221 + 17;
+  const rand = () =>
+    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const m = Array(315).fill(0);
+  for (let k = 0; k < 41 + (n % 9); k++) {
+    let x = Math.floor(rand() * 20),
+      y = 1 + Math.floor(rand() * 11),
+      t = [1, 1, 1, 2, 3, 4, 4, 5][Math.floor(rand() * 8)];
+    for (let j = 0; j < 2 + rand() * 2; j++) m[y * W + Math.min(20, x + j)] = t;
+  }
+  for (let y = 0; y < 13; y++) for (const x of [1, 7, 13, 19]) m[y * W + x] = 0;
+  for (const i of [282, 283, 284, 303, 305]) m[i] = 1;
+  m[B] = 6;
+  return m;
 }
-export function tank(i:number,id:number,kind=0){
- return {...pos(i),id,kind,d:id<0?2:0,hp:id<0?[1,1,3,2][kind]:3,cd:0,shield:id<0?0:130,star:0,ice:0,think:0}
+export function tank(i: number, id: number, kind = 0) {
+  return {
+    ...pos(i),
+    id,
+    kind,
+    d: id < 0 ? 2 : 0,
+    hp: id < 0 ? [1, 1, 3, 2][kind] : 3,
+    cd: 0,
+    shield: id < 0 ? 0 : 130,
+    star: 0,
+    ice: 0,
+    think: 0,
+  };
 }
-export type Tank=ReturnType<typeof tank>
-export type Input={d:number,fire:boolean}
-type Shot=Point&{d:number,bad:boolean,power:number}
-export class Game{
- m:number[]; level:number;diff:number;mode:number
- units:Tank[]=[];shots:Shot[]=[];drops:(Point&{type:number})[]=[]
- score=0;time=0;left:number;base=4; result='';spawn=0;kills=0
- fx=(p:Point,type:number)=>{}
- constructor(level=1,diff=1,mode=0,m=map(level)){
- this.level=level;this.diff=diff;this.mode=mode;this.m=m.slice()
- this.left=5+Math.floor(level/4)+diff+(mode===1||mode===2?3:0)
- this.units.push(tank(280,0))
- if(mode===1||mode===2)this.units.push(tank(286,1))
- this.base=5-diff
- }
- free(p:Point,u?:Tank){
- if(p.x<-.1||p.x>20.1||p.y<-.1||p.y>14.1)return false
- for(let x=Math.floor(p.x);x<=Math.ceil(p.x);x++)for(let y=Math.floor(p.y);y<=Math.ceil(p.y);y++){
- if(x>=0&&x<W&&y>=0&&y<H&&[1,2,3,6].includes(this.m[idx(x,y)])&&hit(rect(p),rect({x,y},.5)))return false
- }
- return !this.units.some(v=>u!==v&&hit(rect(v),rect(p)))
- }
- bot(u:Tank){
- const bad=u.id<0
- const targets:Point[]=this.units.filter(v=>(v.id<0)!==bad)
- const dist=(p:Point)=>Math.abs(p.x-u.x)+Math.abs(p.y-u.y)
- targets.sort((a,b)=>dist(a)-dist(b))
- if(bad)targets.push(pos(B))
- const aligned=targets.find(v=>Math.min(Math.abs(v.x-u.x),Math.abs(v.y-u.y))<.39&&dist(v)<9)
- const goal=aligned||(bad?pos(B):targets[0]||pos(199))
- let a=goal.x-u.x,b=goal.y-u.y
- const aim=Math.abs(a)>Math.abs(b)?a>0?1:3:b>0?2:0
- if(aligned||--u.think<=0){u.think=45;u.d=aligned?aim:choose(aim,bad?.31+this.diff*.09:.78)}
- return {d:u.d,fire:bad||!!aligned||this.m[idx(u.x,u.y)+D[u.d]]===1}
- }
- step(input:Input[]=[]){
- if(this.result)return
- this.time++
- const enemies=this.units.filter(v=>v.id<0).length
- if(this.left&&--this.spawn<=0&&enemies<2+this.diff+Math.floor(this.level/14)){
- const i=starts.slice(0,3).filter(i=>this.free(pos(i))).sort(()=>Math.random()-.5)[0]
- if(i!==undefined){
- this.units.push(tank(i,-1,randomInt(0,Math.min(3,Math.floor((this.level+3)/5)+this.diff))))
- this.left--;this.spawn=Math.max(54,215-this.diff*29-this.level*2)
- }}
- for(const u of this.units){
- const bad=u.id<0,auto=bad||u.id===1&&this.mode===2,old=u.d
- const cmd=auto?this.bot(u):input[u.id]||{d:-1,fire:false}
- u.shield--;u.cd--
- if(cmd.d>=0&&this.m[idx(u.x,u.y)]===5)u.ice=15
- if(cmd.d>=0||u.ice-->0){
- if(cmd.d>=0)u.d=cmd.d
- let speed=bad?[.032,.052,.024,.035][u.kind]*(.76+this.diff*.14+this.level*.005):.063
- const p=advance(u.x,u.y,u.d,speed,old%2!==u.d%2)
- if(this.free(p,u))Object.assign(u,p)
- else if(auto){u.think=15;u.d=(u.d+randomInt(1,3))%4}
- }
- if(cmd.fire&&u.cd<=0){
- this.shots.push({x:u.x,y:u.y,d:u.d,bad,power:bad?u.kind===3?2:1:u.star>=2?2:1})
- u.cd=bad?Math.max(38,119-this.diff*15-this.level)+randomInt(0,34):19-u.star*3
- this.fx(u,0)
- }
- if(!bad)this.drops=this.drops.filter(p=>{
- if(!hit(rect(u),rect(p,.32)))return true
- if(!p.type)u.star=Math.min(3,u.star+1)
- if(p.type===1)u.shield=480
- if(p.type===2)u.hp=Math.min(5,u.hp+1)
- this.fx(p,2);this.score+=50;return false})
- }
- this.shots=this.shots.filter(s=>{
- Object.assign(s,advance(s.x,s.y,s.d,s.bad?.126:.21,false))
- if(s.x<-.5||s.y<-.5||s.x>=20.5||s.y>=14.5)return false
- const i=idx(s.x,s.y),t=this.m[i]
- if(t===1||t===2||t===6){
- if(t===1)this.m[i]=0
- if(t===6&&s.bad)this.base-=s.power
- this.fx(s,1);return false}
- const u=this.units.find(v=>(v.id<0)!==s.bad&&hit(rect(v),rect(s,.09)))
- if(!u)return true
- if(u.shield<=0){
- u.hp-=s.power;this.fx(u,1)
- if(u.hp<=0){
- this.units.splice(this.units.indexOf(u),1)
- if(s.bad===false){this.score+=100+u.kind*50
- if(++this.kills%2===0)this.drops.push({x:u.x,y:u.y,type:(this.kills/2-1)%3})}
- }else if(s.bad)u.shield=90
- }
- return false})
- if(this.base<=0||!this.units.some(v=>v.id>=0))this.result='lose'
- else if(!this.left&&!this.units.some(v=>v.id<0))this.result='win'
- }
+export type Tank = ReturnType<typeof tank>;
+export type Input = { d: number; fire: boolean };
+type Shot = Point & { d: number; bad: boolean; power: number };
+export class Game {
+  m: number[];
+  level: number;
+  diff: number;
+  mode: number;
+  units: Tank[] = [];
+  shots: Shot[] = [];
+  drops: (Point & { type: number })[] = [];
+  score = 0;
+  time = 0;
+  left: number;
+  base = 4;
+  result = "";
+  spawn = 0;
+  kills = 0;
+  fx = (p: Point, type: number) => {};
+  constructor(level = 1, diff = 1, mode = 0, m = map(level)) {
+    this.level = level;
+    this.diff = diff;
+    this.mode = mode;
+    this.m = m.slice();
+    this.left =
+      5 + Math.floor(level / 4) + diff + (mode === 1 || mode === 2 ? 3 : 0);
+    this.units.push(tank(280, 0));
+    if (mode === 1 || mode === 2) this.units.push(tank(286, 1));
+    this.base = 5 - diff;
+  }
+  free(p: Point, u?: Tank) {
+    if (p.x < -0.1 || p.x > 20.1 || p.y < -0.1 || p.y > 14.1) return false;
+    for (let x = Math.floor(p.x); x <= Math.ceil(p.x); x++)
+      for (let y = Math.floor(p.y); y <= Math.ceil(p.y); y++) {
+        if (
+          x >= 0 &&
+          x < W &&
+          y >= 0 &&
+          y < H &&
+          [1, 2, 3, 6].includes(this.m[idx(x, y)]) &&
+          hit(rect(p), rect({ x, y }, 0.5))
+        )
+          return false;
+      }
+    return !this.units.some((v) => u !== v && hit(rect(v), rect(p)));
+  }
+  bot(u: Tank) {
+    const bad = u.id < 0;
+    const targets: Point[] = this.units.filter((v) => v.id < 0 !== bad);
+    const dist = (p: Point) => Math.abs(p.x - u.x) + Math.abs(p.y - u.y);
+    targets.sort((a, b) => dist(a) - dist(b));
+    if (bad) targets.push(pos(B));
+    const aligned = targets.find(
+      (v) =>
+        Math.min(Math.abs(v.x - u.x), Math.abs(v.y - u.y)) < 0.39 &&
+        dist(v) < 9,
+    );
+    const goal = aligned || (bad ? pos(B) : targets[0] || pos(199));
+    let a = goal.x - u.x,
+      b = goal.y - u.y;
+    const aim = Math.abs(a) > Math.abs(b) ? (a > 0 ? 1 : 3) : b > 0 ? 2 : 0;
+    if (aligned || --u.think <= 0) {
+      u.think = 45;
+      u.d = aligned ? aim : choose(aim, bad ? 0.31 + this.diff * 0.09 : 0.78);
+    }
+    return {
+      d: u.d,
+      fire: bad || !!aligned || this.m[idx(u.x, u.y) + D[u.d]] === 1,
+    };
+  }
+  step(input: Input[] = []) {
+    if (this.result) return;
+    this.time++;
+    const enemies = this.units.filter((v) => v.id < 0).length;
+    if (
+      this.left &&
+      --this.spawn <= 0 &&
+      enemies < 2 + this.diff + Math.min(4, Math.floor(this.level / 14))
+    ) {
+      const i = starts
+        .slice(0, 3)
+        .filter((i) => this.free(pos(i)))
+        .sort(() => Math.random() - 0.5)[0];
+      if (i !== undefined) {
+        this.units.push(
+          tank(
+            i,
+            -1,
+            randomInt(
+              0,
+              Math.min(3, Math.floor((this.level + 3) / 5) + this.diff),
+            ),
+          ),
+        );
+        this.left--;
+        this.spawn = Math.max(54, 215 - this.diff * 29 - this.level * 2);
+      }
+    }
+    for (const u of this.units) {
+      const bad = u.id < 0,
+        auto = bad || (u.id === 1 && this.mode === 2),
+        old = u.d;
+      const cmd = auto ? this.bot(u) : input[u.id] || { d: -1, fire: false };
+      u.shield--;
+      u.cd--;
+      if (cmd.d >= 0 && this.m[idx(u.x, u.y)] === 5) u.ice = 15;
+      if (cmd.d >= 0 || u.ice-- > 0) {
+        if (cmd.d >= 0) u.d = cmd.d;
+        let speed = bad
+          ? [0.032, 0.052, 0.024, 0.035][u.kind] *
+            (0.76 + this.diff * 0.14 + this.level * 0.005)
+          : 0.063;
+        const p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
+        if (this.free(p, u)) Object.assign(u, p);
+        else if (
+          auto &&
+          this.m[idx(u.x, u.y) + D[u.d]] !== 1 &&
+          this.m[idx(u.x, u.y) + D[u.d]] !== 6
+        ) {
+          u.think = 15;
+          u.d = (u.d + randomInt(1, 3)) % 4;
+        }
+      }
+      if (cmd.fire && u.cd <= 0) {
+        this.shots.push({
+          x: u.x,
+          y: u.y,
+          d: u.d,
+          bad,
+          power: bad ? (u.kind === 3 ? 2 : 1) : u.star >= 2 ? 2 : 1,
+        });
+        u.cd = bad
+          ? Math.max(38, 119 - this.diff * 15 - this.level) + randomInt(0, 34)
+          : 19 - u.star * 3;
+        this.fx(u, 0);
+      }
+      if (!bad)
+        this.drops = this.drops.filter((p) => {
+          if (!hit(rect(u), rect(p, 0.32))) return true;
+          if (!p.type) u.star = Math.min(3, u.star + 1);
+          if (p.type === 1) u.shield = 480;
+          if (p.type === 2) u.hp = Math.min(5, u.hp + 1);
+          this.fx(p, 2);
+          this.score += 50;
+          return false;
+        });
+    }
+    this.shots = this.shots.filter((s) => {
+      Object.assign(s, advance(s.x, s.y, s.d, s.bad ? 0.126 : 0.21, false));
+      if (s.x < -0.5 || s.y < -0.5 || s.x >= 20.5 || s.y >= 14.5) return false;
+      const i = idx(s.x, s.y),
+        t = this.m[i];
+      if (t === 1 || t === 2 || t === 6) {
+        if (t === 1) this.m[i] = 0;
+        if (t === 6 && s.bad) this.base -= s.power;
+        this.fx(s, 1);
+        return false;
+      }
+      const u = this.units.find(
+        (v) => v.id < 0 !== s.bad && hit(rect(v), rect(s, 0.09)),
+      );
+      if (!u) return true;
+      if (u.shield <= 0) {
+        u.hp -= s.power;
+        this.fx(u, 1);
+        if (u.hp <= 0) {
+          this.units.splice(this.units.indexOf(u), 1);
+          if (s.bad === false) {
+            this.score += 100 + u.kind * 50;
+            if (++this.kills % 2 === 0)
+              this.drops.push({
+                x: u.x,
+                y: u.y,
+                type: (this.kills / 2 - 1) % 3,
+              });
+          }
+        } else if (s.bad) u.shield = 90;
+      }
+      return false;
+    });
+    if (this.base <= 0 || !this.units.some((v) => v.id >= 0))
+      this.result = "lose";
+    else if (!this.left && !this.units.some((v) => v.id < 0))
+      this.result = "win";
+  }
 }
-export {Ticker}
+export { Ticker };
