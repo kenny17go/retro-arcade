@@ -81,6 +81,7 @@ export function controls(
   let finger = -1;
   const knob = pad.firstElementChild as HTMLElement;
   pad.onpointerdown = (e) => {
+    if (finger !== -1) return;
     finger = e.pointerId;
     pad.setPointerCapture(finger);
     drag(e);
@@ -90,18 +91,24 @@ export function controls(
     const b = pad.getBoundingClientRect(),
       x = (e.clientX - b.left) / b.width - 0.5,
       y = (e.clientY - b.top) / b.height - 0.5;
-    stick = direction(x, y, 0.075);
+    const ax = Math.abs(x), ay = Math.abs(y);
+    if (Math.max(ax, ay) < 0.065) stick = -1;
+    else if (stick >= 0 && Math.abs(ax - ay) < 0.045 &&
+      (stick === 0 ? y < 0 : stick === 1 ? x > 0 : stick === 2 ? y > 0 : x < 0)) {
+      // Keep current direction near diagonal boundaries.
+    } else stick = direction(x, y, 0.065);
     let f = 27 / Math.max(0.27, Math.hypot(x, y));
     knob.style.transform = "translate(" + x * f * 2 + "%," + y * f * 2 + "%)";
   }
   pad.onpointermove = drag;
-  pad.onlostpointercapture = (e) => {
+  const release = (e: PointerEvent) => {
     if (e.pointerId === finger) {
       finger = -1;
       stick = -1;
       knob.style.transform = "";
     }
   };
+  pad.onlostpointercapture = pad.onpointerup = pad.onpointercancel = release;
   fire.onpointerdown = (e) => {
     fire.setPointerCapture(e.pointerId);
     shoot = true;
