@@ -314,10 +314,7 @@ export class Game {
       if (cmd.d >= 0 && this.m[idx(u.x, u.y)] === 5) u.ice = 15;
       if (cmd.d >= 0 || u.ice-- > 0) {
         if (cmd.d >= 0) u.d = cmd.d;
-        let speed = bad
-          ? [0.032, 0.052, 0.024, 0.035][u.kind] *
-            (0.76 + this.diff * 0.14 + this.level * 0.005)
-          : 0.063;
+        let speed = 0.0504 * (bad ? [1, 1.4, 0.7, 1.15][u.kind] : 1);
         if (u.boss === 2 && u.cycle % 150 >= 120) speed *= 1.7;
         if (u.boss === 5 && u.hp * 2 <= u.maxHp) speed *= 1.4;
         const p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
