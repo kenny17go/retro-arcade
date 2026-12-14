@@ -10,15 +10,23 @@ with sync_playwright() as p:
  t=b.new_page(is_mobile=True,has_touch=True,viewport=dict(width=390,height=844))
  t.on('pageerror',lambda e:print(e))
  t.goto(url)
+ assert '右手操控' in t.inner_text('#hand')
+ t.tap('#hand');t.reload();assert '左手操控' in t.inner_text('#hand')
+ t.tap('#play')
+ pos=t.locator('#roll').bounding_box()
+ assert pos['x']>270 and pos['y']>540
+ t.tap('#pause');t.tap('#hand');t.tap('#play')
+ assert t.locator('#roll').bounding_box()['x']<45
  for dual in (False,True):
   t.reload();t.tap('#play')
   r=t.locator('#roll').bounding_box()
   c=t.context.new_cdp_session(t)
   def touch(kind,pts):c.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=pts))
-  finger=dict(id=1,x=130,y=510)
+  assert r['x']<45 and r['y']>540
+  finger=dict(id=1,x=300,y=510)
   button=dict(id=2,x=r['x']+r['width']/2,y=r['y']+r['height']/2)
   if dual:
-   touch('touchStart',[finger]);finger['x']=155;touch('touchMove',[finger])
+   touch('touchStart',[finger]);finger['x']=260;touch('touchMove',[finger])
   touch('touchStart',([finger] if dual else [])+[button])
   t.wait_for_timeout(100)
   assert t.inner_text('#roll')=='旋轉中',dual

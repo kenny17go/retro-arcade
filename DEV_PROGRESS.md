@@ -68,3 +68,6 @@ tsc、Vite、坦克測試、sky_test.py Chromium 模擬成功。驗證僚機偏�
 
 ## 蒼潮飛行隊 Alpha 0.3.1
 gh-pages e49b734。Chromium 重現拖曳中用第二指按迴旋未產生 click；改用 pointerdown 即時發動，保留鍵盤及輔助點擊，放大按鈕並顯示旋轉中與冷卻。sky_test.py 已加實際按鈕單指與拖曳雙指測試，兩者均在放開前啟動，冷卻、暫停、通關也通過。待 iPhone 實機複測。
+
+## 蒼潮飛行隊 Alpha 0.3.2
+gh-pages bde4c56。預設右手操控，左下角半透明圓形迴旋鍵。大廳和暫停選單可改左手操控，按鈕移至右下，azure.leftPilot 記住偏好。保留拖曳、第二指、空白鍵、冷卻機制。TypeScript、Vite、Chromium 390×844 雙側定位、重載保存、暫停切換、右手拖曳左手迴旋與通關測試成功。待實機確認拇指位置。

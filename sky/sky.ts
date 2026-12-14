@@ -32,6 +32,19 @@ let enemies: E[] = [],
   sparks: (P & { t: number })[] = [];
 const wing = document.querySelector<HTMLButtonElement>("#wing")!,
   roll = document.querySelector<HTMLButtonElement>("#roll")!;
+const hand = document.querySelector<HTMLButtonElement>("#hand")!;
+let leftPilot = read("azure.leftPilot", false);
+function handLabel() {
+  roll.classList.toggle("right", leftPilot);
+  hand.textContent =
+    (leftPilot ? "左手操控 · 右下迴旋" : "右手操控 · 左下迴旋") + "　⇄";
+}
+handLabel();
+hand.onclick = () => {
+  leftPilot = !leftPilot;
+  save("azure.leftPilot", leftPilot);
+  handLabel();
+};
 let spread = read("azure.wide", false),
   power = 1,
   spin = 0,
