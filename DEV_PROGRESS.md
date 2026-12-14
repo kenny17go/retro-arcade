@@ -143,3 +143,6 @@ gh-pages 3a78dfe。僅更新 https://kenny17go.github.io/retro-arcade/preview/sk
 
 ### Alpha 0.1 與重用研究
 已新增 thunder/index.html、game.js 與獨立預覽工作流。尚未實機驗證。使用者確認坦克 V1.1 正式上架成功。核實 Sky Blaster 與 Nova Rift README 標示 MIT，Kenney Pixel Shmup 官方標示 CC0；目前未匯入外部程式或素材。優先重用 sky/sky.ts、選單、存檔、音樂與離線架構，先完成一個高品質戰場再擴充十關。保留 MIT 原始授權通知若採用程式。正式兩款遊戲不改。
+
+### Alpha 0.2 引擎及武器
+已移植 sky TypeScript、選單、音樂、場景、PWA 至 thunder，獨立 thunder 存檔及快取。331ce89 修正預覽建置；f2c8434 實作三級散射、高速集中彈及追蹤彈，尚非連續雷射或光束美術。未匯入外部資源。CI、實機待驗證。下一步武器視覺、道具切換、炸彈、副武器、都市與現代機體。正式兩款不變。
