@@ -1119,6 +1119,21 @@ function helicopter(e:E){
  c.save();c.rotate(frame*.55);r(-23,-2,46,4,'#d0e5e999');r(-2,-23,4,46,'#d0e5e999');c.restore();
  r(-3,-3,6,6,'#d8e4d7');c.restore();
 }
+function drawPickup(px:number,py:number,label:string){
+ const color=({R:"#ff5345",L:"#38baff",H:"#c08aff",B:"#ff8b42",P:"#ffdf68","+":"#77ffb0",W:"#a1dfff"} as Record<string,string>)[label]||"#fff";
+ c.save();c.translate(Math.round(px),Math.round(py));
+ c.shadowColor=color;c.shadowBlur=5;
+ c.fillStyle="#081725";c.beginPath();c.moveTo(-14,-8);c.lineTo(-8,-14);c.lineTo(8,-14);c.lineTo(14,-8);c.lineTo(14,8);c.lineTo(8,14);c.lineTo(-8,14);c.lineTo(-14,8);c.closePath();c.fill();c.strokeStyle=color;c.lineWidth=1.5;c.stroke();c.shadowBlur=0;
+ const poly=(pts:number[][],fill:string)=>{c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();};
+ if(label==="R"){for(const d of [-1,0,1]){c.save();c.rotate(d*.48);r(-2,-9,4,15,color);r(-1,-9,2,8,"#fff1c5");poly([[-3,-8],[0,-12],[3,-8]],color);c.restore();}}
+ else if(label==="L"){r(-5,-11,10,22,"#24659a");r(-2,-11,4,22,"#b9faff");r(-1,-11,2,22,"#fff");}
+ else if(label==="H"){c.lineCap="round";for(const [w,col] of [[7,"#7045ae"],[4,color],[1.5,"#fff"]] as [number,string][]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(-8,9);c.bezierCurveTo(11,5,-9,-4,7,-9);c.stroke();}poly([[3,-11],[11,-12],[9,-4]],"#e8caff");}
+ else if(label==="P"){poly([[-10,1],[0,-10],[10,1],[5,1],[5,10],[-5,10],[-5,1]],color);poly([[-7,0],[0,-7],[7,0],[0,-2]],"#fff6c0");}
+ else if(label==="W"){for(const d of [-1,1]){c.save();c.translate(d*6,1);poly([[0,-10],[6,6],[2,4],[0,9],[-2,4],[-6,6]],color);r(-1,-5,2,8,"#fff");c.restore();}}
+ else if(label==="B"){c.fillStyle="#b85c29";c.beginPath();c.arc(0,2,9,0,Math.PI*2);c.fill();c.fillStyle=color;c.beginPath();c.arc(-2,0,6,0,Math.PI*2);c.fill();r(-2,-10,5,5,"#dce4e8");r(2,-12,4,3,"#fff3a0");}
+ else {r(-10,-8,20,16,"#d9e8e4");r(-3,-7,6,14,"#36b87c");r(-8,-3,16,6,"#36b87c");}
+ c.restore();
+}
 function draw() {
   battlefield();
   light(c, stage, frame);
@@ -1181,19 +1196,7 @@ function draw() {
       r(30, 73, (300 * e.hp) / bossLife(), 5, "#ff685e");
     }
   }
-  for (const p of items) {
-    r(
-      p.x - 13,
-      p.y - 13,
-      26,
-      26,
-      ({R:"#ff5345",L:"#38baff",H:"#c08aff",B:"#ff8b42",P:"#ffdf68","+":"#77ffb0",W:"#a1dfff"} as Record<string,string>)[p.label] || "#ffce60",
-    );
-    r(p.x - 11, p.y - 11, 22, 22, "#092242");
-    c.fillStyle = "#fff";
-    c.font = "bold 17px monospace";
-    c.fillText(p.label, p.x - 5, p.y + 6);
-  }
+  for(const p of items) drawPickup(p.x,p.y,p.label);
   if (escort) {
     for (const dx of [-31, 31]) plane(x + dx, y + 21, false, 0.62);
     r(0, 636, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
