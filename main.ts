@@ -1,6 +1,16 @@
 /// <reference types="vite/client" />
 import "./style.css";
-import { Game, map, starts, B, valid, Ticker } from "./engine.ts";
+import {
+  Game,
+  sector,
+  sectors,
+  missions,
+  map,
+  starts,
+  B,
+  valid,
+  Ticker,
+} from "./engine.ts";
 import { poster, renderer } from "./art.ts";
 import { read, save, unlock, sound, controls, reset, input } from "./shared.ts";
 const $ = (id: string) => document.getElementById(id)!;
@@ -22,6 +32,7 @@ const prefs = read("tank.v1", {
   max: 1,
   log: [] as string[],
 });
+const honors = read<Record<string, boolean>>("tank.honors", {});
 const badges = read<Record<string, number>>("tank.medals", {});
 const badgeKey = (n: number) =>
   [mode.selectedIndex, diff.selectedIndex, n].join("/");
@@ -31,7 +42,13 @@ function refreshBadges() {
       (o.textContent =
         "第 " +
         (i + 1) +
-        " 關 / 50 " +
+        " 關 · " +
+        sectors[sector(i + 1)] +
+        (honors[badgeKey(i + 1)]
+          ? " ◆ "
+          : (i + 1) % 10 === 0
+            ? " 挑戰 "
+            : " ") +
         "★".repeat(badges[badgeKey(i + 1)] || 0)),
   );
 }
@@ -68,8 +85,14 @@ function hint() {
     mode.selectedIndex === 1
       ? "同機雙人需鍵盤或第二支手把。WASD ＋ 空白鍵　／　方向鍵 ＋ Enter，可在設定互換。"
       : "守住 ◆ 基地，清除所有敵軍。拾取 ★ 升級、◇ 護盾、＋ 修復。6 秒內連續擊破可加分，基地與全隊無傷可得三星。";
+  const n = level.selectedIndex + 1;
+  if (mode.selectedIndex < 3 && n % 10 === 0)
+    $("hint").textContent =
+      "◆ 加分挑戰　" +
+      missions[sector(n)] +
+      " 並過關可加 500 分。未達成也能解鎖下一關。";
 }
-mode.onchange = hint;
+mode.onchange = level.onchange = hint;
 function popup(title: string, html: string, actions: [string, () => void][]) {
   modal.innerHTML = "<h2>" + title + "</h2>" + html;
   actions.forEach(([name, fn], i) => {
@@ -124,6 +147,7 @@ function show(edit = false) {
   $("tools").hidden = !edit;
   $("game").className =
     (navigator.maxTouchPoints ? "touch " : "") + (edit ? "editing" : "");
+  $("mission").textContent = "";
   $("pause").textContent = edit ? "返回" : "Ⅱ 暫停";
 }
 function start(n: number, score = 0) {
@@ -168,17 +192,27 @@ function pause() {
   }
   paused = true;
   reset();
-  popup("已暫停", "<p>目前關卡將在返回大廳後重新開始。</p>", [
+  popup(
+    "已暫停",
+    "<p>" +
+      sectors[sector(g.level)] +
+      "　第 " +
+      g.level +
+      " 關" +
+      (g.challenge ? "<br>◆ " + g.objective + " 並通關 +500" : "") +
+      "<br>金邊精英額外加 150 分<br>★ 升級　◇ 護盾　＋ 修復<br>❄ 凍結敵軍 4 秒　» 全隊速射 7 秒<br>回大廳後需重新挑戰本關。</p>",
     [
-      "繼續",
-      () => {
-        paused = false;
-      },
+      [
+        "繼續",
+        () => {
+          paused = false;
+        },
+      ],
+      ["設定", () => settings(pause)],
+      ["重試", () => start(g!.level)],
+      ["大廳", menu],
     ],
-    ["設定", () => settings(pause)],
-    ["重試", () => start(g!.level)],
-    ["大廳", menu],
-  ]);
+  );
 }
 controls($("pad"), $("fire"), () => {
   if (g && (!modal.open || !modal.querySelector("#vol"))) pause();
@@ -192,6 +226,10 @@ function finish(a: Game) {
     more = win && (a.mode === 3 || (a.mode !== 4 && a.level < 50));
   if (win && a.mode < 3) {
     const key = badgeKey(a.level);
+    if (a.reward) {
+      honors[key] = true;
+      save("tank.honors", honors);
+    }
     badges[key] = Math.max(badges[key] || 0, a.medals);
     save("tank.medals", badges);
   }
@@ -229,6 +267,10 @@ function finish(a: Game) {
       a.blocks +
       " 次　最高連擊 " +
       a.bestCombo +
+      (a.eliteKills ? "<br>精英擊破 " + a.eliteKills : "") +
+      (a.challenge
+        ? "<br>◆ " + a.objective + (a.reward ? "　達成 +500" : "　未達成")
+        : "") +
       "</p>",
     [
       [more ? "下一關" : "重新挑戰", more ? proceed : () => start(a.level)],
@@ -339,6 +381,15 @@ function frame(t: number) {
       (g.left + g.units.filter((v) => v.id < 0).length) +
       gap +
       g.score;
+    const info = [
+      sectors[sector(g.level)],
+      g.progress,
+      g.frozen ? "凍結 " + Math.ceil(g.frozen / 60) + "s" : "",
+      g.rapid ? "速射 " + Math.ceil(g.rapid / 60) + "s" : "",
+    ]
+      .filter(Boolean)
+      .join(split ? "\n" : "　");
+    if ($("mission").textContent !== info) $("mission").textContent = info;
     if ($("hud").textContent !== h) $("hud").textContent = h;
   }
   requestAnimationFrame(frame);

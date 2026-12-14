@@ -139,3 +139,53 @@ assert.equal(g.medals, 1);
 console.log(
   "Interception, friendly overlap, shield duration, combo expiry, medals OK",
 );
+
+for (let i = 1; i <= 50; i++) {
+  const a = new Game(i, 0);
+  assert.equal(a.challenge, i % 10 === 0);
+  let elites = 0;
+  while (a.left) {
+    a.spawn = 0;
+    a.step();
+    elites += a.units.filter((v) => v.elite).length;
+    a.units = a.units.filter((v) => v.id >= 0);
+    a.shots = [];
+  }
+  assert.equal(elites, i < 5 ? 0 : i % 10 !== 0 ? 1 : i >= 40 ? 3 : 2);
+  a.blocks = a.bestCombo = a.eliteKills = 3;
+  a.step();
+  assert.equal(a.score, i % 10 === 0 ? 500 : 0);
+  a.step();
+  assert.equal(a.score, i % 10 === 0 ? 500 : 0);
+}
+for (let i = 10; i <= 50; i += 10) {
+  const a = new Game(i);
+  a.left = 0;
+  a.base--;
+  a.hits = 1;
+  a.step();
+  assert.equal(a.result, "win");
+  assert.equal(a.reward, 0);
+}
+g = init();
+g.drops.push({ ...g.units[0], type: 3 }, { ...g.units[0], type: 4 });
+g.units.push(tank(10, -1));
+g.step();
+assert.equal(g.frozen, 240);
+assert.equal(g.rapid, 420);
+const enemy = g.units[1];
+run(g, 1, -1, true);
+assert.equal(g.units[0].cd, 11);
+run(g, 238);
+assert.equal(enemy.y, 0);
+assert.equal(g.shots.filter((s) => s.bad).length, 0);
+g.step();
+assert.equal(g.frozen, 0);
+assert(g.shots.some((s) => s.bad));
+g.units.pop();
+g.shots = [];
+run(g, 180);
+assert.equal(g.rapid, 0);
+console.log(
+  "50 elite schedules, five bonus successes and failures, freeze and rapid OK",
+);

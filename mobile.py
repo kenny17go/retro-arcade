@@ -21,7 +21,15 @@ with sync_playwright() as p:
   t.click('#edit');t.click('#tools button:nth-child(7)')
   m=t.evaluate("localStorage.getItem('tank.custom')")
   t.reload();assert m and t.evaluate("localStorage.getItem('tank.custom')")==m
+  n={932:10,844:20,667:30,1024:40,390:50,1280:1}[w]
+  t.evaluate("""n=>{const prefs=JSON.parse(localStorage.getItem('tank.v1')||'{"mode":0,"diff":1,"volume":30,"auto":true,"swap":false,"high":0,"log":[]}');prefs.max=n;localStorage.setItem('tank.v1',JSON.stringify(prefs))}""",n)
+  t.reload()
   t.click('#go');t.wait_for_timeout(200)
+  assert str(n) in t.locator('#hud').inner_text()
+  assert t.locator('#mission').inner_text().splitlines()[0].startswith(['松林','赤砂','極光','霓虹','火山'][(n-1)//10])
+  if w>h and w!=1280:
+   a=t.locator('#mission').bounding_box()
+   assert a['y']+a['height']<t.locator('#fire').bounding_box()['y']
   t.screenshot(path=f'/tmp/g{w}.png')
   if w!=1280:
    c=t.context.new_cdp_session(t)

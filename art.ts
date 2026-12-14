@@ -1,4 +1,4 @@
-import { Game, pos, type Tank, type Point } from "./engine.ts";
+import { Game, sector, pos, type Tank, type Point } from "./engine.ts";
 export function poster(canvas: HTMLCanvasElement) {
   const c = canvas.getContext("2d")!;
   const r = (x: number, y: number, w: number, h: number, f: string) => {
@@ -123,7 +123,18 @@ export function renderer(canvas: HTMLCanvasElement) {
       type,
     });
   }
-  function vehicle(u: Tank) {
+  const ground = ["#344340", "#75503c", "#506e83", "#252941", "#4a3439"];
+  const foliage = [
+    ["#a2c568", "#68a657", "#42834e", "#286142"],
+    ["#f2c963", "#b19a40", "#8a7633", "#605422"],
+    ["#e4fcff", "#a3d9dc", "#56949b", "#286274"],
+    ["#81ead9", "#39a998", "#236565", "#153f53"],
+    ["#ffba52", "#dc7330", "#a33d2b", "#6e3036"],
+  ];
+  const rivers = ["#165284", "#17636d", "#26517f", "#21367a", "#832e20"];
+  const wave = ["#4a9ebd", "#48b5ac", "#68a5d4", "#4379ff", "#ff9236"];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  function vehicle(u: Tank, frozen: boolean) {
     const f =
       u.id === 0
         ? "#ffbf39"
@@ -167,7 +178,23 @@ export function renderer(canvas: HTMLCanvasElement) {
       for (let x of [-15, 11]) r(x, -14, 4, 24, f);
     if (u.flash > 0) r(-18, -17, 36, 36, u.id < 0 ? "#ffffffcd" : "#ff3128cb");
     c.restore();
-    if (u.id < 0 && u.kind >= 2) {
+    if (u.elite) {
+      const x = u.x * 48 + 24,
+        y = u.y * 48 + 24;
+      for (const i of [-1, 1]) {
+        r(x + i * 21 - 2, y - 19, 4, 36, "#ffcc3e");
+        r(x + i * 17 - 4, y - 19, 8, 4, "#fff5a0");
+      }
+      r(x - 6, y - 6, 12, 12, "#48212d");
+      r(x - 3, y - 3, 6, 6, "#ffe667");
+      for (let j = 0; j < u.hp; j++)
+        r(x - u.hp * 4 + j * 8, y + 16, 7, 5, "#ffdf69");
+    }
+    if (frozen) {
+      r(u.x * 48 + 2, u.y * 48 + 2, 44, 44, "#88eeff88");
+      stamp("❄", u.x * 48 + 24, u.y * 48 + 24, "#ffffff");
+    }
+    if (!u.elite && u.id < 0 && u.kind >= 2) {
       for (let j = 0; j < (u.kind === 2 ? 3 : 2); j++)
         r(
           u.x * 48 + 9 + j * 11,
@@ -179,6 +206,8 @@ export function renderer(canvas: HTMLCanvasElement) {
     }
   }
   function draw(m: number[], g?: Game) {
+    const zone = sector(g?.level || 1);
+    const tick = reduced.matches ? 0 : g?.time || 0;
     for (let i = 0; i < 315; i++) {
       const x = (i % 21) * 48,
         y = Math.floor(i / 21) * 48,
@@ -191,10 +220,10 @@ export function renderer(canvas: HTMLCanvasElement) {
         48,
         48,
         [
-          "#344340",
+          ground[zone],
           "#303136",
           "#465164",
-          "#165284",
+          rivers[zone],
           "#1b473c",
           "#80b7c3",
           "#192d42",
@@ -202,6 +231,21 @@ export function renderer(canvas: HTMLCanvasElement) {
       );
       for (let k = 0; k < 7; k++)
         r((i * 13 + k * 31) % 42, (i * 7 + k * 13) % 44, 5, 3, "#0002");
+      if (t === 0 && zone === 1 && i % 3 === 0)
+        for (let k = 0; k < 4; k++)
+          r(4 + k * 6, 12 + k * 4, 15, 2, "#ecc6932e");
+      if (t === 0 && zone === 2 && i % 3 === 1) {
+        r(0, 0, 48, 4, "#bce6ff30");
+        r(0, 4, 24, 3, "#bce6ff22");
+      }
+      if (t === 0 && zone === 3) {
+        r(0, 0, 48, 2, "#191f32");
+        r(0, 0, 2, 48, "#191f32");
+        if (i % 4 === 2) r(4, 3, 17, 2, "#46edff60");
+      }
+      if (t === 0 && zone === 4 && i % 4 === 1)
+        for (let j = 0; j < 6; j++)
+          r(7 + j * 5, 20 + (j % 3) * 4, 6, 3, "#fa673444");
       if (t === 1)
         for (let j = 0; j < 3; j++)
           for (let l = 0; l < 2; l++) {
@@ -224,19 +268,13 @@ export function renderer(canvas: HTMLCanvasElement) {
             6 + j * 11,
             16,
             3,
-            t === 3 ? "#4a9ebd" : "#def7fc",
+            t === 3 ? wave[zone] : "#def7fc",
           );
       if (t === 4)
         for (let a of [11, 34])
           for (let b of [2, 22])
             for (let j = 0; j < 4; j++)
-              r(
-                a - 4 - j * 2,
-                b + j * 5,
-                8 + j * 4,
-                6,
-                ["#a2c568", "#68a657", "#42834e", "#286142"][j],
-              );
+              r(a - 4 - j * 2, b + j * 5, 8 + j * 4, 6, foliage[zone][j]);
       if (t === 6) {
         r(2, 2, 44, 44, "#eea63e");
         r(5, 5, 38, 38, "#203444");
@@ -245,11 +283,34 @@ export function renderer(canvas: HTMLCanvasElement) {
       c.restore();
     }
     if (!g) return;
+    if (zone > 0)
+      for (let j = 0; j < 36; j++) {
+        const x = (j * 193 + tick * (zone === 1 ? 2 : 0.23)) % 1008;
+        const y = (j * 71 + tick * [0, 0.1, 0.58, 3, 719.4][zone]) % 720;
+        r(
+          x,
+          y,
+          zone === 1 ? 12 : 3,
+          zone === 3 ? 14 : 3,
+          ["", "#ffd78e45", "#eefaffaa", "#80b4ff44", "#ff913bb5"][zone],
+        );
+      }
     for (const p of g.drops) {
       r(p.x * 48 + 4, p.y * 48 + 4, 40, 40, "#181b32");
-      stamp(["★", "◇", "+"][p.type], p.x * 48 + 24, p.y * 48 + 24, "#ffda62");
+      const ink = ["#ffda62", "#63cfff", "#7df899", "#afeaff", "#ff975d"][
+        p.type
+      ];
+      c.strokeStyle = ink;
+      c.lineWidth = 2;
+      c.strokeRect(p.x * 48 + 5, p.y * 48 + 5, 38, 38);
+      stamp(
+        ["★", "◇", "+", "❄", "»"][p.type],
+        p.x * 48 + 24,
+        p.y * 48 + 24 + Math.sin(tick / 10) * 2,
+        ink,
+      );
     }
-    g.units.forEach(vehicle);
+    g.units.forEach((u) => vehicle(u, u.id < 0 && g.frozen > 0));
     for (const s of g.shots) {
       let x = s.x * 48 + 24,
         y = s.y * 48 + 24;

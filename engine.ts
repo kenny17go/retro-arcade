@@ -55,6 +55,7 @@ export function tank(i: number, id: number, kind = 0) {
     d: id < 0 ? 2 : 0,
     hp: id < 0 ? [1, 1, 3, 2][kind] : 3,
     cd: 0,
+    elite: false,
     flash: 0,
     recoil: 0,
     tread: 0,
@@ -67,7 +68,58 @@ export function tank(i: number, id: number, kind = 0) {
 export type Tank = ReturnType<typeof tank>;
 export type Input = { d: number; fire: boolean };
 type Shot = Point & { d: number; bad: boolean; power: number };
+export const sectors = [
+  "松林防線",
+  "赤砂峽谷",
+  "極光冰原",
+  "霓虹港灣",
+  "火山要塞",
+];
+export const sector = (level: number) => Math.floor((level - 1) / 10) % 5;
+export const missions = [
+  "抵銷 3 次",
+  "達成 3 連擊",
+  "基地無傷",
+  "擊破 3 精英",
+  "全隊無傷",
+];
 export class Game {
+  frozen = 0;
+  rapid = 0;
+  eliteKills = 0;
+  get challenge() {
+    return this.mode !== 4 && this.level % 10 === 0;
+  }
+  get objective() {
+    if (!this.challenge) return "";
+    return missions[sector(this.level)];
+  }
+  get accomplished() {
+    return (
+      this.challenge &&
+      [
+        this.blocks >= 3,
+        this.bestCombo >= 3,
+        this.base === 5 - this.diff,
+        this.eliteKills >= 3,
+        this.hits === 0,
+      ][sector(this.level)]
+    );
+  }
+  get reward() {
+    return this.result === "win" && this.accomplished ? 500 : 0;
+  }
+  get progress() {
+    if (!this.challenge) return "";
+    return [
+      Math.min(3, this.blocks) + "/3 抵銷",
+      Math.min(3, this.bestCombo) + "/3 連擊",
+      this.accomplished ? "基地無傷" : "基地受損",
+      Math.min(3, this.eliteKills) + "/3 精英",
+      this.accomplished ? "全隊無傷" : "隊員受傷",
+    ][sector(this.level)];
+  }
+
   m: number[];
   level: number;
   diff: number;
@@ -166,6 +218,8 @@ export class Game {
   step(input: Input[] = []) {
     if (this.result) return;
     this.time++;
+    this.frozen = Math.max(0, this.frozen - 1);
+    this.rapid = Math.max(0, this.rapid - 1);
     const enemies = this.units.filter((v) => v.id < 0).length;
     if (
       this.left &&
@@ -177,16 +231,27 @@ export class Game {
         .filter((i) => this.free(pos(i)))
         .sort(() => Math.random() - 0.5)[0];
       if (i !== undefined) {
-        this.units.push(
-          tank(
-            i,
-            -1,
-            randomInt(
-              0,
-              Math.min(3, Math.floor((this.level + 3) / 5) + this.diff),
-            ),
-          ),
+        const zone = sector(this.level);
+        const elite =
+          this.mode !== 4 &&
+          (this.challenge
+            ? [2, 5, ...(zone >= 3 ? [8] : [])].includes(this.left)
+            : this.level >= 5 && this.left === 3);
+        const enemy = tank(
+          i,
+          -1,
+          elite
+            ? [0, 1, 2, 0, 3][zone]
+            : randomInt(
+                0,
+                Math.min(3, Math.floor((this.level + 3) / 5) + this.diff),
+              ),
         );
+        if (elite) {
+          enemy.elite = true;
+          enemy.hp = zone === 2 ? 5 : zone === 4 ? 4 : 3;
+        }
+        this.units.push(enemy);
         this.left--;
         this.spawn = Math.max(54, 215 - this.diff * 29 - this.level * 2);
       }
@@ -195,6 +260,11 @@ export class Game {
       const bad = u.id < 0,
         auto = bad || (u.id === 1 && this.mode === 2),
         old = u.d;
+      if (bad && this.frozen > 0) {
+        u.flash = 0;
+        u.recoil = 0;
+        continue;
+      }
       const cmd = auto ? this.bot(u) : input[u.id] || { d: -1, fire: false };
       u.shield--;
       u.flash = Math.max(0, u.flash - 1);
@@ -231,6 +301,8 @@ export class Game {
         u.cd = bad
           ? Math.max(38, 119 - this.diff * 15 - this.level) + randomInt(0, 34)
           : 19 - u.star * 3;
+        if (u.elite) u.cd = Math.max(32, Math.floor(u.cd * 0.72));
+        if (!bad && this.rapid) u.cd = Math.ceil(u.cd * 0.55);
         u.recoil = 6;
         this.fx(advance(u.x, u.y, u.d, 0.55, false), 0);
       }
@@ -240,6 +312,8 @@ export class Game {
           if (!p.type) u.star = Math.min(3, u.star + 1);
           if (p.type === 1) u.shield = 480;
           if (p.type === 2) u.hp = Math.min(5, u.hp + 1);
+          if (p.type === 3) this.frozen = 240;
+          if (p.type === 4) this.rapid = 420;
           this.fx(p, 2);
           this.score += 50;
           return false;
@@ -277,6 +351,10 @@ export class Game {
           if (u.hp <= 0) {
             this.units.splice(this.units.indexOf(u), 1);
             if (s.bad === false) {
+              if (u.elite) {
+                this.eliteKills++;
+                this.score += 150;
+              }
               this.combo = this.time <= this.until ? this.combo + 1 : 1;
               this.until = this.time + 360;
               this.bestCombo = Math.max(this.combo, this.bestCombo);
@@ -286,7 +364,13 @@ export class Game {
                 this.drops.push({
                   x: u.x,
                   y: u.y,
-                  type: (this.kills / 2 - 1) % 3,
+                  type: [
+                    0,
+                    this.level % 2 ? 3 : 4,
+                    1,
+                    2,
+                    this.level % 2 ? 4 : 3,
+                  ][(this.kills / 2 - 1) % 5],
                 });
             }
           } else if (s.bad) u.shield = 48;
@@ -296,8 +380,10 @@ export class Game {
     }
     if (this.base <= 0 || !this.units.some((v) => v.id >= 0))
       this.result = "lose";
-    else if (!this.left && !this.units.some((v) => v.id < 0))
+    else if (!this.left && !this.units.some((v) => v.id < 0)) {
       this.result = "win";
+      this.score += this.reward;
+    }
   }
 }
 export { Ticker };
