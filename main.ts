@@ -275,19 +275,25 @@ function frame(t: number) {
   }
   if (g && !paused && !g.result) {
     view.draw(g.m, g);
+    const split =
+      $("game").classList.contains("touch") &&
+      matchMedia("(orientation: landscape)").matches;
+    const gap = split ? "\n" : "　";
     const h =
       "關 " +
       g.level +
-      "　◆ " +
+      gap +
+      "◆ " +
       g.base +
-      "　" +
+      gap +
       g.units
         .filter((v) => v.id >= 0)
         .map((u) => u.id + 1 + "P ♥" + u.hp + " ★" + u.star)
-        .join(" ") +
-      "　敵 " +
+        .join(split ? "\n" : " ") +
+      gap +
+      "敵 " +
       (g.left + g.units.filter((v) => v.id < 0).length) +
-      "　" +
+      gap +
       g.score;
     if ($("hud").textContent !== h) $("hud").textContent = h;
   }
@@ -297,3 +303,18 @@ menu();
 requestAnimationFrame(frame);
 if ("serviceWorker" in navigator && import.meta.env.PROD)
   navigator.serviceWorker.register("./sw.js");
+
+// iOS embedded browsers can interpret consecutive taps on the gutters as zoom.
+const surface = $("game");
+function guardGesture(e: Event) {
+  if (e.cancelable && !(e.target as Element).closest("button,input,select"))
+    e.preventDefault();
+}
+for (const type of [
+  "dblclick",
+  "gesturestart",
+  "gesturechange",
+  "gestureend",
+  "touchend",
+])
+  surface.addEventListener(type, guardGesture, { passive: false });

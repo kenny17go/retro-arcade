@@ -6,7 +6,7 @@ s=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
 threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--no-sandbox'])
- for w,h in [(844,390),(667,375),(1024,768),(390,844),(1280,800)]:
+ for w,h in [(932,279),(844,390),(667,375),(1024,768),(390,844),(1280,800)]:
   t=b.new_page(viewport=dict(width=w,height=h),is_mobile=w!=1280,has_touch=w!=1280)
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
@@ -20,6 +20,14 @@ with sync_playwright() as p:
   t.screenshot(path=f'/tmp/g{w}.png')
   if w!=1280:
    c=t.context.new_cdp_session(t)
+   if w>h:
+    box=t.locator('#board').bounding_box()
+    print('field',box,flush=True)
+    assert box['height']>=(h-1) if w/h>2 else box['width']>=w*.69
+    assert t.locator('#hud').bounding_box()['y']+t.locator('#hud').bounding_box()['height']<t.locator('#pad').bounding_box()['y']
+    for _ in range(4):t.touchscreen.tap(12,h//2)
+    assert t.evaluate('visualViewport.scale')==1 and t.locator('#board').bounding_box()==box
+   t.evaluate("document.querySelector('#fire').addEventListener('pointerdown',e=>window.fireId=e.pointerId)")
    points=[]
    for i,k in enumerate(['pad','fire']):
     r=t.locator('#'+k).bounding_box()
@@ -27,7 +35,7 @@ with sync_playwright() as p:
    c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=points))
    t.wait_for_timeout(300)
    assert t.evaluate("document.querySelector('i').style.transform")
-   assert t.evaluate("document.querySelector('#fire').hasPointerCapture(3) || document.querySelector('#fire').hasPointerCapture(2)")
+   assert t.evaluate("document.querySelector('#fire').hasPointerCapture(window.fireId)")
    c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
   t.click('#pause');t.click('dialog button:first-of-type')
   t.context.set_offline(True);t.reload();t.click('#go',timeout=3000)
