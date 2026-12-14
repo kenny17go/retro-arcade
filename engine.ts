@@ -317,7 +317,16 @@ export class Game {
         let speed = 0.0504 * (bad ? [1, 1.4, 0.7, 1.15][u.kind] : 1);
         if (u.boss === 2 && u.cycle % 150 >= 120) speed *= 1.7;
         if (u.boss === 5 && u.hp * 2 <= u.maxHp) speed *= 1.4;
-        const p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
+        // Try straight motion first when a grid snap is blocked.
+        let p = advance(u.x, u.y, u.d, speed, old % 2 !== u.d % 2);
+        if (!auto && !this.free(p, u)) {
+          const straight = advance(u.x, u.y, u.d, speed, false);
+          if (this.free(straight, u)) p = straight;
+          else {
+            const aligned = advance(u.x, u.y, u.d, speed, true);
+            if (this.free(aligned, u)) p = aligned;
+          }
+        }
         if (this.free(p, u)) {
           Object.assign(u, p);
           u.tread = (u.tread + speed * 42) % 6;
