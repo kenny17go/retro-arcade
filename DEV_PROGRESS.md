@@ -103,3 +103,9 @@ Pages 發佈初期讀到前版，重新比對 ?v=070 的入口、HTML、JS、sw.
 正式建置 npm run build 產出 dist，npm run build:sky:release 產出 sky-dist，需將後者放在 /sky/。原 npm run build:sky 仍供預覽。兩遊戲 JS 與發佈前各自的坦克正式版、飛機預覽版逐位元相同。根目錄 SW 安裝重新抓取頁面。後續擴充先在預覽測試，再更新正式路徑。
 本機 tsc、Vite、npm test、mobile.py 六尺寸及 release_test.py 成功。Chromium 模擬同來源第五關 7550 分與紫電偏好、離線新分頁及雙向切換。未驗收 iPhone Safari 正式路徑與主畫面冷啟動。下一步確認實機入口、補給與雙首領難度，再擴充新關卡。
 Pages 發佈後再次下載無查詢參數的大廳和 /sky/，10 項入口與資源皆與本機相符。未確認 Actions 執行結果。
+
+## 懷舊遊戲大廳正式版 • 2026-12-14
+gh-pages d3dc3fe。根目錄 /retro-arcade/ 直接顯示選遊戲大廳，/retro-arcade/tank.html 鋼鐵戰線 V1.0、/retro-arcade/sky/ 蒼潮飛行隊 V0.7。未改遊戲規則與儲存鍵。兩款均有回大廳入口。大廳採原創像素字、手把圖示和飛行隊封面，重用既有坦克封面，無新外部依賴。
+npm run build 以 Vite 多頁面建置 dist，需保留既有 /sky/ 和 /preview/。大廳載入時分別註冊並檢查兩款遊戲的離線快取。根目錄 manifest 允許直橫切換。舊版使用者初次更新可能需連線重開。不需清除網站資料。
+本機 TypeScript、Vite、npm test、mobile.py 六尺寸通過。release_test.py 使用 Chromium 模擬，檢查 390×844、844×390、1280×800、320×568 大廳，首次載入大廳後斷網進入坦克、返回大廳、進入飛行隊、讀回模擬第五關分數和機型、新分頁重新開啟。待 iPhone Safari 與主畫面實測。下一步收集入口切換與離線體驗回饋。
+GitHub Pages 發佈後加 ?v=lobby 複核 14 項入口與靜態資源均與建置一致。

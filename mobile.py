@@ -14,7 +14,7 @@ with sync_playwright() as p:
   t=ctx.new_page()
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
-  t.goto('http://127.0.0.1:'+str(s.server_port)+'/retro-arcade/')
+  t.goto('http://127.0.0.1:'+str(s.server_port)+'/retro-arcade/tank.html')
   t.evaluate('navigator.serviceWorker.ready.then(()=>true)')
   t.wait_for_selector('#offline.ready',timeout=4000)
   t.screenshot(path=f'/tmp/home{w}.png')

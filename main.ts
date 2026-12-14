@@ -122,7 +122,7 @@ function help(done: () => void) {
   popup(
     "遊戲說明",
     '<div id="guide"><div id="topics"></div><div id="chapter"></div></div>',
-    [[g ? "返回暫停選單" : "回大廳", done]],
+    [[g ? "返回暫停選單" : "回出擊準備", done]],
   );
   const topics = $("topics"),
     chapter = $("chapter");
@@ -244,7 +244,7 @@ function pause() {
           g.objective +
           " 並通關 +500"
         : "") +
-      "<br>金邊精英額外加 150 分<br>★ 升級　◇ 護盾　＋ 修復<br>❄ 凍結敵軍 4 秒　» 全隊速射 7 秒<br>回大廳後需重新挑戰本關。</p>",
+      "<br>金邊精英額外加 150 分<br>★ 升級　◇ 護盾　＋ 修復<br>❄ 凍結敵軍 4 秒　» 全隊速射 7 秒<br>回出擊準備後需重新挑戰本關。</p>",
     [
       [
         "繼續",
@@ -255,7 +255,7 @@ function pause() {
       ["遊戲說明", () => help(pause)],
       ["設定", () => settings(pause)],
       ["重試", () => start(g!.level)],
-      ["大廳", menu],
+      ["出擊準備", menu],
     ],
   );
 }
@@ -321,7 +321,7 @@ function finish(a: Game) {
       "</p>",
     [
       [more ? "下一關" : "重新挑戰", more ? proceed : () => start(a.level)],
-      ["回大廳", menu],
+      ["回出擊準備", menu],
     ],
   );
   if (more && prefs.auto) {

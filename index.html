@@ -2,77 +2,61 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <meta name="robots" content="noindex,nofollow" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#111923" />
-    <title>Retro Arcade｜鋼鐵戰線 V1.0</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>Retro Arcade｜懷舊遊戲大廳</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon.png" />
+    <link rel="stylesheet" href="./lobby.css" />
   </head>
   <body>
-    <main id="home">
+    <main>
       <header>
-        <b>▟▙　RETRO ARCADE</b><small>經典遊戲工坊</small>
-        <div id="offline" role="status">正在檢查離線資源…</div>
-        <button id="help">遊戲說明</button>
-        <button id="settings">⚙　設定</button>
+        <b
+          ><svg
+            viewBox="0 0 32 20"
+            width="32"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M4 0h24v2h2v4h2v12h-2v2h-6v-2h-2v-2H10v2H8v2H2v-2H0V6h2V2h2zm3 4v3H4v3h3v3h3v-3h3V7h-3V4zm16 0v4h4V4zm-5 5v4h4V9z"
+            /></svg
+          >經典遊戲工坊</b
+        ><span id="offline" role="status">檢查離線資源中…</span>
       </header>
-      <div class="games" role="navigation" aria-label="切換遊戲">
-        <span aria-current="page">01　鋼鐵戰線</span>
-        <a href="./sky/">02　蒼潮飛行隊　↗</a>
-      </div>
-      <section>
-        <div id="art">
-          <canvas id="cover" width="400" height="280"></canvas>
-          <article>
-            <small>▰▰▰　ARCADE SERIES　 /　 001</small>
-            <h1>TANK<br />LEGENDS</h1>
-            <strong>鋼 鐵 戰 線</strong>　<em>V1.0</em>
-          </article>
-        </div>
-        <aside>
-          <h2>出擊準備 <small id="high"></small></h2>
-          <label
-            >作戰模式<select id="mode">
-              <option>單人生涯</option>
-              <option>雙人合作</option>
-              <option>電腦隊友</option>
-              <option>無限生存</option>
-              <option>自訂地圖</option>
-            </select></label
-          >
-          <label
-            >難度<select id="diff">
-              <option>新兵</option>
-              <option selected>標準</option>
-              <option>精銳</option>
-              <option>傳奇</option>
-            </select></label
-          >
-          <label id="stageRow">生涯關卡<select id="level"></select></label>
-          <button id="go" class="gold">▶　開始作戰</button>
+      <h1 aria-label="Retro Arcade">
+        <canvas id="logo" width="156" height="15">RETRO ARCADE</canvas>
+      </h1>
+      <h2>懷舊遊戲大廳</h2>
+      <nav aria-label="選擇遊戲">
+        <a href="./tank.html" id="tank">
+          <div>
+            <canvas width="400" height="280"></canvas
+            ><small>01　基地防守</small>
+          </div>
           <footer>
-            <button id="edit">▦ 地圖編輯</button
-            ><button id="records">☰ 戰績</button>
+            <strong>鋼鐵戰線</strong><span>50 關 · 單人／雙人合作</span
+            ><em>進入遊戲 ▶</em>
           </footer>
-        </aside>
-      </section>
-      <p id="hint"></p>
-    </main>
-    <div id="game" hidden>
-      <nav id="bar">
-        <span id="hud"></span><span id="mission"></span
-        ><button id="pause">Ⅱ 暫停</button>
+        </a>
+        <a href="./sky/" id="sky">
+          <div>
+            <canvas width="400" height="280"></canvas
+            ><small>02　縱向射擊</small>
+          </div>
+          <footer>
+            <strong>蒼潮飛行隊</strong><span>5 關 · 單人／無限生存</span
+            ><em>進入遊戲 ▶</em>
+          </footer>
+        </a>
       </nav>
-      <canvas id="board" width="1008" height="720"></canvas>
-      <div id="pad"><i></i></div>
-      <div id="fire">射擊</div>
-      <div id="tools" hidden></div>
-    </div>
-    <dialog id="modal"></dialog>
-    <script type="module" src="./main.ts"></script>
+    </main>
+    <script type="module" src="./lobby.ts"></script>
   </body>
 </html>

@@ -15,20 +15,28 @@ for (const n of [192, 512]) {
   for (let y = 0; y < n; y++) {
     data.push(0);
     for (let x = 0; x < n; x++) {
-      const a = Math.abs((x / n) * 32 - 16),
-        b = (y / n) * 32;
+      const u = Math.floor((x * 32) / n),
+        v = Math.floor((y * 32) / n),
+        a = Math.min(u, 31 - u);
+      const pad =
+        (a >= 5 && v >= 8 && v < 21) ||
+        (a >= 3 && v >= 10 && v < 23) ||
+        (a >= 2 && v >= 14 && v < 24);
       const color =
-        a < 2 && b >= 3 && b < 16
-          ? "ffdb72"
-          : a < 5 && b > 12 && b < 21
-            ? "fff0af"
-            : a < 7 && b > 9 && b < 25
-              ? "e9902b"
-              : a < 10 && b >= 8 && b < 26
-                ? Math.floor(b) % 3
-                  ? "92b5ba"
-                  : "436076"
-                : "121c2b";
+        !pad || (v >= 21 && a >= 11)
+          ? "10172c"
+          : (u >= 8 && u <= 9 && v >= 12 && v <= 17) ||
+              (v >= 14 && v <= 15 && u >= 6 && u <= 11)
+            ? "151a31"
+            : u >= 22 && u <= 24 && v >= 12 && v <= 14
+              ? "ce5b40"
+              : u >= 18 && u <= 20 && v >= 15 && v <= 17
+                ? "207996"
+                : v >= 19
+                  ? "ce8839"
+                  : v < 11
+                    ? "fff1b8"
+                    : "ffcf60";
       data.push(...Buffer.from(color, "hex"));
     }
   }
