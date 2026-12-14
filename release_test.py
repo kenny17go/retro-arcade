@@ -28,23 +28,35 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.evaluate("""localStorage['azure.campaign']=JSON.stringify({max:4,scores:[1,2,3,4,7550]});localStorage['azure.model']='2'""")
     t.tap('#sky')
     t.wait_for_selector('#play')
-    assert t.url==url+'sky/' and 'V0.7' in t.inner_text('small')
-    assert t.input_value('#stage')=='4' and '7550' in t.inner_text('p')
+    assert t.url==url+'sky/' and 'V0.7' in t.inner_text('#art em')
+    assert t.input_value('#stage')=='4' and '7550' in t.inner_text('#hint')
     assert '紫電' in t.inner_text('#hangar [aria-pressed=true]')
     ctx.set_offline(True)
     t.close()
     t=ctx.new_page()
     t.goto(url+'sky/')
-    for w,h in [(390,844),(430,726),(430,727),(375,667),(320,568),(1024,768),(1280,800)]:
-        t.set_viewport_size(dict(width=w,height=h))
-        a,b=[i.bounding_box() for i in t.locator('.games a').all()]
-        assert a['y']==b['y'] and a['x']+a['width']<b['x'] and b['x']+b['width']<=w
-        assert t.locator('.games').evaluate('e=>e.scrollWidth<=e.clientWidth')
-        top=t.locator('section').bounding_box()['y']
-        assert 0<=a['y']-top<=12
-        assert a['y']+a['height']<=t.locator('small').bounding_box()['y']
-        assert t.locator('section > nav:first-child').count()==1
-        if h==727:t.screenshot(path='/tmp/sky390.png')
+    tank=ctx.new_page()
+    tank.goto(url+'tank.html')
+    tank.wait_for_selector('#offline.ready')
+    t.wait_for_selector('#offline.ready')
+    for w,h in [(390,844),(430,768),(375,667),(320,568),(1024,768),(1280,800)]:
+        for page in (tank,t):
+            page.set_viewport_size(dict(width=w,height=h))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        for q in ['header','#offline','.games','.games a:first-child','.games a:last-child','#art']:
+            x,y=[page.locator(q).bounding_box() for page in (tank,t)]
+            assert all(abs(x[prop]-y[prop])<1 for prop in ('x','y','width')), (q,w,x,y)
+        if w==430:
+            t.screenshot(path='/tmp/flightui.png',full_page=True)
+            tank.screenshot(path='/tmp/tankui.png',full_page=True)
+    tank.close()
+    t.tap('#help')
+    t.tap('#info button')
+    t.tap('#settings')
+    t.tap('#options #hand')
+    t.tap('#options .gold')
+    t.wait_for_selector('footer#controls:not(dialog *)')
+    assert '左手' in t.inner_text('#hand')
     t.set_viewport_size(dict(width=390,height=844))
     t.tap('.games a:last-child')
     t.wait_for_selector('#go')

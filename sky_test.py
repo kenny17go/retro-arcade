@@ -38,7 +38,7 @@ with sync_playwright() as p:
  t.tap('#wing');assert '扇形' in t.inner_text('#wing')
  t.reload();assert '扇形' in t.inner_text('#wing')
  t.tap('#wing')
- t.tap('#play',timeout=3000);t.wait_for_timeout(1100);print(t.inner_text('header'));t.tap('#pause');assert t.inner_text('h1')=='暫停'
+ t.tap('#play',timeout=3000);t.wait_for_timeout(1100);print(t.inner_text('#flightHud'));t.tap('#pause');assert t.inner_text('#title')=='暫停'
  t.tap('#play');t.keyboard.down('ArrowRight');t.wait_for_timeout(300);t.keyboard.up('ArrowRight');assert t.locator('section').is_hidden()
  t.evaluate("window.dispatchEvent(new Event('blur'))")
  assert t.locator('section').is_hidden()
@@ -59,10 +59,10 @@ with sync_playwright() as p:
  t.evaluate("cv.dispatchEvent(new PointerEvent('lostpointercapture',{pointerId:999}))")
  c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(a,x=260)]))
  c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
- t.keyboard.press('p');assert t.inner_text('h1')=='暫停';t.tap('#play')
+ t.keyboard.press('p');assert t.inner_text('#title')=='暫停';t.tap('#play')
  t.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden")
- assert t.inner_text('h1')=='暫停';t.tap('#play')
- t.evaluate("window.dispatchEvent(new Event('pagehide'))");assert t.inner_text('h1')=='暫停'
+ assert t.inner_text('#title')=='暫停';t.tap('#play')
+ t.evaluate("window.dispatchEvent(new Event('pagehide'))");assert t.inner_text('#title')=='暫停'
  print('Focus, resize, drag, manual pause and background simulation OK')
  t.reload()
  t.wait_for_function("document.querySelector('#offline').textContent.includes('已可離線')",timeout=6000)
@@ -80,7 +80,7 @@ with sync_playwright() as p:
   for i,title in enumerate(['海峽突破','戰場突破','戰場突破','戰場突破','全線制霸']):
    assert t.input_value('#stage')==str(i)
    t.locator('#play').evaluate('e=>e.click()')
-   result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+   result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('#title').textContent,Array.from(levels)]}"""))
    print(result)
    assert t.locator('#supply').is_visible()==(i<4)
    if i<4:
@@ -100,18 +100,18 @@ with sync_playwright() as p:
  t.locator('#hangar button').first.evaluate('e=>e.click()')
  t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 珊瑚'))window.six=true;if(msg.includes('玄潮 ·'))window.ship=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
  t.locator('#play').evaluate('e=>e.click()')
- print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six)break;if(!document.querySelector('section').hidden){if(!document.querySelector('.resupply'))break;document.querySelectorAll('#supply button')[1].click();document.querySelector('#play').click()}}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+ print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six)break;if(!document.querySelector('section').hidden){if(!document.querySelector('.resupply'))break;document.querySelectorAll('#supply button')[1].click();document.querySelector('#play').click()}}return [Array.from(waves),document.querySelector('#title').textContent,Array.from(levels)]}"""))
  print(t.inner_text('p'))
  assert t.evaluate('window.six && window.chain && window.ship')
  t.keyboard.press('p')
  t.locator('#leave').evaluate('e=>e.click()')
- assert t.inner_text('h1')=='生存結算'
+ assert t.inner_text('#title')=='生存結算'
  assert t.evaluate("JSON.parse(localStorage['azure.survival'])[0]>0")
  for level in (2,3):
   t.select_option('#difficulty',index=level)
   t.locator('#play').evaluate('e=>e.click()')
   t.evaluate("""()=>{for(let i=0;i<4000 && document.querySelector('section').hidden;i++)queue.splice(0).forEach(f=>f(tm+=67))}""")
-  assert t.inner_text('h1')=='生存結束'
+  assert t.inner_text('#title')=='生存結束'
  assert before==t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
  print('Survival wrap, combo, bank, losses and campaign isolation OK')
  t.locator('#hangar button').last.evaluate('e=>e.click()')

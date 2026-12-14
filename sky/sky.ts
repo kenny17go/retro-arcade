@@ -1,3 +1,22 @@
+import "./menu.css";
+import { flightPoster } from "../flightPoster.ts";
+flightPoster(
+  document.querySelector<HTMLCanvasElement>("#cover")!.getContext("2d")!,
+  true,
+);
+const home = document.querySelector("#home") as HTMLElement,
+  flight = document.querySelector("#flight") as HTMLElement;
+const info = document.querySelector<HTMLDialogElement>("#info")!,
+  options = document.querySelector<HTMLDialogElement>("#options")!,
+  controls = document.querySelector("#controls")!;
+document
+  .querySelector("#help")!
+  .addEventListener("click", () => info.showModal());
+document.querySelector("#settings")!.addEventListener("click", () => {
+  document.querySelector("#adjust")!.append(controls);
+  options.showModal();
+});
+options.onclose = () => document.querySelector("#leave")!.before(controls);
 import { read, save, sound, unlock } from "../shared.ts";
 const canvas = document.querySelector("canvas")!,
   panel = document.querySelector("section")!,
@@ -154,12 +173,19 @@ function overlay(name: string, msg: string, label: string) {
   rules.hidden = hangar.hidden = state === "paused";
   leave.hidden = state !== "paused";
   select.hidden = endless || state === "paused";
+  const entering = home.hidden;
+  home.hidden = false;
+  flight.hidden = true;
+  home.className = state;
+  if (entering) window.scrollTo(0, 0);
   panel.hidden = false;
-  document.querySelector("h1")!.textContent = name;
-  document.querySelector("p")!.innerHTML =
-    msg +
-    (endless ? "<br>生存最佳 " + runs[level()] : "<br>生涯最高分 " + best);
-  play.textContent = label;
+  document.querySelector("#title")!.textContent =
+    state === "menu" ? "出擊準備" : name;
+  document.querySelector("#high")!.textContent =
+    "BEST " + String(endless ? runs[level()] : best).padStart(6, "0");
+  document.querySelector(state === "menu" ? "#hint" : "#result")!.innerHTML =
+    msg;
+  play.textContent = "▶　" + label;
   keys.clear();
   finger = -1;
 }
@@ -308,11 +334,18 @@ async function offline() {
                 "./manifest.webmanifest",
                 "./icon.png",
                 "./small.png",
+                ...Array.from(
+                  document.querySelectorAll<HTMLLinkElement>(
+                    'link[rel="stylesheet"]',
+                  ),
+                  (a) => a.href,
+                ),
                 document.querySelector<HTMLScriptElement>("script[src]")!.src,
               ].map((f) => cache.match(f)),
             )
           ).every(Boolean)
         ) {
+          el.className = "ready";
           el.textContent = "● 已可離線遊玩";
           return;
         }
@@ -353,6 +386,9 @@ play.addEventListener("click", () => {
   }
   state = "run";
   panel.hidden = true;
+  home.hidden = true;
+  flight.hidden = false;
+  window.scrollTo(0, 0);
 });
 function pause() {
   if (state === "run") {
@@ -1247,7 +1283,7 @@ function loop(t: number) {
     acc -= 1000 / 60;
     if (state === "run") step();
   }
-  draw();
+  if (state === "run") draw();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
