@@ -1236,6 +1236,13 @@ function draw() {
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
+  if(hp>0 && hp<=2){
+    c.save();
+    for(let j=0;j<6;j++){const t=(frame+j*7)%42; c.globalAlpha=(1-t/42)*.48;c.fillStyle=hp===1?"#30343c":"#9ba5ae";c.beginPath();c.arc(x+Math.sin((frame-t)*.12+j)*5,y+13+t*.65,2+t*.13,0,Math.PI*2);c.fill();}
+    c.restore();
+  }
+  if(hp===1 && frame%12<5){r(x-7,y+8,3,5,"#ff9d39");r(x+5,y+13,2,4,"#fff4a0");}
+  if(hp===3 && frame%45<4)r(x-7,y+8,2,3,"#ffca66");
   if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
     if(b.homing && !b.red){
@@ -1348,8 +1355,7 @@ function draw() {
       ? "↻ " + Math.ceil(cool / 60) + "s"
       : "炸彈 ×"+bombs;
   hud.textContent =
-    "♥ " +
-    hp +
+    "HP " + "■".repeat(Math.max(0,Math.min(4,hp))) + "□".repeat(4-Math.max(0,Math.min(4,hp))) +
     " P" +
     power +
     "　" +
