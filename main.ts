@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { summary, guidePages } from "./guide.ts";
 import {
   Game,
   sector,
@@ -116,19 +117,48 @@ function popup(title: string, html: string, actions: [string, () => void][]) {
 modal.oncancel = (e) => {
   if (g) e.preventDefault();
 };
+function help(done: () => void) {
+  const pages = guidePages(prefs.swap);
+  popup(
+    "遊戲說明",
+    '<div id="guide"><div id="topics"></div><div id="chapter"></div></div>',
+    [[g ? "返回暫停選單" : "回大廳", done]],
+  );
+  const topics = $("topics"),
+    chapter = $("chapter");
+  pages.forEach(([name, html], i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => {
+      for (const other of Array.from(topics.children))
+        other.setAttribute("aria-pressed", String(other === b));
+      chapter.innerHTML = html;
+      chapter.scrollTop = 0;
+    };
+    topics.append(b);
+  });
+  const touch =
+    matchMedia("(pointer: coarse)").matches ||
+    (navigator.maxTouchPoints > 0 && !matchMedia("(pointer: fine)").matches);
+  (topics.children[touch ? 1 : 0] as HTMLButtonElement).click();
+  modal.scrollTop = 0;
+}
+$("help").onclick = () => help(() => {});
 function settings(done: () => void) {
   popup(
     "操作設定",
     '<label>音量<input id="vol" type="range" value="' +
       prefs.volume +
-      '"></label><label>互換雙人鍵位<input id="swap" type="checkbox"></label><label>自動進入下一關<input id="auto" type="checkbox"></label><p>1P 黃色 WASD ＋ 空白鍵<br>2P 藍色 方向鍵 ＋ Enter<br>手把左搖桿或十字鍵 ＋ A<br>手機左移動、右長按連射。P 暫停。</p>',
+      '"></label><label>互換雙人鍵位<input id="swap" type="checkbox"></label><label>自動進入下一關<input id="auto" type="checkbox"></label><p><span id="binding"></span><br>手把左搖桿或十字鍵 ＋ A<br>手機左移動、右長按連射。P 暫停。</p>',
     [["完成", done]],
   );
+  $("binding").innerHTML = summary(prefs.swap);
   for (const k of ["swap", "auto"] as const) {
     const e = $(k) as HTMLInputElement;
     e.checked = prefs[k];
     e.onchange = () => {
       prefs[k] = e.checked;
+      $("binding").innerHTML = summary(prefs.swap);
       persist();
     };
   }
@@ -222,6 +252,7 @@ function pause() {
           paused = false;
         },
       ],
+      ["遊戲說明", () => help(pause)],
       ["設定", () => settings(pause)],
       ["重試", () => start(g!.level)],
       ["大廳", menu],
@@ -229,6 +260,7 @@ function pause() {
   );
 }
 controls($("pad"), $("fire"), () => {
+  if (modal.open && $("guide")) return;
   if (g && (!modal.open || !modal.querySelector("#vol"))) pause();
 });
 $("pause").onclick = pause;

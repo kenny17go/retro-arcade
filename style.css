@@ -457,3 +457,125 @@ header #offline {
     font-size: 11px;
   }
 }
+@media (max-width: 870px) {
+  header small {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  header b {
+    font-size: 15px;
+  }
+  header button {
+    padding: 7px;
+    font-size: 14px;
+  }
+  header {
+    gap: 5px;
+  }
+}
+dialog:has(#guide) {
+  width: min(670px, 95vw);
+  padding: 16px;
+  overflow: hidden;
+  max-height: 96dvh;
+}
+#guide {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 15px;
+  height: min(405px, calc(96dvh - 116px));
+}
+#topics,
+#chapter {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#topics button {
+  display: block;
+  width: 100%;
+  margin: 0 0 5px;
+  padding: 8px;
+  font-size: 15px;
+}
+#topics button[aria-pressed="true"] {
+  background: #ffcb65;
+  color: #141927;
+}
+#chapter {
+  font-weight: 400;
+  line-height: 1.55;
+  padding-right: 6px;
+}
+#chapter table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+#chapter th:nth-child(2) {
+  color: #ffd05d;
+}
+#chapter th:nth-child(3) {
+  color: #65def3;
+}
+#chapter td,
+.entry {
+  padding: 8px 2px;
+  border-bottom: 1px solid #39475a;
+}
+kbd {
+  display: inline-block;
+  min-width: 36px;
+  padding: 1px 8px;
+  border: 1px solid #66798e;
+  background: #273749;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  font: bold 16px/1.6 monospace;
+}
+.entry b {
+  display: block;
+  font: 700 16px system-ui;
+  margin-bottom: 4px;
+}
+#guide + button.gold {
+  margin: 6px 0 0;
+  padding: 7px 16px;
+  font-size: 15px;
+}
+@media (max-height: 480px) {
+  dialog:has(#guide) {
+    padding: 9px 15px;
+  }
+  #guide {
+    height: calc(96dvh - 102px);
+    grid-template-columns: 166px 1fr;
+  }
+  #topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    align-content: start;
+  }
+  #topics button {
+    margin: 0;
+    padding: 6px;
+  }
+  #chapter td {
+    padding: 3px;
+  }
+}
+@media (max-width: 520px) {
+  #guide {
+    grid-template-columns: 66px 1fr;
+    gap: 8px;
+  }
+  #chapter {
+    font-size: 14px;
+  }
+  kbd {
+    min-width: 26px;
+    padding: 1px 4px;
+  }
+}

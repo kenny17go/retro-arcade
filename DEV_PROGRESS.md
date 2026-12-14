@@ -45,3 +45,7 @@ GitHub Pages gh-pages 0cc07a309868abcae6327aa6e39e823ba576c72e，只更新 /prev
 ## Beta 1.4 · 首領戰
 gh-pages e5b5d4b29f033d5f204219d0f2cf547208b5d13b 僅 /preview/。第 10、20、30、40、50 關最後一台改為首領，生存每五十波輪替。依序二連發、衝刺、間歇護盾、四向齊射、半血狂暴。登場 75 幀保護，專屬血條，額外 1000 分，原加分挑戰保留。首領擴大外觀與受擊區，沿用單格移動碰撞避免卡在窄道。
 npm test、npm run build、五種首領 Chromium 繪製及六組尺寸離線重開通過。尚未實機全程通關。下階段驗收首領難度、窄道視覺重疊、Safari 操作與離線。未經確認不得升正式版。
+
+## Beta 1.5 · 遊戲說明
+僅更新 GitHub Pages /preview/，gh-pages c47c18e3312bed1f3ae5ac52234313768604aeb9。大廳與暫停選單可查閱鍵盤、觸控、手把、規則、道具、敵軍、首領、評分。依輸入裝置預選，鍵位表與設定同步，無更改遊戲規則或存檔。
+npm test、npm run build、mobile.py 六尺寸 Chromium 通過，涵蓋八頁切換、互換鍵位、暫停返回、離線重開說明。短橫向畫面可滑動右欄閱讀。待 iPhone Safari 與實體手把驗收。

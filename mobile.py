@@ -18,6 +18,17 @@ with sync_playwright() as p:
   t.evaluate('navigator.serviceWorker.ready.then(()=>true)')
   t.wait_for_selector('#offline.ready',timeout=4000)
   t.screenshot(path=f'/tmp/home{w}.png')
+  t.click('#help')
+  assert t.locator('#topics [aria-pressed=true]').inner_text()==('鍵盤' if w==1280 else '觸控')
+  for btn in t.locator('#topics button').all():
+   btn.click();assert t.locator('#chapter').inner_text()
+  t.click('#topics button:first-child')
+  assert t.locator('#chapter kbd').first.inner_text()=='W'
+  t.screenshot(path=f'/tmp/help{w}.png')
+  t.click('#guide+button');t.click('#settings');t.check('#swap')
+  t.click('#modal button.gold');t.click('#help');t.click('#topics button:first-child')
+  assert t.locator('#chapter kbd').first.inner_text()=='↑'
+  t.click('#guide+button')
   t.click('#edit');t.click('#tools button:nth-child(7)')
   m=t.evaluate("localStorage.getItem('tank.custom')")
   t.reload();assert m and t.evaluate("localStorage.getItem('tank.custom')")==m
@@ -50,13 +61,17 @@ with sync_playwright() as p:
    assert t.evaluate("document.querySelector('i').style.transform")
    assert t.evaluate("document.querySelector('#fire').hasPointerCapture(window.fireId)")
    c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
-  t.click('#pause');t.click('dialog button:first-of-type')
+  t.click('#pause');t.get_by_role('button',name='遊戲說明').click()
+  t.click('#guide+button')
+  assert t.locator('#modal h2').inner_text()=='已暫停'
+  t.click('dialog button:first-of-type')
   t.context.set_offline(True);t.reload();t.click('#go',timeout=3000)
   assert t.locator('#board').is_visible() and not errors,errors
   ctx=t.context;url=t.url;t.close()
   fresh=ctx.new_page()
   fresh.goto(url+'?v=1.2',timeout=5000)
   fresh.wait_for_selector('#offline.ready',timeout=4000)
-  fresh.click('#go',timeout=3000);fresh.wait_for_timeout(300)
+  fresh.click('#help');fresh.click('#guide+button')
+  fresh.click('#go' ,timeout=3000);fresh.wait_for_timeout(300)
   assert fresh.locator('#board').is_visible() and '1P' in fresh.locator('#hud').inner_text()
   print(w,h,'OK offline reload and new tab',flush=True);ctx.close()
