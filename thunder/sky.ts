@@ -1,5 +1,5 @@
 import { scoreMusic, silence } from "./music.ts";
-import { landscape, airframe, pattern, light } from "./worlds.ts";
+import { airframe, pattern, light } from "./worlds.ts";
 import "./menu.css";
 import { flightPoster } from "../flightPoster.ts";
 flightPoster(
@@ -209,11 +209,11 @@ const maps = [
   ["極地基地", "白鯨", "旋轉星環", "#246077", "#75b6c9", "#4193af", "#cbf9ff"],
   ["夜幕重鎮", "雷鴞", "三連追擊", "#112743", "#254266", "#153753", "#b393fd"],
   ["熔爐工業城", "焰凰", "半血變陣", "#3f2634", "#783d39", "#58343b", "#ff5061"],
-  ["霜脊雪嶺", "霜隼", "冰晶分岔", "#375776", "#537493", "#7292ae", "#98efff"],
-  ["流金沙海", "砂蠍", "沙漏交錯", "#995537", "#b77948", "#cf9256", "#ffb849"],
-  ["翡翠天塹", "青蛇", "蛇行追擊", "#164744", "#226257", "#358573", "#83df81"],
+  ["雪原空軍基地", "霜隼", "冰晶分岔", "#375776", "#537493", "#7292ae", "#98efff"],
+  ["沙漠軍事走廊", "砂蠍", "沙漏交錯", "#995537", "#b77948", "#cf9256", "#ffb849"],
+  ["叢林防衛線", "青蛇", "蛇行追擊", "#164744", "#226257", "#358573", "#83df81"],
   ["霓虹都會", "夜蝠", "霓光柵欄", "#171e42", "#273059", "#363775", "#df93ff"],
-  ["雲端要塞", "天穹", "三段變陣", "#443565", "#654d84", "#87689a", "#ff805d"],
+  ["空中機械要塞", "天穹", "三段變陣", "#443565", "#654d84", "#87689a", "#ff805d"],
 ];
 const lastZone = maps.length - 1;
 const select = document.querySelector<HTMLSelectElement>("#stage")!;
@@ -1019,25 +1019,37 @@ function warship(e: E) {
   r(-2, -36, 4, 4, "#ff6a44");
   c.restore();
 }
-function ocean(){
-  const colors=["#52636a","#62594d","#64717b","#343e4e","#52464b"];
-  r(0,0,360,640,colors[stage]);
-  r(132,0,96,640,"#252f39");r(136,0,2,640,"#a5b5bc");r(222,0,2,640,"#a5b5bc");
-  for(let k=0;k<9;k++){
-    const yy=(k*90+frame*1.36)%810-90;
-    r(179,yy,2,34,"#d6cda0");
-    for(const xx of [0,236]){
-      r(xx,yy,124,77,"#424c50");r(xx+5,yy+5,112,66,"#69777c");
-      for(let b=0;b<2;b++){
-        const bx=xx+9+b*56, h=38+(k*17+b*9)%21;
-        r(bx+5,yy+12,47,h,"#202c35");r(bx,yy+7,47,h,"#89979e");
-        r(bx+3,yy+10,41,h-6,"#53636e");
-        for(let w=0;w<4;w++)r(bx+5+w*9,yy+13,5,3,"#a7d6df");
-        r(bx+9,yy+22,17,12,"#344751");r(bx+11,yy+24,13,8,"#75858e");
-      }
-    }
-    r(0,yy+78,132,9,"#303b42");r(228,yy+78,132,9,"#303b42");
+function battlefield(){
+ const palettes=["#52636a","#62594d","#c0d4dc","#222b43","#514044","#687e8c","#b69a65","#365b43","#242345","#52637b"];
+ r(0,0,360,640,palettes[stage]);
+ for(let k=0;k<9;k++){
+  const yy=(k*90+frame*1.36)%810-90;
+  if(stage===0||stage===3||stage===8){
+   r(132,yy,96,90,"#252f39");r(179,yy,2,34,"#d6cda0");
+   for(const xx of [0,236])for(let b=0;b<2;b++){
+    const bx=xx+9+b*56,h=45+(k*17+b*9)%21;
+    r(bx+5,yy+12,47,h,"#202c35");r(bx,yy+7,47,h,stage===8?"#584777":"#89979e");
+    r(bx+3,yy+10,41,h-6,"#53636e");
+    for(let w=0;w<4;w++)r(bx+5+w*9,yy+13,5,3,stage===0?"#a7d6df":stage===3?"#ffc66c":"#e180ff");
+   }
+  }else if(stage===1||stage===4){
+   for(const xx of [10,246]){
+    r(xx,yy+4,104,78,"#343d43");r(xx+4,yy+8,96,65,"#7b7f7e");
+    for(let n=0;n<3;n++){r(xx+12+n*29,yy+15,19,45,"#303d45");r(xx+15+n*29,yy+19,13,36,stage===4?"#ff7637":"#a6b8bf");}
+   }
+   r(150,yy,5,90,"#24282b");r(205,yy,5,90,"#24282b");r(150,yy+20,60,5,"#9d8a70");
+  }else if(stage===2||stage===5){
+   r(116,yy,128,90,"#56636d");r(178,yy,4,42,"#f3f5ed");
+   for(const xx of [12,256]){r(xx,yy+8,92,66,"#e1e9eb");r(xx+5,yy+13,82,56,"#8c9da9");r(xx+18,yy+25,56,24,"#536b7b");}
+  }else if(stage===6||stage===7){
+   for(let n=0;n<8;n++){const xx=(n*73+k*31)%360;const y=yy+(n*19)%85;r(xx,y,22,12,stage===6?"#8e714b":"#234637");r(xx+3,y-5,16,12,stage===6?"#c6a976":"#588353");}
+   r(145,yy,70,90,stage===6?"#9b8059":"#68705b");
+  }else{
+   r(20,yy+4,320,78,"#283b52");r(27,yy+10,306,64,"#8499aa");
+   for(let n=0;n<6;n++){r(40+n*48,yy+18,36,45,"#3c5269");r(43+n*48,yy+20,30,4,"#71e6ff");}
+   r(0,yy+82,360,4,"#8bf4ff");
   }
+ }
 }
 function groundUnit(e:E){
   c.save();c.translate(Math.round(e.x),Math.round(e.y));
@@ -1065,8 +1077,7 @@ function helicopter(e:E){
  r(-3,-3,6,6,'#d8e4d7');c.restore();
 }
 function draw() {
-  if (stage < 5) ocean();
-  else landscape(c, stage, frame);
+  battlefield();
   light(c, stage, frame);
   for(const e of enemies) if(e.ship) groundUnit(e);
   for (const w of wrecks) {
