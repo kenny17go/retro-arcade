@@ -176,7 +176,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       c.arc(0, 0, 26, 0, 7);
       c.stroke();
     }
-    c.scale(1.15, 1.15);
+    c.scale(u.boss ? 1.15 : 1.32, u.boss ? 1.15 : 1.32);
     r(-19, -17, 38, 38, "#0b1220");
     for (const x of [-18, 10])
       for (let j = -17 + Math.floor(u.tread); j < 18; j += 6) {
@@ -185,6 +185,8 @@ export function renderer(canvas: HTMLCanvasElement) {
       }
     r(-12, -17, 24, 33, f);
     r(-12, 10, 24, 6, "#0006");
+    r(-11, -14, 2, 22, "#ffffff40");
+    r(9, -14, 2, 22, "#0005");
     r(-9, -12, 18, 22, "#20222c");
     r(-5, -25 + u.recoil, 10, 21, "#131b26");
     r(-3, -24 + u.recoil, 6, 17, f);
