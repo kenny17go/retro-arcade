@@ -12,12 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --check thunder/game.js
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npx vite build thunder --base=./ --outDir ../thunder-dist --emptyOutDir && node thunder/offline.mjs
       - run: |
           git fetch origin gh-pages
           git worktree add --detach /tmp/pages origin/gh-pages
           mkdir -p /tmp/pages/preview/thunder
-          cp thunder/index.html thunder/game.js /tmp/pages/preview/thunder/
+          cp -a thunder-dist/. /tmp/pages/preview/thunder/
           cd /tmp/pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
