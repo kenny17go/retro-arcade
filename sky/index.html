@@ -16,6 +16,7 @@
     <div id="flight" hidden>
       <canvas width="360" height="640"></canvas>
       <div id="flightHud"><span></span><button id="pause">Ⅱ</button></div>
+      <div id="track"></div>
       <button id="roll">迴旋</button>
     </div>
     <main id="home">
@@ -35,7 +36,7 @@
           <article>
             <small>▰▰▰　ARCADE SERIES　 /　 002</small>
             <h1>AZURE<br />WINGS</h1>
-            <strong>蒼 潮 飛 行 隊</strong>　<em>α 0.7</em>
+            <strong>蒼 潮 飛 行 隊</strong>　<em>α 0.8</em>
           </article>
         </div>
         <aside>
@@ -44,7 +45,7 @@
           <div id="rules">
             <label
               >作戰模式<select id="mode" aria-label="遊戲模式">
-                <option value="story">五關生涯</option>
+                <option value="story">十關生涯</option>
                 <option value="survival">無限生存</option>
               </select></label
             >
@@ -74,6 +75,12 @@
           <footer id="controls">
             <button id="hand"></button><button id="wing"></button>
           </footer>
+          <div id="musicBar">
+            <label for="music">配樂</label
+            ><input type="range" min="0" max="100" step="5" id="music" /><output
+              for="music"
+            ></output>
+          </div>
           <button id="leave" hidden>結束本局</button>
         </aside>
       </section>
@@ -87,7 +94,7 @@
       </p>
       <p>
         P 提升火力，W 召喚雙僚機，＋ 修復機體。生涯每關通關、達成 8
-        連擊、無傷各得一星。無限生存會循環五個戰場並逐戰加速。
+        連擊、無傷各得一星。無限生存會循環十個戰場並逐戰加速。
       </p>
       <form method="dialog"><button class="gold">返回</button></form>
     </dialog>

@@ -28,8 +28,27 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.evaluate("""localStorage['azure.campaign']=JSON.stringify({max:4,scores:[1,2,3,4,7550]});localStorage['azure.model']='2'""")
     t.tap('#sky')
     t.wait_for_selector('#play')
-    assert t.url==url+'sky/' and 'V0.7' in t.inner_text('#art em')
-    assert t.input_value('#stage')=='4' and '7550' in t.inner_text('#hint')
+    assert t.url==url+'sky/' and 'V0.8' in t.inner_text('#art em')
+    assert t.input_value('#stage')=='5'
+    t.evaluate("""()=>{let proto=GainNode.prototype,connect=proto.connect;proto.connect=function(dest,...args){
+      if(dest===this.context.destination&&(!window.meter||this.context===meter.context)){window.meter=this.context.createAnalyser();connect.call(this,meter)}
+      return connect.call(this,dest,...args)
+    };window.amplitude=()=>{let data=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(data);return Math.max(...data)}}""")
+    t.tap('#play')
+    assert '風雪航線' in t.inner_text('#track')
+    t.wait_for_function('window.meter && amplitude()>0.001', timeout=3500)
+    t.tap('#pause')
+    t.wait_for_timeout(250)
+    assert t.evaluate('amplitude()')==0
+    t.locator('#music').fill('0')
+    t.tap('#play')
+    t.wait_for_timeout(300)
+    assert t.evaluate('amplitude()')==0
+    t.reload()
+    assert t.input_value('#music')=='0'
+    assert t.evaluate("JSON.parse(localStorage['azure.campaign']).max===4")
+    t.select_option('#stage','4')
+    assert '7550' in t.inner_text('#hint')
     assert '紫電' in t.inner_text('#hangar [aria-pressed=true]')
     ctx.set_offline(True)
     t.close()
@@ -46,13 +65,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         for q in ['header','#offline','.games','.games a:first-child','.games a:last-child','#art']:
             x,y=[page.locator(q).bounding_box() for page in (tank,t)]
             assert all(abs(x[prop]-y[prop])<1 for prop in ('x','y','width')), (q,w,x,y)
-        for stage in ('3','4'):
+        for stage in ('3','4','5'):
             t.select_option('#stage', stage)
             assert t.locator('#hint .goals span').count()==3
             assert all(box.bounding_box()['height']<26 for box in t.locator('#hint .items > span').all())
             assert t.locator('#hint').evaluate('el=>el.scrollWidth<=el.clientWidth')
         t.select_option('#mode','survival')
-        assert '五戰場循環' in t.inner_text('#hint')
+        assert '十戰場循環' in t.inner_text('#hint')
         t.select_option('#mode','story')
         if w==430:
             t.screenshot(path='/tmp/flightui.png',full_page=True)

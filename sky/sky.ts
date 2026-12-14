@@ -1,3 +1,5 @@
+import { scoreMusic, silence } from "./music.ts";
+import { landscape, airframe, platform, pattern, light } from "./worlds.ts";
 import "./menu.css";
 import { flightPoster } from "../flightPoster.ts";
 flightPoster(
@@ -13,10 +15,12 @@ document
   .querySelector("#help")!
   .addEventListener("click", () => info.showModal());
 document.querySelector("#settings")!.addEventListener("click", () => {
-  document.querySelector("#adjust")!.append(controls);
+  document.querySelector("#adjust")!.append(controls, musicBar);
   options.showModal();
 });
-options.onclose = () => document.querySelector("#leave")!.before(controls);
+const musicBar = document.querySelector("#musicBar")!;
+options.onclose = () =>
+  document.querySelector("#leave")!.before(controls, musicBar);
 import { read, save, sound, unlock } from "../shared.ts";
 const canvas = document.querySelector("canvas")!,
   panel = document.querySelector("section")!,
@@ -43,7 +47,7 @@ let x = 180,
   y = 520,
   hp = 4,
   score = 0,
-  best = read("azure.best", 0),
+  best = Math.max(read("azure.best", 0), read("azure.best8", 0)),
   frame = 0,
   guard = 0,
   state = "menu",
@@ -173,6 +177,7 @@ function overlay(name: string, msg: string, label: string) {
   rules.hidden = hangar.hidden = state === "paused";
   leave.hidden = state !== "paused";
   select.hidden = endless || state === "paused";
+  silence();
   const entering = home.hidden;
   home.hidden = false;
   flight.hidden = true;
@@ -198,9 +203,26 @@ const maps = [
   ["極光冰灣", "白鯨", "旋轉星環", "#246077", "#75b6c9", "#4193af", "#cbf9ff"],
   ["雨夜軍港", "雷鴞", "三連追擊", "#112743", "#254266", "#153753", "#b393fd"],
   ["熔岩群島", "焰凰", "半血變陣", "#3f2634", "#783d39", "#58343b", "#ff5061"],
+  ["霜脊雪嶺", "霜隼", "冰晶分岔", "#375776", "#537493", "#7292ae", "#98efff"],
+  ["流金沙海", "砂蠍", "沙漏交錯", "#995537", "#b77948", "#cf9256", "#ffb849"],
+  ["翡翠天塹", "青蛇", "蛇行追擊", "#164744", "#226257", "#358573", "#83df81"],
+  ["霓虹都會", "夜蝠", "霓光柵欄", "#171e42", "#273059", "#363775", "#df93ff"],
+  ["雲端要塞", "天穹", "三段變陣", "#443565", "#654d84", "#87689a", "#ff805d"],
 ];
+const lastZone = maps.length - 1;
 const select = document.querySelector<HTMLSelectElement>("#stage")!;
-const record = read("azure.campaign", { max: 0, scores: [0, 0, 0, 0, 0] });
+// The live five-stage client must never receive a stage index above four.
+const previous = read("azure.campaign", { max: 0, scores: [] as number[] });
+const current = read("azure.campaign8", { max: 0, scores: [] as number[] });
+const record = {
+  max: Math.min(
+    lastZone,
+    Math.max(previous.max, current.max, previous.scores[4] > 0 ? 5 : 0),
+  ),
+  scores: maps.map((_, i) =>
+    Math.max(previous.scores[i] || 0, current.scores[i] || 0),
+  ),
+};
 const mode = document.querySelector<HTMLSelectElement>("#mode")!,
   difficulty = document.querySelector<HTMLSelectElement>("#difficulty")!,
   rules = document.querySelector<HTMLElement>("#rules")!,
@@ -215,11 +237,12 @@ let stage = record.max,
   peak = 0,
   damage = 0,
   bonus = 0;
-const medals = read<number[][]>(
-  "azure.stars",
-  Array.from({ length: 4 }, () => [0, 0, 0, 0, 0]),
+const earned = read<number[][]>("azure.stars", []),
+  updated = read<number[][]>("azure.stars8", []);
+const medals = Array.from({ length: 4 }, (_, d) =>
+  maps.map((_, i) => Math.max(earned[d]?.[i] || 0, updated[d]?.[i] || 0)),
 );
-const runs = read("azure.survival", [0, 0, 0, 0]);
+const runs = read("azure.survival8", [0, 0, 0, 0]);
 const level = () => difficulty.selectedIndex;
 const pressure = () =>
   [0.8, 1, 1.24, 1.48][level()] + Math.min(0.8, sector * 0.08);
@@ -227,7 +250,7 @@ const bossLife = () =>
   Math.round((naval ? 144 : stage === 3 ? 104 : 100 + stage * 12) * pressure());
 function bankRun() {
   runs[level()] = Math.max(runs[level()], score);
-  save("azure.survival", runs);
+  save("azure.survival8", runs);
 }
 function streak() {
   combo++;
@@ -268,8 +291,7 @@ function stages() {
   select.replaceChildren(
     ...maps.map(([name], i) => {
       const o = new Option(
-        "0" +
-          (i + 1) +
+        String(i + 1).padStart(2, "0") +
           "　" +
           name +
           (i > record.max
@@ -294,7 +316,7 @@ function lobby() {
   const boss = stage === 3 ? "雷鴞 → 玄潮" : maps[stage][1];
   const pattern = stage === 3 ? "雙首領" : maps[stage][2];
   const brief = endless
-    ? `<span class="brief"><b>無限生存</b><span>五戰場循環</span></span>
+    ? `<span class="brief"><b>無限生存</b><span>十戰場循環</span></span>
        <span class="goals">保留機體與火力，逐戰加速。暫停可結算。</span>`
     : `<span class="brief"><span><b>${boss}</b> · ${pattern}</span><span>本關最佳 <b>${record.scores[stage]}</b></span></span>
        <span class="goals"><span>★ 通關</span><span>★ 8 連擊</span><span>★ 無傷</span></span>`;
@@ -390,6 +412,7 @@ play.addEventListener("click", () => {
     sparks = [];
   }
   state = "run";
+  scoreMusic(stage, wave === 7);
   panel.hidden = true;
   home.hidden = true;
   flight.hidden = false;
@@ -470,20 +493,20 @@ function end(win: boolean, quit = false) {
   const stars = Number(win) * (1 + Number(peak >= 8) + Number(!damage));
   if (win) {
     medals[level()][stage] = Math.max(stars, medals[level()][stage]);
-    save("azure.stars", medals);
+    save("azure.stars8", medals);
     record.scores[stage] = Math.max(record.scores[stage], score);
-    record.max = Math.max(record.max, Math.min(4, stage + 1));
-    save("azure.campaign", record);
+    record.max = Math.max(record.max, Math.min(lastZone, stage + 1));
+    save("azure.campaign8", record);
   }
   stages();
-  if (win && stage < 4) select.value = String(stage + 1);
+  if (win && stage < lastZone) select.value = String(stage + 1);
 
   best = Math.max(score, best);
-  save("azure.best", best);
+  save("azure.best8", best);
   sound(win ? 3 : 6, 60);
   overlay(
     win
-      ? stage === 4
+      ? stage === lastZone
         ? "全線制霸"
         : stage === 0
           ? "海峽突破"
@@ -499,9 +522,9 @@ function end(win: boolean, quit = false) {
       " 連擊　受損 " +
       damage +
       " 次",
-    win && stage < 4 ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
+    win && stage < lastZone ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
   );
-  if (win && stage < 4) offer();
+  if (win && stage < lastZone) offer();
 }
 let burst = { x: 0, y: 0 };
 function hit() {
@@ -544,7 +567,7 @@ function step() {
         overlay(
           "戰場突破",
           maps[stage][0] + " · 累計 " + score + " 分",
-          "第 " + (sector + 2) + " 戰 · " + maps[(sector + 1) % 5][0],
+          "第 " + (sector + 2) + " 戰 · " + maps[(sector + 1) % maps.length][0],
         );
         panel.classList.add("resupply");
         offer();
@@ -568,7 +591,7 @@ function step() {
     w.y += 1.7;
     return --w.t > 0;
   });
-  if ([300 - stage * 30, 900 - stage * 25, 1350].includes(frame)) {
+  if ([300 - (stage % 5) * 30, 900 - (stage % 5) * 25, 1350].includes(frame)) {
     const carrier = frame === 1350;
     for (const sx of carrier ? [180] : [89, 271])
       enemies.push({
@@ -586,7 +609,16 @@ function step() {
       enemies.push({
         x: 52 + i * 64,
         lane: i - 2,
-        path: wave === 2 ? 1 : wave === 4 ? 2 : wave === 6 ? 3 : 0,
+        path:
+          stage >= 5
+            ? 1 + ((wave + stage) % 4)
+            : wave === 2
+              ? 1
+              : wave === 4
+                ? 2
+                : wave === 6
+                  ? 3
+                  : 0,
         y:
           -30 -
           [
@@ -604,6 +636,7 @@ function step() {
       });
   } else if (frame === 1800) {
     wave = 7;
+    scoreMusic(stage, true);
     enemies.push({ x: 180, y: -70, boss: true, hp: bossLife(), age: 0 });
   }
   frame++;
@@ -693,10 +726,13 @@ function step() {
       e.y = Math.min(115, e.y + 1.7);
       e.x =
         180 +
-        [108, 116, 72, 100, 102][stage] *
-          Math.sin(e.age / [68, 48, 80, 53, 46][stage]);
+        [108, 116, 72, 100, 102, 88, 95, 110, 83, 67][stage] *
+          Math.sin(e.age / [68, 48, 80, 53, 46, 62, 50, 47, 43, 58][stage]);
       if (stage && e.age > 110)
-        e.y = 112 + Math.sin((e.age - 110) / 30) * [0, 18, 10, 22, 26][stage];
+        e.y =
+          112 +
+          Math.sin((e.age - 110) / 30) *
+            [0, 18, 10, 22, 26, 14, 21, 17, 20, 10][stage];
     } else {
       e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
       const lane = e.lane ?? 0;
@@ -705,13 +741,26 @@ function step() {
         e.x = 180 + lane * 64 * Math.cos(e.age / 49) + Math.sin(lane * 2) * 16;
       else if (e.path === 3)
         e.x = 180 + lane * 54 + 44 * Math.sin(e.age / 32 + lane * 0.7);
+      else if (e.path === 4)
+        e.x = 180 + lane * 53 + 45 * Math.sin(e.age / 25 + lane * 1.4);
       else e.x += Math.sin(e.age / 27) * (wave % 2 === 0 ? -0.73 : 0.73);
     }
     const rage = e.hp < bossLife() / 2;
     const interval = e.ship
       ? 155
       : e.boss
-        ? [rage ? 41 : 62, 47, 72, 96, rage ? 44 : 56][stage]
+        ? [
+            rage ? 41 : 62,
+            47,
+            72,
+            96,
+            rage ? 44 : 56,
+            rage ? 53 : 65,
+            70,
+            43,
+            68,
+            rage ? 49 : 63,
+          ][stage]
         : 119;
     const tick = e.age % Math.max(28, Math.round(interval / pressure()));
     if (
@@ -722,7 +771,9 @@ function step() {
       const angle = Math.atan2(y - e.y, x - e.x);
       let angles = [angle];
       if (e.boss) {
-        if (stage === 1)
+        if (stage >= 5)
+          angles = pattern(stage, e.age, e.hp / bossLife(), angle);
+        else if (stage === 1)
           angles = [0.76, 1.2, 1.64, 2.08].map(
             (v) => v + ((e.age / 47) % 2) * 0.27,
           );
@@ -1019,7 +1070,7 @@ function warship(e: E) {
   r(-2, -36, 4, 4, "#ff6a44");
   c.restore();
 }
-function draw() {
+function ocean() {
   r(0, 0, 360, 640, maps[stage][3]);
   for (let i = 0; i < 160; i++)
     r(
@@ -1082,8 +1133,17 @@ function draw() {
         stage === 3 ? 10 : 2,
         ["", "#ffecaa66", "#ffffffaa", "#adcfff77", "#ff8133bb"][stage],
       );
+}
+function draw() {
+  if (stage < 5) ocean();
+  else landscape(c, stage, frame);
+  light(c, stage, frame);
   for (const e of enemies)
     if (e.ship) {
+      if (stage >= 5) {
+        platform(c, e.x, e.y, e.ship === 2, !!e.flash, frame);
+        continue;
+      }
       const big = e.ship === 2,
         w = big ? 21 : 11,
         h = big ? 48 : 27;
@@ -1131,6 +1191,17 @@ function draw() {
     if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
     else {
       if (naval) warship(e);
+      else if (stage >= 5)
+        airframe(
+          c,
+          stage,
+          e.x,
+          e.y,
+          frame,
+          e.hp / bossLife(),
+          !!e.flash,
+          maps[stage][6],
+        );
       else flagship(e);
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
@@ -1262,6 +1333,21 @@ function draw() {
       c.fillStyle = "#ffde72";
       c.fillText(combo + " 連擊　+" + bonus, 37, 96);
     }
+  }
+  if (frame < 112 && state === "run" && !endless) {
+    c.save();
+    c.globalAlpha = Math.min(1, (112 - frame) / 25);
+    r(89, 215, 182, 44, "#071b31df");
+    r(89, 215, 3, 44, maps[stage][6]);
+    c.font = "bold 17px system-ui";
+    c.fillStyle = "#fff2bc";
+    c.textAlign = "center";
+    c.fillText(
+      String(stage + 1).padStart(2, "0") + "　" + maps[stage][0],
+      180,
+      243,
+    );
+    c.restore();
   }
   roll.disabled = cool > 0;
   roll.textContent = spin

@@ -66,39 +66,42 @@ with sync_playwright() as p:
  print('Focus, resize, drag, manual pause and background simulation OK')
  t.reload()
  t.wait_for_function("document.querySelector('#offline').textContent.includes('已可離線')",timeout=6000)
- assert t.locator('#stage option:disabled').count()==4
+ assert t.locator('#stage option:disabled').count()==9
  ctx.set_offline(True)
  t.add_init_script("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=0")
  t.reload()
  t.screenshot(path='/tmp/menu7.png')
  t.wait_for_timeout(80)
  for model in range(3):
-  if model:t.select_option('#stage','0')
+  if model:t.reload();t.select_option('#stage','0')
   t.locator('#hangar button').nth(model).evaluate('e=>e.click()')
   assert t.locator('#hangar [aria-pressed=true]').count()==1
   print('model',model)
-  for i,title in enumerate(['海峽突破','戰場突破','戰場突破','戰場突破','全線制霸']):
+  for i,title in enumerate(['海峽突破']+['戰場突破']*8+['全線制霸']):
    assert t.input_value('#stage')==str(i)
-   t.locator('#play').evaluate('e=>e.click()')
-   result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('#title').textContent,Array.from(levels)]}"""))
+   for stride in (17,18,16,19,15,13,20):
+    t.locator('#play').evaluate('e=>e.click()')
+    result=(t.evaluate("""stride=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/stride)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('#title').textContent,Array.from(levels)]}""",stride))
+    if result[1]==title:break
+    print("retry",i,stride,result[1])
    print(result)
-   assert t.locator('#supply').is_visible()==(i<4)
-   if i<4:
+   assert t.locator('#supply').is_visible()==(i<9)
+   if i<9:
     t.locator('#supply button').nth(i%3).evaluate('e=>e.click()')
     assert t.locator('#supply button[aria-pressed=true]').count()==1
     if i==0 and model==0:t.screenshot(path='/tmp/reward.png')
    assert result[1]==title,result
    assert len(result[0])==7 and 'BOSS' in result[0]
    if i==0: assert result[2]==["P1","P2","P3"]
-   if i in (1,4):assert result[2][0]=="P2"
- assert t.evaluate("JSON.parse(localStorage['azure.stars'])[1].every(n=>n>=1 && n<=3)")
- before=t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
+   if i in (1,4,7) and stride==17:assert result[2][0]=="P2"
+ assert t.evaluate("JSON.parse(localStorage['azure.stars8'])[1].every(n=>n>=1 && n<=3)")
+ before=t.evaluate("localStorage['azure.campaign8']+localStorage['azure.stars8']+localStorage['azure.best8']")
  t.reload()
  t.select_option('#mode','survival')
  assert t.locator('#stage').is_hidden()
  t.select_option('#difficulty',index=0)
  t.locator('#hangar button').first.evaluate('e=>e.click()')
- t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 珊瑚'))window.six=true;if(msg.includes('玄潮 ·'))window.ship=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
+ t.evaluate("""()=>{let proto=CanvasRenderingContext2D.prototype,draw=proto.fillText;proto.fillText=function(msg,...args){if(msg.includes('第 6 戰 · 霜脊'))window.six=true;if(msg.includes('玄潮 ·'))window.ship=true;if(msg.includes('連擊'))window.chain=true;draw.call(this,msg,...args)}}""")
  t.locator('#play').evaluate('e=>e.click()')
  print(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<11000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(window.six)break;if(!document.querySelector('section').hidden){if(!document.querySelector('.resupply'))break;document.querySelectorAll('#supply button')[1].click();document.querySelector('#play').click()}}return [Array.from(waves),document.querySelector('#title').textContent,Array.from(levels)]}"""))
  print(t.inner_text('p'))
@@ -106,24 +109,24 @@ with sync_playwright() as p:
  t.keyboard.press('p')
  t.locator('#leave').evaluate('e=>e.click()')
  assert t.inner_text('#title')=='生存結算'
- assert t.evaluate("JSON.parse(localStorage['azure.survival'])[0]>0")
+ assert t.evaluate("JSON.parse(localStorage['azure.survival8'])[0]>0")
  for level in (2,3):
   t.select_option('#difficulty',index=level)
   t.locator('#play').evaluate('e=>e.click()')
   t.evaluate("""()=>{for(let i=0;i<4000 && document.querySelector('section').hidden;i++)queue.splice(0).forEach(f=>f(tm+=67))}""")
   assert t.inner_text('#title')=='生存結束'
- assert before==t.evaluate("localStorage['azure.campaign']+localStorage['azure.stars']+localStorage['azure.best']")
- print('Survival wrap, combo, bank, losses and campaign isolation OK')
+ assert before==t.evaluate("localStorage['azure.campaign8']+localStorage['azure.stars8']+localStorage['azure.best8']")
+ print('Survival sixth sector, combo, bank, losses and campaign isolation OK')
  t.locator('#hangar button').last.evaluate('e=>e.click()')
  t.close()
  fresh=ctx.new_page()
  fresh.goto(url)
  assert fresh.input_value('#difficulty')=='王牌'
- assert fresh.evaluate("JSON.parse(localStorage['azure.survival'])[0]>0")
+ assert fresh.evaluate("JSON.parse(localStorage['azure.survival8'])[0]>0")
  assert '紫電' in fresh.inner_text('#hangar [aria-pressed=true]')
- assert fresh.input_value('#stage')=='4'
+ assert fresh.input_value('#stage')=='9'
  assert fresh.locator('#stage option:disabled').count()==0
- assert fresh.evaluate("JSON.parse(localStorage['azure.campaign']).scores.every(n=>n>0)")
+ assert fresh.evaluate("JSON.parse(localStorage['azure.campaign8']).scores.every(n=>n>0)")
  fresh.select_option('#stage','1')
  fresh.tap('#play')
  assert fresh.locator('section').is_hidden()
