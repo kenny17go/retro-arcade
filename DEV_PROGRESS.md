@@ -170,3 +170,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 封面差異修正
 使用者實機截圖指出兩款封面相同。Thunder 移除共用 flightPoster 呼叫，改為獨立 Canvas 都市夜景、三架噴射戰機與尾焰。保留首頁排版及 Azure 正式版。待部署與實機確認。
+
+### 專屬電子配樂
+封面 dba1d5c 兩項CI成功。Thunder music.ts 改五首原創電子合成循環，148–182 BPM、鋸齒主旋律、方波低音與節拍。保留音量、暫停及Boss切換；無外部音源。待聽感、iOS及CI驗證。Azure 不改。
