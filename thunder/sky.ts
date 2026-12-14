@@ -27,7 +27,7 @@ const musicBar = document.querySelector("#musicBar")!;
 options.onclose = () =>
   document.querySelector("#leave")!.before(controls, musicBar);
 import { read, save, sound, unlock } from "../shared.ts";
-const canvas = document.querySelector("canvas")!,
+const canvas = flight.querySelector("canvas")!,
   panel = document.querySelector("section")!,
   play = document.querySelector("#play")!,
   hud = document.querySelector("span")!;
@@ -347,8 +347,7 @@ select.onchange = () => {
   stage = Number(select.value);
   lobby();
 };
-setupHangar();
-lobby();
+
 async function offline() {
   const el = document.querySelector("#offline")!;
   try {
@@ -396,7 +395,7 @@ async function offline() {
     el.textContent = "離線尚未就緒";
   }
 }
-void offline();
+
 play.addEventListener("click", () => {
   unlock();
   if (state === "reward") {
@@ -1351,4 +1350,7 @@ function loop(t: number) {
   if (state === "run") draw();
   requestAnimationFrame(loop);
 }
+setupHangar();
+lobby();
+void offline();
 requestAnimationFrame(loop);
