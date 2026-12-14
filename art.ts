@@ -131,8 +131,8 @@ export function renderer(canvas: HTMLCanvasElement) {
     ["#81ead9", "#39a998", "#236565", "#153f53"],
     ["#ffba52", "#dc7330", "#a33d2b", "#6e3036"],
   ];
-  const rivers = ["#165284", "#17636d", "#26517f", "#21367a", "#832e20"];
-  const wave = ["#4a9ebd", "#48b5ac", "#68a5d4", "#4379ff", "#ff9236"];
+  const rivers = ["#145b91", "#145b91", "#145b91", "#145b91", "#145b91"];
+  const wave = ["#78d4ff", "#78d4ff", "#78d4ff", "#78d4ff", "#78d4ff"];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   function vehicle(u: Tank, frozen: boolean) {
     const f = u.boss
@@ -286,6 +286,12 @@ export function renderer(canvas: HTMLCanvasElement) {
         r(3, 3, 42, 5, "#c1d0d9");
         r(6, 9, 36, 32, "#627182");
         for (let a of [9, 34]) for (let b of [12, 33]) r(a, b, 5, 5, "#263543");
+      }
+      if (t === 3) {
+        r(0, 0, 48, 3, "#8ec5df");
+        r(0, 45, 48, 3, "#8ec5df");
+        r(0, 3, 3, 42, "#438eb8");
+        r(45, 3, 3, 42, "#438eb8");
       }
       if (t === 3 || t === 5)
         for (let j = 0; j < 4; j++)
