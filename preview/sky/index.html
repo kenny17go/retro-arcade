@@ -1,420 +1,110 @@
 <!doctype html>
 <html lang="zh-Hant">
-<script type="module" crossorigin src="./assets/index-Dg_tMR5Q.js"></script>
-
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  /><meta name="robots" content="noindex,nofollow" /><link
-    rel="manifest"
-    href="./manifest.webmanifest"
-  /><link rel="apple-touch-icon" href="./icon.png" /><meta
-    name="theme-color"
-    content="#041423"
-  /><title>蒼潮飛行隊｜Retro Arcade</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      touch-action: none;
-      user-select: none;
-    }
-    body {
-      margin: 0;
-      display: grid;
-      place-items: center;
-      background: #041423;
-      color: white;
-      font: bold 16px system-ui;
-      height: 100dvh;
-    }
-    main {
-      position: relative;
-      width: min(100vw, 56.25dvh);
-      box-shadow: 0 0 60px #13617955;
-    }
-    canvas {
-      width: 100%;
-      display: block;
-      image-rendering: pixelated;
-    }
-    header {
-      position: absolute;
-      inset: 0 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      background: #00182dbb;
-      font: bold 15px monospace;
-    }
-    section {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-content: center;
-      text-align: center;
-      background: linear-gradient(#06143133, #06284ddd 43%, #031b3680);
-      padding: 14px;
-    }
-    section[hidden] {
-      display: none;
-    }
-    small {
-      color: #6aefe3;
-      letter-spacing: 2px;
-    }
-    h1 {
-      margin: 12px 0 0;
-      font: 1000 clamp(26px, 5.4dvh, 48px) system-ui;
-      text-shadow: 0 4px #075186;
-    }
-    p {
-      line-height: 1.8;
-      font-size: 14px;
-    }
-    button {
-      font: inherit;
-      color: #00243a;
-      background: #ffca54;
-      border: 0;
-      border-radius: 7px;
-      padding: 13px;
-      cursor: pointer;
-    }
-    header button {
-      padding: 6px 11px;
-      background: #184d6b;
-      color: white;
-    }
-    a {
-      color: #b6e7ff;
-      margin-top: 21px;
-      font-size: 14px;
-    }
-    #hand,
-    #wing {
-      background: #103853;
-      color: #a7f7ed;
-      border: 1px solid #4d8593;
-      margin-bottom: 10px;
-    }
-    #roll {
-      min-width: 76px;
-      min-height: 44px;
-      color: #ffe393;
-      border: 1px solid #ffda72;
-    }
-    #roll:disabled {
-      border-color: transparent;
-      color: #b3ccdd;
-    }
-    header {
-      font-size: clamp(11px, 3.5vw, 14px);
-      padding: 7px;
-    }
-    @media (max-height: 530px) {
-      body {
-        overflow: hidden;
-      }
-      main {
-        width: 56.25dvh;
-      }
-      section {
-        padding: 4px;
-      }
-      p {
-        font-size: 11px;
-        line-height: 1.3;
-        margin: 6px;
-      }
-      button {
-        padding: 6px;
-        font-size: 12px;
-      }
-      header {
-        font-size: 10px;
-        padding: 2px;
-      }
-      #roll {
-        min-width: 51px;
-        min-height: 32px;
-      }
-      header button {
-        padding: 5px;
-      }
-      small {
-        font-size: 10px;
-      }
-      a {
-        margin-top: 6px;
-      }
-      h1 {
-        font-size: 21px;
-        margin: 0;
-      }
-    }
-    #roll {
-      position: absolute;
-      left: 5%;
-      bottom: max(10%, env(safe-area-inset-bottom));
-      padding: 0;
-      width: clamp(64px, 17vw, 82px);
-      aspect-ratio: 1;
-      min-width: 0;
-      min-height: 0;
-      border-radius: 50%;
-      font: 700 15px system-ui;
-      color: #ffe290;
-      border: 2px solid #ffdc72;
-      background: #082c45b8;
-      box-shadow:
-        inset 0 0 0 4px #ffdc7226,
-        0 2px 6px #00192955;
-      -webkit-touch-callout: none;
-    }
-    #roll.right {
-      left: auto;
-      right: 5%;
-    }
-    #roll:disabled {
-      background: #09203877;
-      border-color: #bbecf788;
-      color: #e0f6ff;
-    }
-    main:has(section:not([hidden])) #roll {
-      display: none;
-    }
-    @media (max-height: 530px) {
-      #roll {
-        width: 52px;
-        font-size: 12px;
-      }
-      #hand,
-      #wing {
-        margin-bottom: 4px;
-      }
-    }
-    #stage {
-      font: inherit;
-      background: #122e45;
-      color: #ffe199;
-      padding: 10px;
-      border: 1px solid #7193a7;
-      border-radius: 7px;
-      width: 100%;
-    }
-    #offline {
-      font-size: 13px;
-      color: #93efcd;
-      margin: 8px;
-    }
-    section {
-      overflow: auto;
-      touch-action: pan-y;
-      place-content: safe center;
-    }
-    section * {
-      touch-action: pan-y;
-    }
-    @media (max-height: 530px) {
-      #stage {
-        padding: 3px;
-        font-size: 12px;
-      }
-      #offline {
-        margin: 2px;
-      }
-    }
-    #hangar:not([hidden]) {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 9px;
-    }
-    #hangar button {
-      font-size: 14px;
-      color: #c5dfe8;
-      background: #081d34de;
-      border: 1px solid #457089;
-      padding: 6px 2px;
-    }
-    #hangar button[aria-pressed="true"] {
-      color: #ffdf91;
-      border-color: #ffcc59;
-      background: #214257;
-      box-shadow: inset 0 -3px #ffcc59;
-    }
-    #hangar canvas {
-      width: 44px;
-      margin: auto;
-    }
-    #hangar em {
-      display: block;
-      font: normal 12px system-ui;
-      margin: 2px;
-    }
-    section {
-      grid-template-columns: min(100%, 288px);
-    }
-    p {
-      margin: 9px 0;
-      line-height: 1.55;
-    }
-    a {
-      margin-top: 12px;
-    }
-    @media (max-height: 710px), (max-width: 365px) {
-      #hangar canvas {
-        width: 30px;
-      }
-      h1 {
-        margin: 2px;
-        font-size: 27px;
-      }
-      #hand,
-      #wing,
-      #play {
-        padding: 9px;
-      }
-      p {
-        font-size: 13px;
-      }
-      #hand,
-      #wing {
-        margin-bottom: 6px;
-      }
-    }
-    #rules:not([hidden]) {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    #rules select,
-    #leave {
-      background: #123651;
-      color: #99f5ee;
-      border: 1px solid #50989f;
-      border-radius: 7px;
-      padding: 8px;
-      font: inherit;
-      min-width: 0;
-    }
-    #leave {
-      margin-top: 10px;
-    }
-    #stage {
-      padding: 8px;
-    }
-    #hangar canvas {
-      width: 36px;
-    }
-    p {
-      margin: 6px 0;
-      font-size: 13px;
-    }
-    #hand,
-    #wing,
-    #play {
-      padding: 10px;
-    }
-    #hand,
-    #wing {
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin-top: 4px;
-      font-size: clamp(24px, 4.5dvh, 36px);
-    }
-    section {
-      padding: 8px;
-    }
-    @media (max-height: 660px), (max-width: 350px) {
-      #hangar canvas {
-        width: 28px;
-      }
-      #offline,
-      a {
-        margin: 3px;
-      }
-      #rules select,
-      #stage,
-      #hand,
-      #wing,
-      #play {
-        padding: 6px;
-      }
-      p {
-        line-height: 1.35;
-      }
-    }
-    #supply {
-      margin: 4px 0 10px;
-      color: #a2fff3;
-      font-size: 14px;
-    }
-    #supply div {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 7px;
-    }
-    #supply button {
-      padding: 9px 2px;
-      background: #0c2f46;
-      color: #ccedff;
-      border: 1px solid #51849c;
-    }
-    #supply [aria-pressed="true"] {
-      color: #ffdc81;
-      border-color: #ffdc81;
-      background: #304557;
-      box-shadow: inset 0 -3px #ffdc81;
-    }
-    section:has(#supply:not([hidden])) :is(#hand, #wing, a) {
-      display: none;
-    }
-    section.resupply :is(#rules, #hangar, #stage) {
-      display: none;
-    }
-    section.resupply {
-      background: #001626de;
-    }
-  </style>
-  <main>
-    <canvas width="360" height="640"></canvas>
-    <header><span></span><button id="pause">Ⅱ</button></header>
-    <button id="roll">迴旋</button>
-    <section>
-      <small>RETRO ARCADE　02 · α 0.7</small>
-      <h1>蒼潮飛行隊</h1>
-      <div id="offline">檢查離線資源中…</div>
-      <div id="rules">
-        <select id="mode" aria-label="遊戲模式">
-          <option value="story">五關生涯</option>
-          <option value="survival">無限生存</option>
-        </select>
-        <select id="difficulty" aria-label="難度">
-          <option>休閒</option>
-          <option selected>標準</option>
-          <option>困難</option>
-          <option>王牌</option>
-        </select>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111923" />
+    <title>Retro Arcade｜蒼潮飛行隊</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <script type="module" crossorigin src="./assets/index-VnQjes_G.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DWRgiYs3.css">
+  </head>
+  <body>
+    <div id="flight" hidden>
+      <canvas width="360" height="640"></canvas>
+      <div id="flightHud"><span></span><button id="pause">Ⅱ</button></div>
+      <div id="track"></div>
+      <button id="roll">迴旋</button>
+    </div>
+    <main id="home">
+      <header>
+        <b>▟▙　RETRO ARCADE</b><small>經典遊戲工坊</small>
+        <div id="offline" role="status">正在檢查離線資源…</div>
+        <button id="help">遊戲說明</button>
+        <button id="settings">⚙　設定</button>
+      </header>
+      <div class="games" role="navigation" aria-label="切換遊戲">
+        <a href="../../">‹　返回遊戲大廳</a>
+        <a href="../../tank.html">01　鋼鐵戰線　↗</a>
       </div>
-      <select id="stage" aria-label="選擇戰場"></select>
-      <div id="hangar" role="group" aria-label="出擊戰機"></div>
-      <p></p>
-      <div id="supply" hidden>
-        <strong>下一戰補給 · 三選一</strong>
-        <div>
-          <button>火力<br />升一階</button><button>護盾<br />12 秒</button
-          ><button>僚機<br />20 秒</button>
+      <section>
+        <div id="art">
+          <canvas id="cover" width="400" height="280"></canvas>
+          <article>
+            <small>▰▰▰　ARCADE SERIES　 /　 002</small>
+            <h1>AZURE<br />WINGS</h1>
+            <strong>蒼 潮 飛 行 隊</strong>　<em>α 0.8</em>
+          </article>
         </div>
-      </div>
-      <button id="hand"></button><button id="wing"></button
-      ><button id="play">開始出擊</button
-      ><button id="leave" hidden>結束本局</button
-      ><a href="../../">返回鋼鐵戰線</a>
-    </section>
-  </main>
+        <aside>
+          <h2><span id="title"></span><small id="high"></small></h2>
+          <p id="result"></p>
+          <div id="rules">
+            <label
+              >作戰模式<select id="mode" aria-label="遊戲模式">
+                <option value="story">十關生涯</option>
+                <option value="survival">無限生存</option>
+              </select></label
+            >
+            <label
+              >難度<select id="difficulty" aria-label="難度">
+                <option>休閒</option>
+                <option selected>標準</option>
+                <option>困難</option>
+                <option>王牌</option>
+              </select></label
+            >
+          </div>
+          <label id="stageRow"
+            >生涯關卡<select id="stage" aria-label="選擇戰場"></select
+          ></label>
+          <div id="hangar" role="group" aria-label="出擊戰機"></div>
+
+          <div id="supply" hidden>
+            <strong>下一戰補給 · 三選一</strong>
+            <div>
+              <button>火力<br />升一階</button><button>護盾<br />12 秒</button
+              ><button>僚機<br />20 秒</button>
+            </div>
+          </div>
+
+          <button id="play" class="gold">▶　開始出擊</button>
+          <footer id="controls">
+            <button id="hand"></button><button id="wing"></button>
+          </footer>
+          <div id="musicBar">
+            <label for="music">配樂</label
+            ><input type="range" min="0" max="100" step="5" id="music" /><output
+              for="music"
+            ></output>
+          </div>
+          <button id="leave" hidden>結束本局</button>
+        </aside>
+      </section>
+      <p id="hint"></p>
+    </main>
+    <dialog id="info">
+      <h2>遊戲說明</h2>
+      <p>
+        拖曳或使用方向鍵移動，戰機會自動連射。按迴旋鍵、第二指點戰場或按空白鍵可清除敵彈並短暫無敵。按
+        P 或右上角 Ⅱ 暫停。
+      </p>
+      <p>
+        P 提升火力，W 召喚雙僚機，＋ 修復機體。生涯每關通關、達成 8
+        連擊、無傷各得一星。無限生存會循環十個戰場並逐戰加速。
+      </p>
+      <form method="dialog"><button class="gold">返回</button></form>
+    </dialog>
+    <dialog id="options">
+      <h2>操作設定</h2>
+      <p>切換操控慣用手與僚機隊形，選擇會自動保存。</p>
+      <div id="adjust"></div>
+      <form method="dialog"><button class="gold">完成</button></form>
+    </dialog>
+  </body>
 </html>
