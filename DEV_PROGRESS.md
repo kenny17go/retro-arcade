@@ -23,3 +23,7 @@ GitHub Actions 頁面實查成功，#1 (4a5703a，49213686924) 11 秒、#2 (7e2f
 
 ## Beta 1.1 手機橫向顯示與手勢
 移動 HUD 與暫停至左右側，保留操作空間及原比例。遊戲內抑制連點與縮放，不改大廳與遊戲規則。npm test、npm run build、mobile.py 6 組 Chromium 尺寸通過。932×279 視窗戰場由約 326×233 增至 391×279。四組橫向觸控連點黑邊四次比例維持 1，重新驗證搖桿與射擊、暫停及離線重載。待 iPhone 實機複測 ChatGPT 內嵌檢視器與 Safari，外層工具列不受網頁控制。
+
+
+## GitHub Pages Beta 預覽
+https://kenny17go.github.io/retro-arcade/preview/ 已上線。gh-pages 分支 53d46d759ebd6da83f5b3e67f7eff47b8e1067c4 僅發布 preview/ 靜態成品並保留 noindex，公開免登入。Pages 部署 #1 (49220618542)。npm test、npm run build 通過。未登入 GET 200，線上 8 個檔案逐一比對與 dist 一致。自動瀏覽器直連回 ERR_EMPTY_RESPONSE，待 iPhone Safari 實玩。新網域不會讀取舊私人站存檔。後續更新需另同步 gh-pages 的 preview/，main 工作流僅建置。未升正式版。
