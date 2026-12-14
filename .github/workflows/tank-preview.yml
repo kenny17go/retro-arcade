@@ -1,0 +1,27 @@
+name: Tank V1.1 preview
+on:
+  push:
+    branches: [tank-v1.1-beta]
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: |
+          git fetch origin gh-pages
+          git worktree add --detach /tmp/arcade-pages origin/gh-pages
+          mkdir -p /tmp/arcade-pages/preview/tank-v11
+          cp -a dist/. /tmp/arcade-pages/preview/tank-v11/
+          cd /tmp/arcade-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/tank-v11
+          git diff --cached --quiet || (git commit -m "Publish isolated tank V1.1 preview" && git push origin HEAD:gh-pages)
