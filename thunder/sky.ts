@@ -1,5 +1,5 @@
 import { scoreMusic, silence } from "./music.ts";
-import { landscape, airframe, platform, pattern, light } from "./worlds.ts";
+import { landscape, airframe, pattern, light } from "./worlds.ts";
 import "./menu.css";
 import { flightPoster } from "../flightPoster.ts";
 flightPoster(
@@ -201,11 +201,11 @@ let finger = -1,
   px = 0,
   py = 0;
 const maps = [
-  ["珊瑚海峽", "蒼鷹", "扇形齊射", "#085477", "#167799", "#12638a", "#b5a88b"],
-  ["夕照群礁", "赤隼", "交錯雙翼", "#713f54", "#a15c57", "#874757", "#ff8149"],
-  ["極光冰灣", "白鯨", "旋轉星環", "#246077", "#75b6c9", "#4193af", "#cbf9ff"],
-  ["雨夜軍港", "雷鴞", "三連追擊", "#112743", "#254266", "#153753", "#b393fd"],
-  ["熔岩群島", "焰凰", "半血變陣", "#3f2634", "#783d39", "#58343b", "#ff5061"],
+  ["鋼鐵都會", "蒼鷹", "扇形齊射", "#085477", "#167799", "#12638a", "#b5a88b"],
+  ["工業防線", "赤隼", "交錯雙翼", "#713f54", "#a15c57", "#874757", "#ff8149"],
+  ["極地基地", "白鯨", "旋轉星環", "#246077", "#75b6c9", "#4193af", "#cbf9ff"],
+  ["夜幕重鎮", "雷鴞", "三連追擊", "#112743", "#254266", "#153753", "#b393fd"],
+  ["熔爐工業城", "焰凰", "半血變陣", "#3f2634", "#783d39", "#58343b", "#ff5061"],
   ["霜脊雪嶺", "霜隼", "冰晶分岔", "#375776", "#537493", "#7292ae", "#98efff"],
   ["流金沙海", "砂蠍", "沙漏交錯", "#995537", "#b77948", "#cf9256", "#ffb849"],
   ["翡翠天塹", "青蛇", "蛇行追擊", "#164744", "#226257", "#358573", "#83df81"],
@@ -513,7 +513,7 @@ function end(win: boolean, quit = false) {
       ? stage === lastZone
         ? "全線制霸"
         : stage === 0
-          ? "海峽突破"
+          ? "都市突破"
           : "戰場突破"
       : quit
         ? "本局結束"
@@ -1007,105 +1007,47 @@ function warship(e: E) {
   r(-2, -36, 4, 4, "#ff6a44");
   c.restore();
 }
-function ocean() {
-  r(0, 0, 360, 640, maps[stage][3]);
-  for (let i = 0; i < 160; i++)
-    r(
-      (i * 173) % 360,
-      (i * 91 + frame * 2) % 640,
-      3 + (i % 14),
-      2,
-      maps[stage][i % 2 ? 4 : 5],
-    );
-  for (let i = 0; i < 5; i++) {
-    const a = i % 2 ? 345 : 12,
-      b = ((frame * 1.35 + i * 180) % 900) - 120;
-    if (stage === 3) {
-      r(a - 33, b - 70, 66, 140, "#25344a");
-      for (let j = 0; j < 6; j++) {
-        r(a - 28, b - 65 + j * 22, 55, 18, "#43536a");
-        r(a - 25, b - 61 + j * 22, 48, 3, "#ffcf72");
+function ocean(){
+  const colors=["#52636a","#62594d","#64717b","#343e4e","#52464b"];
+  r(0,0,360,640,colors[stage]);
+  r(132,0,96,640,"#252f39");r(136,0,2,640,"#a5b5bc");r(222,0,2,640,"#a5b5bc");
+  for(let k=0;k<9;k++){
+    const yy=(k*90+frame*1.36)%810-90;
+    r(179,yy,2,34,"#d6cda0");
+    for(const xx of [0,236]){
+      r(xx,yy,124,77,"#424c50");r(xx+5,yy+5,112,66,"#69777c");
+      for(let b=0;b<2;b++){
+        const bx=xx+9+b*56, h=38+(k*17+b*9)%21;
+        r(bx+5,yy+12,47,h,"#202c35");r(bx,yy+7,47,h,"#89979e");
+        r(bx+3,yy+10,41,h-6,"#53636e");
+        for(let w=0;w<4;w++)r(bx+5+w*9,yy+13,5,3,"#a7d6df");
+        r(bx+9,yy+22,17,12,"#344751");r(bx+11,yy+24,13,8,"#75858e");
       }
-      continue;
     }
-    for (let j = -12; j <= 12; j++) {
-      const w = 66 - j * j * 0.4 + 9 * Math.sin(j + i);
-      for (const [v, f] of [
-        "#17a4ad",
-        "#7ad3c1",
-        "#f7cf89",
-        "#448966",
-        "#276352",
-      ].entries())
-        if (w > v * 9)
-          r(
-            a - w + v * 9,
-            b + j * 6,
-            2 * (w - v * 9),
-            6,
-            stage === 2
-              ? ["#69bace", "#cdfdff", "#f7ffff", "#aed0e0", "#91afcb"][v]
-              : stage === 4
-                ? ["#d85428", "#ffb13a", "#63363a", "#492533", "#211e2b"][v]
-                : stage === 1
-                  ? ["#db7754", "#ffbd76", "#ef9655", "#744442", "#43273b"][v]
-                  : f,
-          );
-    }
-    if (stage !== 0 && stage !== 1) continue;
-    for (let j = 0; j < 12; j++) {
-      let tx = a + Math.sin(j * 8 + i) * 19,
-        ty = b + Math.cos(j * 3) * 37;
-      r(tx - 1, ty, 3, 8, "#193f37");
-      r(tx - 5, ty - 1, 11, 3, "#66a948");
-      r(tx - 2, ty - 4, 5, 9, "#92ba53");
-    }
+    r(0,yy+78,132,9,"#303b42");r(228,yy+78,132,9,"#303b42");
   }
-  if (stage > 0)
-    for (let i = 0; i < 44; i++)
-      r(
-        (i * 71 + frame * 0.3) % 360,
-        (i * 147 + frame * [0, 1, 1.4, 6, 639][stage]) % 640,
-        stage === 1 ? 12 : 2,
-        stage === 3 ? 10 : 2,
-        ["", "#ffecaa66", "#ffffffaa", "#adcfff77", "#ff8133bb"][stage],
-      );
+}
+function groundUnit(e:E){
+  c.save();c.translate(Math.round(e.x),Math.round(e.y));
+  const big=e.ship===2, w=big?20:11,h=big?46:25;
+  r(-w-2,-h,w*2+4,h*2,"#202a30");
+  for(const d of [-1,1]){
+    r(d*(w-4)-4,-h,8,h*2,"#24282b");
+    for(let k=-h;k<h;k+=6)r(d*(w-4)-3,k,6,3,"#778078");
+  }
+  r(-w+4,-h+3,w*2-8,h*2-6,e.flash?"#fff":"#67765a");
+  r(-w+7,-h+6,w*2-14,h*2-12,"#899477");
+  for(const y of big?[-22,17]:[0]){
+    r(-8,y-9,16,18,"#303c36");r(-6,y-7,12,14,"#9da68c");
+    r(-2,y+3,4,19,"#303a38");r(-1,y+3,2,16,"#bbc3a6");
+  }
+  c.restore();
 }
 function draw() {
   if (stage < 5) ocean();
   else landscape(c, stage, frame);
   light(c, stage, frame);
-  for (const e of enemies)
-    if (e.ship) {
-      if (stage >= 5) {
-        platform(c, e.x, e.y, e.ship === 2, !!e.flash, frame);
-        continue;
-      }
-      const big = e.ship === 2,
-        w = big ? 21 : 11,
-        h = big ? 48 : 27;
-      c.save();
-      c.translate(Math.round(e.x), Math.round(e.y));
-      for (let i = 0; i < 9; i++)
-        for (const d of [-1, 1])
-          r(d * (w + i) - 2, -h - i * 4 + (frame % 4), 4, 5, "#b6f4ff78");
-      r(-w - 2, -h, w * 2 + 4, h * 2, "#182837");
-      r(-w, -h + 2, w * 2, 2 * h - 5, e.flash ? "#fff" : "#657e85");
-      if (big) {
-        r(-14, -45, 24, 88, "#364a57");
-        for (let j = -40; j < 40; j += 10) r(-4, j, 2, 6, "#ffda82");
-        for (let j of [-29, 22]) {
-          r(-12, j, 20, 2, "#e4d8aa");
-          r(-3, j - 5, 2, 12, "#e4d8aa");
-        }
-      }
-      const a = big ? 10 : -6;
-      r(a, -12, 12, 24, "#233847");
-      r(a + 1, -9, 9, 16, "#b9c8c4");
-      r(a + 3, -5, 5, 7, "#304560");
-      r(-w, h - 4, 2 * w, 3, "#f88852");
-      c.restore();
-    }
+  for(const e of enemies) if(e.ship) groundUnit(e);
   for (const w of wrecks) {
     c.save();
     c.translate(w.x, w.y);
