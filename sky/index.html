@@ -383,13 +383,18 @@
     main:has(section:not([hidden])) header {
       visibility: hidden;
     }
+    section:not(:has(#supply:not([hidden]))) {
+      padding-top: calc(64px + env(safe-area-inset-top, 0px));
+    }
     .games {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       width: min(94vw, 53dvh, 420px);
-      justify-self: center;
-      margin: 0 0 12px;
     }
     .games a {
       display: grid;
@@ -408,12 +413,11 @@
     .games a:focus-visible {
       background: #1d536d;
     }
-    @media (max-height: 660px) {
-      .games {
-        margin-bottom: 6px;
-      }
-    }
+
     @media (max-height: 530px) {
+      section:not(:has(#supply:not([hidden]))) {
+        padding-top: calc(96px + env(safe-area-inset-top, 0px));
+      }
       .games {
         grid-template-columns: 1fr;
         gap: 4px;
@@ -428,13 +432,13 @@
     <header><span></span><button id="pause">Ⅱ</button></header>
     <button id="roll">迴旋</button>
     <section>
-      <small>RETRO ARCADE　02 · V0.7</small>
-      <h1>蒼潮飛行隊</h1>
-      <div id="offline">檢查離線資源中…</div>
       <nav class="games" aria-label="切換遊戲">
         <a href="../">‹　返回遊戲大廳</a>
         <a href="../tank.html">01　鋼鐵戰線　↗</a>
       </nav>
+      <small>RETRO ARCADE　02 · V0.7</small>
+      <h1>蒼潮飛行隊</h1>
+      <div id="offline">檢查離線資源中…</div>
       <div id="rules">
         <select id="mode" aria-label="遊戲模式">
           <option value="story">五關生涯</option>
