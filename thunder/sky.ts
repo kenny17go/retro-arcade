@@ -1243,18 +1243,19 @@ function draw() {
     r(b.x - 2, b.y - 2, 4, b.red ? 4 : 10, "#fffad8");
   }
   for (const s of sparks) {
-    if (s.t > 8) {
-      r(s.x - 9, s.y - 8, 18, 16, "#ff592d");
-      r(s.x - 6, s.y - 5, 12, 10, "#fff599");
-    }
-    for (let j = 0; j < 9; j++)
-      r(
-        s.x + Math.cos(j * 2.4) * s.t,
-        s.y + Math.sin(j * 2.4) * s.t,
-        5,
-        5,
-        j % 2 ? "#ffe577" : "#ff803d",
-      );
+    const age=Math.max(0,26-s.t), radius=5+age*1.15, alpha=Math.min(1,s.t/12);
+    c.save();c.globalAlpha=alpha;
+    const glow=c.createRadialGradient(s.x,s.y,0,s.x,s.y,radius);
+    glow.addColorStop(0,"#fffbd0");glow.addColorStop(.25,"#ffce63");glow.addColorStop(.55,"#f66b28");glow.addColorStop(1,"#ef481000");
+    c.fillStyle=glow;c.fillRect(s.x-radius,s.y-radius,radius*2,radius*2);
+    for(let j=0;j<12;j++){const a=j*2.399, d=age*(.7+(j%4)*.3);r(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,Math.max(1,4-age*.12),Math.max(1,4-age*.12),j%3?"#ffb44d":"#fff5bd");}
+    c.restore();
+  }
+  if(spin){
+    const age=66-spin;
+    c.save();c.globalAlpha=Math.max(0,spin/66)*.65;
+    for(let j=0;j<3;j++){const radius=12+age*5-j*19;if(radius<=0)continue;c.strokeStyle=j===0?"#fff2ad":"#ffb74d";c.lineWidth=3+j;c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.stroke();}
+    c.restore();
   }
   if (upgrade) {
     c.fillStyle = "#ffef92";
@@ -1268,6 +1269,7 @@ function draw() {
   if (finale) {
     const radius = (52 - finale) * 2;
     c.strokeStyle = "#ffda8399";
+    c.save();c.globalAlpha=Math.min(.22,finale/180);c.fillStyle="#ffcf80";c.fillRect(0,0,360,640);c.restore();
     c.lineWidth = 3;
     c.beginPath();
     c.arc(burst.x, burst.y, radius, 0, 7);
