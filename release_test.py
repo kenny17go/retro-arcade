@@ -46,6 +46,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         for q in ['header','#offline','.games','.games a:first-child','.games a:last-child','#art']:
             x,y=[page.locator(q).bounding_box() for page in (tank,t)]
             assert all(abs(x[prop]-y[prop])<1 for prop in ('x','y','width')), (q,w,x,y)
+        for stage in ('3','4'):
+            t.select_option('#stage', stage)
+            assert t.locator('#hint .goals span').count()==3
+            assert all(box.bounding_box()['height']<26 for box in t.locator('#hint .items > span').all())
+            assert t.locator('#hint').evaluate('el=>el.scrollWidth<=el.clientWidth')
+        t.select_option('#mode','survival')
+        assert '五戰場循環' in t.inner_text('#hint')
+        t.select_option('#mode','story')
         if w==430:
             t.screenshot(path='/tmp/flightui.png',full_page=True)
             tank.screenshot(path='/tmp/tankui.png',full_page=True)

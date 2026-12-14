@@ -291,17 +291,22 @@ function lobby() {
   state = "menu";
   select.hidden = false;
   stages();
+  const boss = stage === 3 ? "雷鴞 → 玄潮" : maps[stage][1];
+  const pattern = stage === 3 ? "雙首領" : maps[stage][2];
+  const brief = endless
+    ? `<span class="brief"><b>無限生存</b><span>五戰場循環</span></span>
+       <span class="goals">保留機體與火力，逐戰加速。暫停可結算。</span>`
+    : `<span class="brief"><span><b>${boss}</b> · ${pattern}</span><span>本關最佳 <b>${record.scores[stage]}</b></span></span>
+       <span class="goals"><span>★ 通關</span><span>★ 8 連擊</span><span>★ 無傷</span></span>`;
   overlay(
     "蒼潮飛行隊",
-    (endless
-      ? "五戰場循環 · 保留機體與火力<br>每輪加速，暫停可結算"
-      : (stage === 3 ? "雷鴞 → 玄潮" : maps[stage][1]) +
-        " · " +
-        (stage === 3 ? "雙首領" : maps[stage][2]) +
-        "　最佳 " +
-        record.scores[stage] +
-        "<br>★ 通關　★ 8 連擊　★ 無傷") +
-      "<br>拖曳或方向鍵移動 · 自動連射<br>P 升級　W 僚機　＋ 修復<br>迴旋清彈 · 第二指或空白鍵",
+    brief +
+      `
+  <span class="tips">
+    <b>移動</b><span>拖曳或使用方向鍵，自動連射</span>
+    <b>迴旋</b><span>第二指輕點或按空白鍵清彈</span>
+    <b>道具</b><span class="items"><span><i>P</i> 升級</span><span><i>W</i> 僚機</span><span><i>＋</i> 修復</span></span>
+  </span>`,
     "開始出擊",
   );
 }
