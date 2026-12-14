@@ -69,20 +69,26 @@ with sync_playwright() as p:
  assert t.locator('#stage option:disabled').count()==4
  ctx.set_offline(True)
  t.reload()
- t.screenshot(path='/tmp/menu4.png')
+ t.screenshot(path='/tmp/menu5.png')
  t.evaluate("window.queue=[];window.requestAnimationFrame=fn=>queue.push(fn);window.tm=performance.now()")
  t.wait_for_timeout(80)
- for i,title in enumerate(['海峽突破','戰場突破','戰場突破','戰場突破','全線制霸']):
-  assert t.input_value('#stage')==str(i)
-  t.locator('#play').evaluate('e=>e.click()')
-  result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
-  print(result)
-  assert result[1]==title,result
-  assert len(result[0])==7 and 'BOSS' in result[0]
-  if i==0: assert result[2]==["P1","P2","P3"]
+ for model in range(3):
+  if model:t.select_option('#stage','0')
+  t.locator('#hangar button').nth(model).evaluate('e=>e.click()')
+  assert t.locator('#hangar [aria-pressed=true]').count()==1
+  print('model',model)
+  for i,title in enumerate(['海峽突破','戰場突破','戰場突破','戰場突破','全線制霸']):
+   assert t.input_value('#stage')==str(i)
+   t.locator('#play').evaluate('e=>e.click()')
+   result=(t.evaluate("""()=>{let waves=new Set(),levels=new Set();for(let i=0;i<5000;i++){if(i%160===110)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));let key=Math.floor(i/17)%2?'ArrowLeft':'ArrowRight'; window.dispatchEvent(new KeyboardEvent('keyup',{key:key==='ArrowLeft'?'ArrowRight':'ArrowLeft'}));window.dispatchEvent(new KeyboardEvent('keydown',{key}));queue.splice(0).forEach(f=>f(tm+=67));levels.add(document.querySelector('span').innerText.split('　')[0].slice(-2));waves.add(document.querySelector('span').textContent.split('　')[1]);if(!document.querySelector('section').hidden)break}return [Array.from(waves),document.querySelector('h1').textContent,Array.from(levels)]}"""))
+   print(result)
+   assert result[1]==title,result
+   assert len(result[0])==7 and 'BOSS' in result[0]
+   if i==0: assert result[2]==["P1","P2","P3"]
  t.close()
  fresh=ctx.new_page()
  fresh.goto(url)
+ assert '紫電' in fresh.inner_text('#hangar [aria-pressed=true]')
  assert fresh.input_value('#stage')=='4'
  assert fresh.locator('#stage option:disabled').count()==0
  assert fresh.evaluate("JSON.parse(localStorage['azure.campaign']).scores.every(n=>n>0)")

@@ -1,9 +1,9 @@
 import { read, save, sound, unlock } from "../shared.ts";
 const canvas = document.querySelector("canvas")!,
-  c = canvas.getContext("2d")!,
   panel = document.querySelector("section")!,
   play = document.querySelector("#play")!,
   hud = document.querySelector("span")!;
+let c = canvas.getContext("2d")!;
 type P = { x: number; y: number };
 type E = P & {
   ship?: number;
@@ -13,7 +13,7 @@ type E = P & {
   boss: boolean;
   age: number;
 };
-type Bullet = P & { dx: number; dy: number; red: boolean };
+type Bullet = P & { damage?: number; dx: number; dy: number; red: boolean };
 let bank = 0,
   escort = 0,
   kills = 0,
@@ -77,7 +77,46 @@ roll.onclick = (e) => {
   if (e.detail === 0) evade();
 };
 const keys = new Set<string>();
+const hangar = document.querySelector<HTMLElement>("#hangar")!;
+const fleet = [
+  ["海燕", "均衡", "#41cbe0"],
+  ["金翼", "廣角", "#ffbc38"],
+  ["紫電", "重擊", "#bc96ff"],
+];
+let model = read("azure.model", 0);
+let finale = 0,
+  upgrade = 0;
+function choose(i: number) {
+  model = i;
+  Array.from(hangar.children).forEach((el, j) =>
+    el.setAttribute("aria-pressed", String(j === model)),
+  );
+}
+function setupHangar() {
+  const main = c,
+    preferred = model;
+  fleet.forEach(([name, role], i) => {
+    const button = document.createElement("button");
+    button.innerHTML =
+      '<canvas width="48" height="42"></canvas>' +
+      name +
+      "<em>" +
+      role +
+      "</em>";
+    hangar.append(button);
+    c = button.querySelector("canvas")!.getContext("2d")!;
+    model = i;
+    plane(24, 21, false);
+    button.onclick = () => {
+      choose(i);
+      save("azure.model", model);
+    };
+  });
+  c = main;
+  choose(preferred);
+}
 function overlay(name: string, msg: string, label: string) {
+  hangar.hidden = state === "paused";
   panel.hidden = false;
   document.querySelector("h1")!.textContent = name;
   document.querySelector("p")!.innerHTML = msg + "<br>最高分 " + best;
@@ -134,6 +173,7 @@ select.onchange = () => {
   stage = Number(select.value);
   lobby();
 };
+setupHangar();
 lobby();
 async function offline() {
   const el = document.querySelector("#offline")!;
@@ -180,6 +220,7 @@ play.addEventListener("click", () => {
   unlock();
   if (state !== "paused") {
     stage = Number(select.value);
+    finale = upgrade = 0;
     power = 1;
     spin = cool = 0;
     wrecks = [];
@@ -274,6 +315,7 @@ function end(win: boolean) {
     win && stage < 4 ? "下一關 · " + maps[stage + 1][0] : "重新挑戰",
   );
 }
+let burst = { x: 0, y: 0 };
 function hit() {
   if (guard > 0) return;
   hp--;
@@ -282,6 +324,21 @@ function hit() {
   sparks.push({ x, y, t: 24 });
 }
 function step() {
+  if (finale) {
+    sparks = sparks.filter((s) => --s.t > 0);
+    if (finale % 10 === 0) {
+      const d = finale / 10;
+      sparks.push({
+        x: burst.x + Math.sin(d * 4) * 36,
+        y: burst.y + Math.cos(d * 2) * 21,
+        t: 26,
+      });
+      sound(6, 36);
+    }
+    if (!--finale) end(true);
+    return;
+  }
+  if (upgrade) upgrade--;
   const key = (a: string) => +keys.has("Arrow" + a);
   if (finger === -1) bank += (key("Right") - key("Left") - bank) * 0.25;
   else bank *= 0.88;
@@ -338,8 +395,10 @@ function step() {
     p.x += Math.max(-1.6, Math.min(1.6, (x - p.x) / 60));
     if (Math.hypot(p.x - x, p.y - y) < 32) {
       if (p.label === "+") hp = Math.min(4, hp + 1);
-      else if (p.label === "P") power = Math.min(3, power + 1);
-      else escort = 720;
+      else if (p.label === "P") {
+        if (power < 3) upgrade = 60;
+        power = Math.min(3, power + 1);
+      } else escort = 720;
       sound(2, 40);
       score += 50;
       return false;
@@ -355,15 +414,41 @@ function step() {
         dy: -8,
         red: false,
       });
-  if (power >= 2 && frame % 8 === 0)
-    shots.push({ x, y: y - 20, dx: 0, dy: -9, red: false });
-  if (power === 3 && frame % 12 === 0)
-    for (const d of [-1, 1])
-      shots.push({ x: x + 14 * d, y: y - 8, dx: d * 1.1, dy: -8, red: false });
   if (frame % 24 === 0) sound(0, 7);
-  if (frame % 8 === 0)
-    for (const dx of [-8, 8])
-      shots.push({ x: x + dx, y: y - 18, dx: 0, dy: -8, red: false });
+  if (model === 1) {
+    const width = power === 3 ? 3 : power;
+    if (frame % 12 === 0)
+      for (let n = -width; n <= width; n++)
+        shots.push({
+          x: x + n * 5,
+          y: y - 12,
+          dx: n * 0.93,
+          dy: -8,
+          red: false,
+        });
+  } else if (model === 2) {
+    if (frame % [0, 11, 8, 6][power] === 0)
+      shots.push({ x, y: y - 20, dx: 0, dy: -11, red: false, damage: 3 });
+    if (power === 3 && frame % 16 === 0)
+      for (const d of [-1, 1])
+        shots.push({ x: x + d * 12, y: y - 11, dx: 0, dy: -9, red: false });
+  } else {
+    if (power >= 2 && frame % 8 === 0)
+      shots.push({ x, y: y - 20, dx: 0, dy: -9, red: false });
+    if (power === 3 && frame % 12 === 0)
+      for (const d of [-1, 1])
+        shots.push({
+          x: x + 14 * d,
+          y: y - 8,
+          dx: d * 1.1,
+          dy: -8,
+          red: false,
+        });
+
+    if (frame % 8 === 0)
+      for (const dx of [-8, 8])
+        shots.push({ x: x + dx, y: y - 18, dx: 0, dy: -8, red: false });
+  }
   for (const e of enemies) {
     e.age++;
     e.flash = Math.max(0, (e.flash || 0) - 1);
@@ -440,10 +525,14 @@ function step() {
             (a.ship ? (a.ship === 2 ? 48 : 27) : a.boss ? 31 : 16),
       );
       if (e) {
-        e.hp--;
+        e.hp = Math.max(0, e.hp - (b.damage ?? 1));
+        if (e.boss && !e.flash && frame % 3 === 0) sound(1, 10);
         e.flash = 4;
         if (!e.hp) {
-          wrecks.push({ x: e.x, y: e.y, t: 26, ship: !!e.ship });
+          if (e.boss) {
+            burst = { x: e.x, y: e.y };
+            finale = 52;
+          } else wrecks.push({ x: e.x, y: e.y, t: 26, ship: !!e.ship });
           if (e.ship)
             items.push({ x: e.x, y: e.y, label: e.ship === 2 ? "+" : "P" });
           else if (!e.boss && ++kills % 3 === 0)
@@ -464,7 +553,7 @@ function step() {
   enemies = enemies.filter((e) => e.hp > 0 && e.y < 680);
   sparks = sparks.filter((s) => --s.t > 0);
   if (hp <= 0) end(false);
-  else if (wave === 7 && !enemies.length) end(true);
+  else if (finale) shots = [];
 }
 function r(x: number, y: number, w: number, h: number, color: string) {
   c.fillStyle = color;
@@ -478,18 +567,15 @@ function plane(
   flash = false,
   scout = false,
 ) {
-  const heavy = size > 2,
-    paint = flash
+  const paint = flash
       ? "#fff"
-      : heavy
-        ? maps[stage][6]
-        : enemy
-          ? scout
-            ? "#ea9b31"
-            : "#df4e39"
-          : size < 1 && spread
-            ? "#b9ff65"
-            : "#41cbe0",
+      : enemy
+        ? scout
+          ? "#ea9b31"
+          : "#df4e39"
+        : size < 1 && spread
+          ? "#b9ff65"
+          : fleet[model][2],
     trim = enemy ? "#ffcb6a" : "#f5f4da";
   c.save();
   c.translate(Math.round(px), Math.round(py));
@@ -509,12 +595,15 @@ function plane(
     r(2, 10, 8, 5, "#172d3b");
     r(2, 10, 7, 3, paint);
     r(7, 11, 3, 3, trim);
-    if (heavy) {
-      for (const offset of [8, 15]) {
-        r(offset - 2, -11, 4, 16, "#414954");
-        r(offset - 1, -10, 2, 12, trim);
-        r(offset - 4, -12, 8, 1, frame % 4 < 2 ? "#faf6e2" : "#ffcc6699");
-      }
+    if (!enemy && model === 1) {
+      for (let a = 0; a < 4; a++) r(5 + 4 * a, -4 + 3 * a, 5, 6, paint);
+      r(18, 4, 3, 5, trim);
+    }
+    if (!enemy && model === 2) {
+      r(8, -11, 7, 23, "#182237");
+      r(9, -10, 5, 18, paint);
+      r(10, -8, 3, 8, trim);
+      r(10, 9, 3, 5, "#80fdff");
     }
     c.restore();
   }
@@ -526,7 +615,7 @@ function plane(
   r(-1, -7, 3, 6, "#69aabd");
   r(-1, -7, 2, 3, "white");
   r(-1, 8, 2, 10, paint);
-  if (!heavy) {
+  {
     const blade = [10, 6, 2, 7][frame % 4];
     r(-10, -17, 20, 2, "#ebffff55");
     r(-blade, -17, blade * 2, 2, "#d9eeee");
@@ -534,6 +623,80 @@ function plane(
   }
   if (!enemy && frame % 8 < 2)
     for (const dx of [-8, 8]) r(dx - 2, -13, 4, 7, "#fff596");
+  c.restore();
+}
+function flagship(e: E) {
+  const dark = "#111c30",
+    steel = "#40526a",
+    ice = "#d6eff2",
+    gold = "#ffcf69";
+  const paint = e.flash ? ice : maps[stage][6];
+  const hot = e.hp < (100 + stage * 12) / 2;
+  c.save();
+  c.translate(Math.round(e.x), Math.round(e.y));
+  for (const side of [1, -1]) {
+    c.save();
+    c.scale(side, 1);
+    // 每一段翼面依戰場採用不同後掠角及翼弦長
+    for (let i = 0; i < 8; i++) {
+      const a = i * 6,
+        b = [
+          -10 - i,
+          -6 - i * 3,
+          -16 + Math.floor((i * i) / 4),
+          -14 + (i % 4) * 3,
+          -7 - i * 3,
+        ][stage],
+        h = [24 - i * 2, 21 - i, 32 - i * 2, 20, 29 - i * 2][stage];
+      r(a, b - 2, 7, h + 5, dark);
+      r(a, b, 6, h, steel);
+      r(a, b + 3, 6, h - 6, paint);
+      r(a, b + h - 4, 6, 3, i === 6 ? gold : ice);
+      if (stage === 4) r(a, b - 3, 4, 9, "#ff9b39");
+    }
+    r(3, -27, stage === 2 ? 30 : 18, 8, dark);
+    r(3, -25, stage === 2 ? 29 : 17, 4, paint);
+    for (const a of [[22, 38], [28], [17, 34], [19, 38], [23, 39]][stage]) {
+      const b = stage === 3 ? -29 : stage === 1 ? -26 : -17;
+      r(a - 6, b, 12, 35, dark);
+      r(a - 4, b + 2, 8, 28, steel);
+      r(a - 3, b + 3, 6, 18, paint);
+      r(a - 2, b + 5, 2, 15, ice);
+      r(a - 4, b + 23, 8, 4, gold);
+      r(a - 3, b - 3, 6, 4, hot ? "#ff7131" : "#7cfaff");
+      const blade = [4, 8, 11, 7][frame % 4];
+      r(a - blade, b + 32, blade * 2, 2, "#fff5cfcc");
+      r(a - 2, b + 31, 4, 5, gold);
+    }
+    if (stage === 3) {
+      r(34, -20, 8, 46, dark);
+      r(36, -18, 4, 42, paint);
+      r(36, 18, 4, 6, gold);
+    }
+    c.restore();
+  }
+  r(-10, -22, 20, 47, dark);
+  r(-7, -31, 14, 60, dark);
+  r(-8, -20, 16, 42, paint);
+  r(-5, -29, 10, 55, steel);
+  r(-2, -29, 4, 14, ice);
+  r(-6, -9, 12, 21, dark);
+  r(-4, -7, 8, 14, hot ? "#ff7349" : "#5bb9d6");
+  r(-3, 2, 6, 4, "#fff");
+  r(-7, 15, 14, 4, gold);
+  r(-4, 23, 8, 6, hot ? "#ff7038" : ice);
+  if (hot)
+    for (const d of [-1, 1])
+      for (let j = 0; j < 5; j++) {
+        const t = (frame + j * 6) % 30;
+        r(
+          d * 23 + Math.sin(t) * 3,
+          -20 - t,
+          5,
+          6,
+          t < 7 ? "#ff9c38" : "#1c243788",
+        );
+      }
   c.restore();
 }
 function draw() {
@@ -645,18 +808,9 @@ function draw() {
   }
   for (const e of enemies) {
     if (e.ship) continue;
-    plane(e.x, e.y, true, e.boss ? 2.5 : 0.9, !!e.flash, !!e.scout);
-    if (e.boss) {
-      for (const side of [-1, 1]) {
-        const a = e.x + side * 34;
-        if (stage === 1 || stage === 4)
-          r(a - 5, e.y - 33, 10, 32, maps[stage][6]);
-        if (stage >= 2) {
-          r(a - 10, e.y - 6, 20, 18, "#233742");
-          r(a - 7, e.y - 4, 14, 10, maps[stage][6]);
-        }
-        if (stage >= 3) r(e.x + side * 17 - 3, e.y - 32, 6, 65, "#ffdc65");
-      }
+    if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
+    else {
+      flagship(e);
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
       c.fillStyle = "#ffe9ac";
@@ -702,8 +856,20 @@ function draw() {
   } else if (guard <= 0 || frame % 8 < 5) plane(x, y, false);
   if (guard > 90 && !spin) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
+    if (b.damage) {
+      r(b.x - 6, b.y - 6, 12, 29, "#a466ff99");
+      r(b.x - 4, b.y - 6, 8, 21, "#e7beff");
+      r(b.x - 2, b.y - 4, 4, 15, "white");
+      continue;
+    }
     if (!b.red) r(b.x - 2, b.y, 4, 22, "#7ffbff77");
-    r(b.x - 4, b.y - 4, 8, b.red ? 8 : 14, b.red ? "#ff3349" : "#67ffff");
+    r(
+      b.x - 4,
+      b.y - 4,
+      8,
+      b.red ? 8 : 14,
+      b.red ? "#ff3349" : model === 1 ? "#ffbf40" : "#67ffff",
+    );
     r(b.x - 2, b.y - 2, 4, b.red ? 4 : 10, "#fffad8");
   }
   for (const s of sparks) {
@@ -719,6 +885,33 @@ function draw() {
         5,
         j % 2 ? "#ffe577" : "#ff803d",
       );
+  }
+  if (upgrade) {
+    c.fillStyle = "#ffef92";
+    c.font = "bold 14px monospace";
+    c.fillText(
+      fleet[model][1] + " P" + power + " ↑",
+      Math.min(281, Math.max(5, x - 32)),
+      y - 38,
+    );
+  }
+  if (finale) {
+    const radius = (52 - finale) * 2;
+    c.strokeStyle = "#ffda8399";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(burst.x, burst.y, radius, 0, 7);
+    c.stroke();
+    for (let j = 0; j < 32; j++) {
+      const dist = radius * (0.5 + (j % 5) * 0.15);
+      r(
+        burst.x + Math.cos(j * 2.4) * dist,
+        burst.y + Math.sin(j * 2.4) * dist,
+        6,
+        6,
+        j % 2 ? "#ff9344" : "#fff5a2",
+      );
+    }
   }
   roll.disabled = cool > 0;
   roll.textContent = spin
