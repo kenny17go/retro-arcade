@@ -1,0 +1,50 @@
+name: Thunder V1.0 release
+on:
+  push:
+    branches: [thunder-alpha]
+    paths: ['.github/workflows/thunder-release.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npx vite build thunder --base=./ --outDir ../thunder-dist --emptyOutDir && node thunder/offline.mjs --release
+      - run: |
+          git fetch origin gh-pages
+          git worktree add --detach /tmp/pages origin/gh-pages
+          mkdir -p /tmp/pages/thunder
+          cp -a thunder-dist/. /tmp/pages/thunder/
+          cd /tmp/pages
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,json
+          p=Path('index.html')
+          s=p.read_text()
+          if 'id="thunder"' not in s:
+              s=s.replace('</nav>', '<a href="./thunder/" id="thunder"><div><img src="./thunder/thunder-city.webp" alt="" style="width:100%;aspect-ratio:10/7;object-fit:cover;display:block"><small>03　現代縱向射擊</small></div><footer><strong>雷霆之翼</strong><span>10 關 · 單人／無限生存</span><em>進入遊戲 ▶</em></footer></a></nav>')
+          p.write_text(s)
+          p=Path('sw.js')
+          s=p.read_text()
+          s=re.sub(r"key=prefix\+'[^']+'","key=prefix+'thunder-v1-release'",s)
+          m=re.search(r'c\.addAll\((\[.*?\])\.map',s)
+          if m:
+              files=json.loads(m.group(1))
+              files+=re.findall(r'(?:src|href)="\./(assets/[^"]+)"',Path('index.html').read_text())
+              files.append('thunder/thunder-city.webp')
+              s=s[:m.start(1)]+json.dumps(list(dict.fromkeys(files)))+s[m.end(1):]
+          s=s.replace("!e.request.url.startsWith(self.registration.scope+'preview/')","!e.request.url.startsWith(self.registration.scope+'preview/')&&!e.request.url.startsWith(self.registration.scope+'thunder/')")
+          p.write_text(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thunder index.html sw.js
+          git commit -m "Release Thunder Wings V1.0"
+          git push origin HEAD:gh-pages
