@@ -215,3 +215,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 啟動修復
 手機截圖顯示機庫只生成第一按鈕、關卡空白。核實 setupHangar 在 const sprites 初始化前呼叫 plane/sprite，造成 TDZ ReferenceError。移動機庫、選單、離線初始化至模組末尾，明確選取 flight canvas。待CI及手機驗收，保留存檔。
+
+### Alpha 0.6 戰鬥特效
+使用者確認啟動修復正常。新增漸層爆炸火球、擴散火花、炸彈三重衝擊環及Boss擊破低亮度閃光。僅繪製變更，不改傷害及碰撞。待CI與手機效能驗收；飛彈尾焰下一步。正式版不變。
