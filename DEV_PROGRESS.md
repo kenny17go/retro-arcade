@@ -185,3 +185,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### Alpha 0.5 美術優先
 使用者實機確認三種主武器外觀差異，要求提升美術。第一關新增 cityDetail：不同大小建築、屋頂設備、街道交叉口、公園、樹木與陰影。僅背景繪製，武器及敵軍規則不變。待CI及手機驗收。
+
+### 城市素材整合
+新增 thunder-city.webp 圖片捲動及暗色覆層，圖片未載入時保留 cityDetail。素材須放 thunder/public/thunder-city.webp；二進位尚未上傳，接縫及實機未驗證。正式版不變。
