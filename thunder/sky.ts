@@ -46,7 +46,7 @@ type E = P & {
   boss: boolean;
   age: number;
 };
-type Bullet = P & { homing?: boolean; damage?: number; dx: number; dy: number; red: boolean };
+type Bullet = P & { trail?: P[]; homing?: boolean; damage?: number; dx: number; dy: number; red: boolean };
 let bank = 0,
   escort = 0,
   kills = 0,
@@ -792,7 +792,11 @@ function step() {
     if (!e.ship && Math.hypot(e.x - x, e.y - y) < (e.boss ? 42 : 22)) hit();
   }
   shots = shots.filter((b) => {
-    if(b.homing){const target=enemies.filter(e=>e.hp>0&&e.y<b.y).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];if(target)b.dx=Math.max(-5,Math.min(5,(target.x-b.x)*0.09));}
+    if(b.homing){
+      (b.trail??=[]).push({x:b.x,y:b.y});if(b.trail.length>15)b.trail.shift();
+      const target=enemies.filter(e=>e.hp>0&&e.y<b.y+25).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
+      if(target){const angle=Math.atan2(target.y-b.y,target.x-b.x);b.dx=b.dx*.65+Math.cos(angle)*10*.35;b.dy=b.dy*.65+Math.sin(angle)*10*.35;}
+    }
     b.x += b.dx;
     b.y += b.dy;
     if (b.red) {
@@ -1180,6 +1184,10 @@ function draw() {
     plane(x, y, false);
   if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
+    if(b.homing && !b.red){
+      c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();const trail=b.trail??[];const first=trail[0]??{x:b.x-b.dx*3,y:b.y-b.dy*3};c.moveTo(first.x,first.y);for(const p of trail)c.lineTo(p.x,p.y);c.lineTo(b.x,b.y);
+      c.strokeStyle='#a348ff66';c.lineWidth=18;c.stroke();c.strokeStyle='#bb55ff';c.lineWidth=9;c.stroke();c.strokeStyle='#f1caff';c.lineWidth=4;c.stroke();c.restore();r(b.x-3,b.y-3,6,6,'#fff0ff');continue;
+    }
     if (b.damage) {
       r(b.x - 6, b.y - 6, 12, 29, b.homing?"#a466ff99":"#32baff99");
       r(b.x - 4, b.y - 6, 8, 21, b.homing?"#e7beff":"#a8faff");
