@@ -30,7 +30,7 @@ const prefs = read("tank.v1", {
   diff: 1,
   volume: 50,
   swap: false,
-  auto: true,
+  auto: false,
   high: 0,
   max: 1,
   log: [] as string[],
@@ -149,11 +149,11 @@ function settings(done: () => void) {
     "操作設定",
     '<label>音量<input id="vol" type="range" value="' +
       prefs.volume +
-      '"></label><label>互換雙人鍵位<input id="swap" type="checkbox"></label><label>自動進入下一關<input id="auto" type="checkbox"></label><p><span id="binding"></span><br>手把左搖桿或十字鍵 ＋ A<br>手機左移動、右長按連射。P 暫停。</p>',
+      '"></label><label>互換雙人鍵位<input id="swap" type="checkbox"></label><p><span id="binding"></span><br>手把左搖桿或十字鍵 ＋ A<br>手機左移動、右長按連射。P 暫停。</p>',
     [["完成", done]],
   );
   $("binding").innerHTML = summary(prefs.swap);
-  for (const k of ["swap", "auto"] as const) {
+  for (const k of ["swap"] as const) {
     const e = $(k) as HTMLInputElement;
     e.checked = prefs[k];
     e.onchange = () => {
@@ -320,14 +320,11 @@ function finish(a: Game) {
         : "") +
       "</p>",
     [
-      [more ? "下一關" : "重新挑戰", more ? proceed : () => start(a.level)],
-      ["回出擊準備", menu],
+      [more ? "挑戰下一關" : "重新挑戰", more ? proceed : () => start(a.level)],
+      ["返回遊戲首頁", menu],
     ],
   );
-  if (more && prefs.auto) {
-    modal.querySelector("p")!.append("　3 秒後出發");
-    next = new Ticker(180, proceed);
-  }
+
 }
 $("edit").onclick = () => {
   editor = true;
