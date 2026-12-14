@@ -38,7 +38,7 @@ type E = P & {
   boss: boolean;
   age: number;
 };
-type Bullet = P & { damage?: number; dx: number; dy: number; red: boolean };
+type Bullet = P & { homing?: boolean; damage?: number; dx: number; dy: number; red: boolean };
 let bank = 0,
   escort = 0,
   kills = 0,
@@ -105,8 +105,8 @@ const keys = new Set<string>();
 const hangar = document.querySelector<HTMLElement>("#hangar")!;
 const fleet = [
   ["赤雷", "散射", "#ff5949"],
-  ["藍電", "廣角", "#44baff"],
-  ["紫光", "重擊", "#bc96ff"],
+  ["藍電", "雷射", "#44baff"],
+  ["紫光", "追蹤", "#bc96ff"],
 ];
 let model = read("thunder.model", 0);
 let finale = 0,
@@ -666,39 +666,12 @@ function step() {
         red: false,
       });
   if (frame % 24 === 0) sound(0, 7);
-  if (model === 1) {
-    const width = power === 3 ? 3 : power;
-    if (frame % 12 === 0)
-      for (let n = -width; n <= width; n++)
-        shots.push({
-          x: x + n * 5,
-          y: y - 12,
-          dx: n * 0.93,
-          dy: -8,
-          red: false,
-        });
-  } else if (model === 2) {
-    if (frame % [0, 11, 8, 6][power] === 0)
-      shots.push({ x, y: y - 20, dx: 0, dy: -11, red: false, damage: 3 });
-    if (power === 3 && frame % 16 === 0)
-      for (const d of [-1, 1])
-        shots.push({ x: x + d * 12, y: y - 11, dx: 0, dy: -9, red: false });
+  if (model === 0) {
+    if (frame % 8 === 0) for(let n=-power;n<=power;n++) shots.push({x:x+n*5,y:y-18,dx:n*1.15,dy:-9,red:false});
+  } else if (model === 1) {
+    if (frame % 5 === 0) for(const n of power===3?[-1,0,1]:[0]) shots.push({x:x+n*10,y:y-20,dx:0,dy:-15,red:false,damage:power});
   } else {
-    if (power >= 2 && frame % 8 === 0)
-      shots.push({ x, y: y - 20, dx: 0, dy: -9, red: false });
-    if (power === 3 && frame % 12 === 0)
-      for (const d of [-1, 1])
-        shots.push({
-          x: x + 14 * d,
-          y: y - 8,
-          dx: d * 1.1,
-          dy: -8,
-          red: false,
-        });
-
-    if (frame % 8 === 0)
-      for (const dx of [-8, 8])
-        shots.push({ x: x + dx, y: y - 18, dx: 0, dy: -8, red: false });
+    if(frame%9===0) for(let n=0;n<power;n++) shots.push({x:x+(n-(power-1)/2)*12,y:y-18,dx:0,dy:-8,red:false,damage:2,homing:true});
   }
   for (const e of enemies) {
     e.age++;
@@ -800,6 +773,7 @@ function step() {
     if (!e.ship && Math.hypot(e.x - x, e.y - y) < (e.boss ? 42 : 22)) hit();
   }
   shots = shots.filter((b) => {
+    if(b.homing){const target=enemies.filter(e=>e.hp>0&&e.y<b.y).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];if(target)b.dx=Math.max(-5,Math.min(5,(target.x-b.x)*0.09));}
     b.x += b.dx;
     b.y += b.dy;
     if (b.red) {
