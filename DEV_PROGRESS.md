@@ -212,3 +212,6 @@ Boss 部位版本 cfe2485 兩項CI成功。十關背景改用現代 battlefield(
 
 ### 道具圖像化
 40b0926 將 R/L/H/P/W/B/+ 字母方框替換為散射彈、雷射、彎曲光束、升級箭頭、雙僚機、炸彈、醫療箱七種 Canvas 圖示。保留拾取規則及配色，不需額外素材。待CI及手機辨識度驗收。
+
+### 啟動修復
+手機截圖顯示機庫只生成第一按鈕、關卡空白。核實 setupHangar 在 const sprites 初始化前呼叫 plane/sprite，造成 TDZ ReferenceError。移動機庫、選單、離線初始化至模組末尾，明確選取 flight canvas。待CI及手機驗收，保留存檔。
