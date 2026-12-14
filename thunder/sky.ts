@@ -910,9 +910,9 @@ function flagship(e: E) {
       r(a - 2, b + 5, 2, 15, ice);
       r(a - 4, b + 23, 8, 4, gold);
       r(a - 3, b - 3, 6, 4, hot ? "#ff7131" : "#7cfaff");
-      const blade = [4, 8, 11, 7][frame % 4];
-      r(a - blade, b + 32, blade * 2, 2, "#fff5cfcc");
-      r(a - 2, b + 31, 4, 5, gold);
+      r(a - 5, b + 30, 10, 5, dark);
+      r(a - 3, b + 35, 6, 6 + frame % 5, "#ff893a");
+      r(a - 1, b + 35, 2, 7, "#d9ffff");
     }
     if (stage === 3) {
       r(34, -20, 8, 46, dark);
