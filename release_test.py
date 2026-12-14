@@ -35,12 +35,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     t.close()
     t=ctx.new_page()
     t.goto(url+'sky/')
-    for w,h in [(390,844),(430,726),(375,667),(320,568),(1024,768),(1280,800)]:
+    for w,h in [(390,844),(430,726),(430,727),(375,667),(320,568),(1024,768),(1280,800)]:
         t.set_viewport_size(dict(width=w,height=h))
         a,b=[i.bounding_box() for i in t.locator('.games a').all()]
         assert a['y']==b['y'] and a['x']+a['width']<b['x'] and b['x']+b['width']<=w
         assert t.locator('.games').evaluate('e=>e.scrollWidth<=e.clientWidth')
-        if w==390:t.screenshot(path='/tmp/sky390.png')
+        top=t.locator('section').bounding_box()['y']
+        assert 0<=a['y']-top<=12
+        assert a['y']+a['height']<=t.locator('small').bounding_box()['y']
+        assert t.locator('section > nav:first-child').count()==1
+        if h==727:t.screenshot(path='/tmp/sky390.png')
     t.set_viewport_size(dict(width=390,height=844))
     t.tap('.games a:last-child')
     t.wait_for_selector('#go')
