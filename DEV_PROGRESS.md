@@ -97,3 +97,9 @@ gh-pages 4402767，限 /preview/sky/。五戰場六首領。第四關雨夜軍�
 生涯前四關勝利與生存每戰後可選火力升一階、12 秒護盾或 20 秒僚機，滿級時火力選項改為迴旋充能。W 不會縮短現有僚機時間。生存會停在補給畫面等待確認，已存分，不支援關閉後續局。切換生涯戰場或難度會取消該次補給。
 本機 TypeScript、Vite、npm test 通過。Chromium 手機離線測試三機各過五關，補給選取與 P2 開局、星級、雙指、存檔、失敗、結算、模式隔離通過。先前連續模擬在生存第五戰失敗，改以獨立離線重載起跑，三機休閒模式選護盾均進第六戰，未改寫戰鬥狀態。另以模擬 7550 分舊存檔確認可進第四關，檢查玄潮畫面。待 iPhone Safari 實機驗收補給按鈕與雙首領難度，再調整平衡。
 Pages 發佈初期讀到前版，重新比對 ?v=070 的入口、HTML、JS、sw.js 已全部一致。
+
+## 蒼潮飛行隊 V0.7 正式上線 • 2026-12-14
+使用者同意直接上線、邊玩邊擴充。gh-pages b2544ae。正式入口 https://kenny17go.github.io/retro-arcade/sky/ ，大廳 https://kenny17go.github.io/retro-arcade/ 仍預設鋼鐵戰線 V1.0，新增兩款遊戲切換。保留 /preview/sky/ 與 /preview/。同瀏覽器同來源沿用 azure.* 存檔，主畫面獨立執行環境可能不共用。新路徑需連線載入一次。保留 noindex，無新增第三方程式或素材。
+正式建置 npm run build 產出 dist，npm run build:sky:release 產出 sky-dist，需將後者放在 /sky/。原 npm run build:sky 仍供預覽。兩遊戲 JS 與發佈前各自的坦克正式版、飛機預覽版逐位元相同。根目錄 SW 安裝重新抓取頁面。後續擴充先在預覽測試，再更新正式路徑。
+本機 tsc、Vite、npm test、mobile.py 六尺寸及 release_test.py 成功。Chromium 模擬同來源第五關 7550 分與紫電偏好、離線新分頁及雙向切換。未驗收 iPhone Safari 正式路徑與主畫面冷啟動。下一步確認實機入口、補給與雙首領難度，再擴充新關卡。
+Pages 發佈後再次下載無查詢參數的大廳和 /sky/，10 項入口與資源皆與本機相符。未確認 Actions 執行結果。

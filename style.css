@@ -579,3 +579,48 @@ kbd {
     padding: 1px 4px;
   }
 }
+
+#home header {
+  margin-bottom: 12px;
+}
+.games {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+  font: bold 15px system-ui;
+}
+.games > * {
+  padding: 11px 18px;
+  border: 1px solid #705b35;
+  background: #3a3022;
+  color: #ffd580;
+  border-radius: 8px;
+}
+.games a {
+  text-decoration: none;
+  border-color: #397b93;
+  background: #123449;
+  color: #96f1f0;
+}
+.games a:hover,
+.games a:focus-visible {
+  background: #1d536d;
+}
+@media (max-width: 600px) {
+  .games > * {
+    flex: 1;
+    padding: 11px 0;
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) {
+  #home header,
+  .games {
+    margin-bottom: 5px;
+  }
+  .games > * {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}

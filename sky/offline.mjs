@@ -1,6 +1,14 @@
 import { writeFileSync, readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
+if (process.argv.includes("--release")) {
+  const html = readFileSync("sky-dist/index.html", "utf8")
+    .replace("α 0.7", "V0.7")
+    .replace('href="../../">返回鋼鐵戰線', 'href="../">返回遊戲大廳');
+  if (!html.includes("V0.7") || !html.includes("返回遊戲大廳"))
+    throw Error("Check Sky release label and lobby path");
+  writeFileSync("sky-dist/index.html", html);
+}
 const num = (n) => {
   let b = Buffer.alloc(4);
   b.writeUInt32BE(n);

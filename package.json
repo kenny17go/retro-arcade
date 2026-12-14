@@ -6,6 +6,7 @@
     "build": "tsc --noEmit && vite build --base=./ && node offline.mjs",
     "test": "node test.mjs",
     "dev": "vite",
+    "build:sky:release": "npm run build:sky && node sky/offline.mjs --release",
     "build:sky": "vite build sky --base=./ --outDir ../sky-dist --emptyOutDir && node sky/offline.mjs"
   },
   "devDependencies": {
