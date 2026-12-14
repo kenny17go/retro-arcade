@@ -31,6 +31,8 @@ type P = { x: number; y: number };
 type E = P & {
   ship?: number;
   scout?: boolean;
+  helicopter?: boolean;
+  turret?: boolean;
   lane?: number;
   path?: number;
   flash?: number;
@@ -603,6 +605,7 @@ function step() {
         y: -62,
         hp: carrier ? 16 : 6,
         ship: carrier ? 2 : 1,
+        turret: !carrier && frame===900-(stage%5)*25,
         boss: false,
         age: 0,
       });
@@ -634,6 +637,7 @@ function step() {
             Math.abs(2 - i) * 45,
           ][(wave - 1 + stage) % 6],
         scout: wave >= 2 && (i + stage) % 2 === 1,
+        helicopter: wave>=3 && i%2===0,
         hp: wave > 3 ? 3 : 2,
         boss: false,
         age: 0,
@@ -684,7 +688,7 @@ function step() {
     e.age++;
     e.flash = Math.max(0, (e.flash || 0) - 1);
     if (e.ship) {
-      e.y += 1.36;
+      e.y += e.turret ? 1.36 : 1.65;
     } else if (e.boss && naval) {
       e.y = Math.min(131, e.y + 1.55);
       e.x = 180 + 65 * Math.sin(e.age / 74);
@@ -714,7 +718,7 @@ function step() {
           Math.sin((e.age - 110) / 30) *
             [0, 18, 10, 22, 26, 14, 21, 17, 20, 10][stage];
     } else {
-      e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
+      e.y += (e.helicopter ? 0.95 : e.scout ? 2.1 : 1.65) + wave * 0.13;
       const lane = e.lane ?? 0;
       if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
       else if (e.path === 2)
@@ -741,7 +745,7 @@ function step() {
             68,
             rage ? 49 : 63,
           ][stage]
-        : 119;
+        : e.helicopter ? 85 : 119;
     const tick = e.age % Math.max(28, Math.round(interval / pressure()));
     if (
       e.y > 62 &&
@@ -749,7 +753,7 @@ function step() {
       (tick === 0 || (e.boss && stage === 3 && (tick === 12 || tick === 24)))
     ) {
       const angle = Math.atan2(y - e.y, x - e.x);
-      let angles = [angle];
+      let angles = e.helicopter || e.turret ? [angle-.17,angle,angle+.17] : [angle];
       if (e.boss) {
         if (stage >= 5)
           angles = pattern(stage, e.age, e.hp / bossLife(), angle);
@@ -1029,6 +1033,7 @@ function ocean(){
 }
 function groundUnit(e:E){
   c.save();c.translate(Math.round(e.x),Math.round(e.y));
+  if(e.turret){r(-13,-13,26,26,'#343d43');r(-10,-10,20,20,e.flash?'#fff':'#89949b');c.rotate(Math.atan2(y-e.y,x-e.x)-Math.PI/2);r(-7,-7,14,14,'#45565d');r(-3,0,6,22,'#c4cdd0');c.restore();return;}
   const big=e.ship===2, w=big?20:11,h=big?46:25;
   r(-w-2,-h,w*2+4,h*2,"#202a30");
   for(const d of [-1,1]){
@@ -1042,6 +1047,14 @@ function groundUnit(e:E){
     r(-2,y+3,4,19,"#303a38");r(-1,y+3,2,16,"#bbc3a6");
   }
   c.restore();
+}
+function helicopter(e:E){
+ c.save();c.translate(e.x,e.y);c.rotate(Math.PI);
+ r(-5,-17,10,29,e.flash?'#fff':'#697d69');r(-3,-14,6,9,'#a6d8e1');
+ r(-2,10,4,19,'#394b40');r(-8,25,16,3,'#899c83');
+ for(const d of [-1,1]){r(d*10-4,-3,8,13,'#283b36');r(d*10-3,-2,6,9,'#8d9b83');}
+ c.save();c.rotate(frame*.55);r(-23,-2,46,4,'#d0e5e999');r(-2,-23,4,46,'#d0e5e999');c.restore();
+ r(-3,-3,6,6,'#d8e4d7');c.restore();
 }
 function draw() {
   if (stage < 5) ocean();
@@ -1067,7 +1080,8 @@ function draw() {
   }
   for (const e of enemies) {
     if (e.ship) continue;
-    if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
+    if(e.helicopter && !e.boss) helicopter(e);
+    else if (!e.boss) plane(e.x, e.y, true, 0.9, !!e.flash, !!e.scout);
     else {
       if (naval) warship(e);
       else if (stage >= 5)
@@ -1100,7 +1114,7 @@ function draw() {
       p.y - 13,
       26,
       26,
-      p.label === "+" ? "#77ffb0" : p.label === "P" ? "#ff97e8" : "#ffce60",
+      ({R:"#ff5345",L:"#38baff",H:"#c08aff",B:"#ff8b42",P:"#ffdf68","+":"#77ffb0",W:"#a1dfff"} as Record<string,string>)[p.label] || "#ffce60",
     );
     r(p.x - 11, p.y - 11, 22, 22, "#092242");
     c.fillStyle = "#fff";
