@@ -1,5 +1,5 @@
 
-const prefix='thunder:'+self.registration.scope, key=prefix+'66fe6d1dc08d'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["./","icon.png","index.html","manifest.webmanifest","small.png","assets/index-DWRgiYs3.css","assets/index-Dw9rDT8l.js"].map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))
+const prefix='thunder:'+self.registration.scope, key=prefix+'111fc93f50f9'
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["./","icon.png","index.html","manifest.webmanifest","small.png","assets/index-CRbl2n6H.js","assets/index-DWRgiYs3.css"].map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()))
 self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreSearch:e.request.mode==="navigate"})).then(r=>r||fetch(e.request)))}
