@@ -818,7 +818,8 @@ function step() {
                   ? 91
                   : 47
                 : 16) &&
-          Math.abs(a.y - b.y) <
+          Math.abs(a.y - (b.y + (b.laser ? 36 : 0))) <
+            (b.laser ? 41 : 0) +
             (a.ship
               ? a.ship === 2
                 ? 48
