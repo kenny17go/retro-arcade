@@ -3,15 +3,15 @@ import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 if (process.argv.includes("--release")) {
   const html = readFileSync("thunder-dist/index.html", "utf8")
-    .replace("α 0.2", "V0.8")
-    .replace('href="../../"', 'href="../"')
-    .replace('href="../../tank.html"', 'href="../tank.html"');
+    .replace("V0.9 RC", "V1.0")
+    .replace('href="../../../"', 'href="../"')
+    .replace('href="../../../sky/"', 'href="../sky/"');
   if (
-    !html.includes("V0.8") ||
+    !html.includes("V1.0") ||
     !html.includes('href="../"') ||
-    !html.includes('href="../tank.html"')
+    !html.includes('href="../sky/"')
   )
-    throw Error("Check Sky release label and lobby path");
+    throw Error("Check Thunder release label and lobby path");
   writeFileSync("thunder-dist/index.html", html);
 }
 const num = (n) => {
