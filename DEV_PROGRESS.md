@@ -61,3 +61,7 @@ TypeScript、Vite、坦克回歸測試通過。Chromium 390×844 觸控開局與
 
 ## 蒼潮飛行隊 Alpha 0.2.1
 gh-pages 9a4507d。可見頁面短暫 blur 僅清除鍵盤狀態，保留 hidden、pagehide 和手動暫停。忽略暫停鍵自動重複。不改畫面或玩法。TypeScript、Vite、sky_test.py Chromium 測試通過，包含模擬失焦、尺寸變化、觸控拖曳、手動與背景暫停、首領通關。尚待 iPhone 實機確認原情境。
+
+## 蒼潮飛行隊 Alpha 0.3
+使用者確認 0.2.1 操作順暢，保留 blur 處理與相對拖曳。gh-pages fabdd0a，僅 /preview/sky/。P 升級三階、W 平行或扇形雙僚機 12 秒、＋修復。迴旋可按鈕、第二指點畫布或空白鍵，清除當下紅彈、保護 66 幀、冷卻 600 幀。新增橙色快速機、兩波艦艇與一艘航母、墜落碎片、海島植被。仍是單關預覽。
+tsc、Vite、坦克測試、sky_test.py Chromium 模擬成功。驗證僚機偏好、雙指迴旋與主指捕捉、焦點和暫停、P1 到 P3、六波及首領通關。下一步 iPhone 實測迴旋誤觸、火力平衡，後續再做多關與離線。
