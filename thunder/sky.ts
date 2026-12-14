@@ -35,6 +35,7 @@ let c = canvas.getContext("2d")!;
 type P = { x: number; y: number };
 type E = P & {
   ship?: number;
+  flank?: number;
   scout?: boolean;
   helicopter?: boolean;
   turret?: boolean;
@@ -653,13 +654,20 @@ function step() {
     enemies.push({ x: 180, y: -70, boss: true, hp: bossLife(), age: 0 });
   }
   // Reinforcement formations between the six main waves.
-  if(frame<1800 && frame%300===145){
-    const count=stage<3?3:stage<7?4:5;
+  if(frame<1800 && [95,195].includes(frame%300)){
+    const count=stage<3?4:stage<7?5:6;
     for(let i=0;i<count;i++) enemies.push({
       x:180+(i-(count-1)/2)*58,lane:i-(count-1)/2,
       y:-32-i*26,path:1+(wave+stage)%3,scout:i%2===0,
       hp:2,boss:false,age:0
     });
+  }
+  if(frame<1800 && frame%300===65){
+    const side=wave%2?1:-1;
+    for(let i=0;i<3;i++) enemies.push({x:side===1?-28-i*35:388+i*35,y:95+i*34,flank:side,scout:true,hp:2,boss:false,age:0});
+  }
+  if(frame<1800 && frame%180===35){
+    for(const sx of [76,284]) enemies.push({x:sx,y:-35,ship:1,turret:frame%360===35,hp:5,boss:false,age:0});
   }
   frame++;
   if (escort > 0) escort--;
@@ -732,9 +740,10 @@ function step() {
           Math.sin((e.age - 110) / 30) *
             [0, 18, 10, 22, 26, 14, 21, 17, 20, 10][stage];
     } else {
-      e.y += (e.helicopter ? 0.95 : e.scout ? 2.1 : 1.65) + wave * 0.13;
+      e.y += e.flank ? 1.8 : (e.helicopter ? 1.35 : e.scout ? 3.3 : 2.55) + wave * 0.16;
       const lane = e.lane ?? 0;
-      if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
+      if(e.flank) e.x+=e.flank*3.8;
+      else if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
       else if (e.path === 2)
         e.x = 180 + lane * 64 * Math.cos(e.age / 49) + Math.sin(lane * 2) * 16;
       else if (e.path === 3)
@@ -852,13 +861,11 @@ function step() {
             burst = { x: e.x, y: e.y };
             finale = 52;
           } else wrecks.push({ x: e.x, y: e.y, t: 26, ship: !!e.ship });
-          if (e.ship)
-            items.push({ x: e.x, y: e.y, label: e.ship === 2 ? "+" : "P" });
-          else if (!e.boss && ++kills % 3 === 0)
+          if (!e.boss && ++kills % 12 === 0)
             items.push({
               x: e.x,
               y: e.y,
-              label: ["P", "R", "L", "H", "B", "+", "W"][Math.floor(kills / 3 - 1) % 7],
+              label: ["P", "R", "L", "P", "H", "B", "+", "W"][Math.floor(kills / 12 - 1) % 8],
             });
           streak();
           score += e.ship ? 300 * e.ship : e.boss ? 2000 : 100;
@@ -870,7 +877,7 @@ function step() {
     }
     return b.x >= 0 && b.x <= 360 && b.y >= 0 && b.y <= 640;
   });
-  enemies = enemies.filter((e) => e.hp > 0 && e.y < 680);
+  enemies = enemies.filter((e) => e.hp > 0 && e.y < 680 && (!e.flank || (e.flank>0?e.x<405:e.x>-45)));
   sparks = sparks.filter((s) => --s.t > 0);
   if (hp <= 0) end(false);
   else if (finale) shots = [];
