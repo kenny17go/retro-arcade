@@ -19,9 +19,30 @@ for(const id of ['fire','jump']){const t=el(id);const set=(v:boolean)=>{if(id===
 el('game').addEventListener('contextmenu',e=>e.preventDefault());
 function rect(x:number,y:number,w:number,h:number,color:string){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
 function resize(){const r=el('game').getBoundingClientRect();if(r.height>0){const w=Math.round(270*r.width/r.height);if(canvas.width!==w)canvas.width=w;}}
-function draw(){const s=b.scroll;rect(0,0,canvas.width,270,'#214b48');for(let layer=0;layer<2;layer++){for(let i=0;i<Math.ceil(canvas.width/73)+4;i++){const x=((i*73-s*(.2+layer*.18))%1314+1314)%1314-100;rect(x,35+layer*18,13+layer*8,240,layer?'#204633':'#326356');rect(x-25,25+layer*18,75,45,layer?'#295b3c':'#42775b');}}for(const p of jungle){rect(p.x-s,p.y,p.w,p.h,'#614c37');rect(p.x-s,p.y,p.w,6,'#8ba44b');}
-for(const e of b.enemies){rect(e.x-s,e.y,e.w,e.h,e.boss?'#596b73':'#a6533d');rect(e.x-s+4,e.y+3,e.w-8,7,'#e6b28a');rect(e.x-s-5,e.y+12,15,5,'#202d34');}
-const p=b.player;if(!b.immune||Math.floor(b.immune*12)%2){rect(p.x-s,p.y,p.w,p.h,'#365e85');rect(p.x-s+3,p.y,12,8,'#dfbd90');rect(p.x-s+1,p.y,16,3,'#d45b42');rect(p.x-s+(p.facing>0?12:-9),p.y+10,16,4,'#c7d3d2');}
-for(const q of b.shots)rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ff714c':'#ffe49a');
-el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.1.2 · '+canvas.width+'×270';}
+function draw(){
+ const s=b.scroll,w=canvas.width,t=performance.now()/1000;
+ rect(0,0,w,270,'#789b83');
+ for(let y=0;y<150;y+=5)rect(0,y,w,5,y<65?'#91b5a0':y<105?'#779e88':'#577f70');
+ for(let layer=0;layer<3;layer++){
+ const step=layer===0?85:layer===1?61:91,offset=s*(.12+layer*.23);
+ for(let i=Math.floor(offset/step)-2;i<Math.ceil((offset+w)/step)+2;i++){
+ const x=i*step-offset,seed=Math.abs(Math.sin(i*73.17+layer*4)),top=25+seed*70+layer*10;
+ if(layer===0){c.fillStyle='#527e72';c.beginPath();c.moveTo(x-65,170);c.lineTo(x+20,top);c.lineTo(x+100,170);c.fill();continue;}
+ const bark=layer===1?'#355d4b':'#283e32',leaf=layer===1?'#416f50':'#244d37';
+ rect(x,top,layer===1?9:17,270-top,bark);rect(x+3,top,3,270-top,'#547051');
+ for(let j=0;j<5;j++){const xx=x-35+j*17,yy=top-12+Math.abs(j-2)*7;rect(xx,yy,35,19,leaf);rect(xx+4,yy-5,23,8,layer===1?'#58815a':'#386343');}
+ if(layer===2){rect(x-20,top+48,35,5,bark);rect(x-18,top+45,28,5,leaf);}
+ }}
+ for(const p of jungle){if(p.x+p.w<s||p.x>s+w)continue;rect(p.x-s,p.y,p.w,p.h,'#493c32');rect(p.x-s,p.y,p.w,4,'#9bad54');rect(p.x-s,p.y+4,p.w,5,'#526d39');for(let x=p.x;x<p.x+p.w;x+=14){const k=Math.abs(Math.sin(x*12.13));rect(x-s,p.y+9,Math.min(11,p.x+p.w-x),4+k*6,'#705641');if(k>.5)rect(x-s,p.y-3,3,4,'#a6b85c');}}
+ function soldier(x:number,y:number,h:number,f:number,enemy:boolean,walking:boolean){
+ const body=enemy?'#a3543c':'#426b91',shade=enemy?'#63392e':'#263e57',skin='#e1b18a',stride=walking?Math.round(Math.sin(t*18)*3):0;
+ c.save();c.translate(Math.round(x+9),Math.round(y));c.scale(f,1);
+ if(h<20){rect(-9,5,17,9,body);rect(3,1,7,7,skin);rect(6,7,15,3,'#bcc8b9');}
+ else{rect(-5,1,10,8,skin);rect(-6,0,12,3,enemy?'#6d4933':'#c94e3e');rect(-6,9,13,13,body);rect(-6,10,4,10,shade);rect(-8,10,4,11,'#7d8460');rect(1,11,9,4,skin);rect(6,10,15,4,'#263638');rect(17,10,5,2,'#a8b6ae');rect(-6+stride,22,5,8,shade);rect(2-stride,22,5,8,body);rect(-7+stride,29,7,3,'#222c2b');rect(1-stride,29,7,3,'#222c2b');}c.restore();
+ }
+ for(const e of b.enemies){if(e.boss){const x=e.x-s;rect(x,e.y,e.w,e.h,'#414e4c');rect(x+4,e.y+4,e.w-8,9,'#84968a');rect(x+8,e.y+18,e.w-16,32,'#5c7065');rect(x+28,e.y+24,28,18,'#253c3b');rect(x+34,e.y+29,16,8,'#e49b51');rect(x-13,e.y+32,29,9,'#303b3b');rect(x,e.y+e.h-12,e.w,12,'#293632');rect(x,e.y-9,e.w,4,'#25332e');rect(x,e.y-9,e.w*e.hp/45,4,'#e66b48');}else soldier(e.x-s,e.y,e.h,e.x>b.player.x?-1:1,true,false);}
+ const p=b.player;if(!b.immune||Math.floor(b.immune*12)%2)soldier(p.x-s,p.y,p.h,p.facing,false,Math.abs(p.vx)>1&&p.grounded);
+ for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':'#fff2ae');}
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.2';
+}
 function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
