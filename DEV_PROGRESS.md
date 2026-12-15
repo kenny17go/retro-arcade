@@ -368,3 +368,6 @@ V1.0 大廳封面依使用者截圖裁切替換為內嵌 WebP，更新根快取�
 
 ### Alpha 0.1 建置驗收
 GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success。確認 gh-pages/preview/alien/index.html 存在。預覽網址 https://kenny17go.github.io/retro-arcade/preview/alien/ 。尚未實機測試或驗證公開HTTP回應，待使用者驗收觸控、畫面與戰鬥。暫用幾何美術，未完成PWA及雙人。
+
+### Alpha 0.1.1 實機全螢幕修正
+使用者 iPhone 橫向截圖顯示固定16:9造成左右黑邊。Canvas 改依遊戲容器比例動態調整邏輯寬度（高度270），攝影機與背景同步擴展，不拉伸角色；瀏覽器原生工具列仍由iOS控制。待CI與實機複驗。
