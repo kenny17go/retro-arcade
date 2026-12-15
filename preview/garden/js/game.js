@@ -121,6 +121,7 @@ class Game {
     } else if (this.state === STATE.PAUSED) {
       // 暫停時只更新粒子淡出
     }
+    Sound.music(this.state === STATE.PLAYING);
     Renderer.draw(this);
   }
 
@@ -461,7 +462,6 @@ class Game {
     this.stats.leaked = (this.stats.leaked || 0) + 1;
     this.puff(z.x, z.y, '#e53935', 14);
     this.shake(600, 16);
-    Sound.lose();
     this.finish(false);
   }
 
@@ -504,7 +504,7 @@ class Game {
     this.stats.score = score;
     this.saveProgress(win, score);
 
-    if (win) Sound.win(); else Sound.lose();
+    if (win) Sound.win(this.level.id); else Sound.lose();
 
     this.onFinish(win, score);
     this.onStateChange();
