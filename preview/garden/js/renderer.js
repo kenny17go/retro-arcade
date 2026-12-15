@@ -19,9 +19,11 @@ const Renderer = (() => {
     const stage = document.getElementById('stage');
     const availW = Math.max(1, stage.clientWidth - 8);
     const availH = Math.max(1, stage.clientHeight - 8);
-    const scale = Math.min(availW / CFG.W, availH / CFG.H, 1);
+    const scale = Math.min(availW / CFG.W, availH / CFG.H);
+    const wide = availW > availH * 1.6;
+    const scaleX = wide ? Math.min(availW / CFG.W, scale * 1.65) : scale;
 
-    const cssW = Math.floor(CFG.W * scale);
+    const cssW = Math.floor(CFG.W * scaleX);
     const cssH = Math.floor(CFG.H * scale);
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
@@ -29,7 +31,7 @@ const Renderer = (() => {
     canvas.height = Math.floor(cssH * dpr);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr * scale, dpr * scale);
+    ctx.scale(canvas.width / CFG.W, canvas.height / CFG.H);
     Renderer.scale = scale;
   }
 
