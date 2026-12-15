@@ -309,3 +309,5 @@ Beta 0.7：使用者確認0.6介面通過；新增PWA manifest、SVG icon、獨�
 Beta 0.8：依使用者建議新增普通過關、最終30關通關、失敗三種原創合成提示音，遵循靜音設定，更新PWA快取。語法通過，實機音效待驗。
 
 V1.0：使用者批准正式上線；發布 gh-pages/bubble/ 五檔、加入大廳05卡片、更新大廳快取並隔離遊戲SW。正式版路徑 /bubble/，來源保留Beta0.8。語法通過，部署及離線實機待驗。
+
+06 植物防衛戰 Alpha 0.1：雪球暫緩。匯入 ZhangYiFei12/pvz-web main tree bca0ff4c1b9049e2aaf263c328974aca4f88d6b1，保留MIT LICENSE，11個網站檔案，入口加入noindex。9個JS語法檢查通過。預覽 /preview/garden/，尚未正式發布；原始測試尚未匯入或執行，待繁中、統一首頁、PWA及實機驗證。
