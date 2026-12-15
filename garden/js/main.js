@@ -20,9 +20,9 @@
     progress = Game.loadProgress();
     const wrap = $('level-select');
     wrap.innerHTML = '';
-    LEVELS.forEach((lv,i)=>{const el=document.createElement('option');el.value=i;el.disabled=lv.id>(progress.unlocked||1);el.textContent=(el.disabled?'🔒 ':'')+lv.code+' '+lv.name;wrap.appendChild(el)});wrap.value=String(Math.min(LEVELS.length-1,(progress.unlocked||1)-1));$('level-desc').textContent=LEVELS[Number(wrap.value)].desc;
+    LEVELS.forEach((lv,i)=>{const el=document.createElement('option');el.value=i;el.disabled=lv.endless?(progress.unlocked||1)<5:lv.id>(progress.unlocked||1);el.textContent=(el.disabled?'🔒 ':'')+lv.code+' '+lv.name;wrap.appendChild(el)});wrap.value=String(Math.min(LEVELS.length-1,(progress.unlocked||1)-1));$('level-desc').textContent=LEVELS[Number(wrap.value)].desc;
     $('best-score').textContent = (progress.best || 0) + ' 分';
-    $('best-level').textContent = Math.min(progress.unlocked || 1, LEVELS.length) + ' 關';
+    $('best-level').textContent = Math.min(progress.unlocked || 1, 50) + ' 關';
   }
 
   function showMenu() {
