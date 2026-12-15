@@ -921,6 +921,7 @@ function plane(
   r(-2, 7, 4, 11, trim);
   r(-4, -14, 8, 4, trim);
   r(-2, -8, 5, 10, "#132738");
+  for(const d of [-1,1]){r(d*10-1,-5,2,7,"#172b3977");r(d*15-2,-5,4,4,enemy?"#e7cbb0":"#f1f5e9");r(d*15-1,-4,2,2,enemy?"#9c372a":"#345c8d");r(d*5-1,1,2,8,"#182d3966");}
   r(-1, -7, 3, 6, "#69aabd");
   r(-1, -7, 2, 3, "white");
   r(-1, 8, 2, 10, paint);
@@ -1070,6 +1071,26 @@ function warship(e: E) {
   r(-2, -36, 4, 4, "#ff6a44");
   c.restore();
 }
+
+// Original cached high-detail ocean terrain, independent of combat entities.
+let terrain: HTMLCanvasElement | undefined;
+let terrainStage = -1;
+function pacific() {
+ if (!terrain || terrainStage !== stage) {
+ terrainStage=stage; terrain=document.createElement("canvas"); terrain.width=720;terrain.height=1280;
+ const g=terrain.getContext("2d")!;let seed=12345+stage*7919;
+ const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ g.fillStyle=["#07578c","#176c87","#174c78","#254b66","#164b75"][stage%5];g.fillRect(0,0,720,1280);
+ for(let i=0;i<26000;i++){g.fillStyle=i%3===0?"#69c9e52a":"#001d4922";g.fillRect(rand()*720,rand()*1280,2+rand()*13,1+rand()*3)}
+ for(let n=0;n<4;n++){const side=n%2?720:0,cy=180+n*300,rx=115+rand()*100,ry=100+rand()*70;
+ for(let j=0;j<5;j++){g.beginPath();for(let k=0;k<=100;k++){const t=k*Math.PI/50,rad=1+.09*Math.sin(t*7+n)+.05*Math.cos(t*13);const x=side+Math.cos(t)*(rx-j*9)*rad,y=cy+Math.sin(t)*(ry-j*9)*rad;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fillStyle=["#158eac","#62d8d0","#e8efcf","#c7b17a","#326b3d"][j];g.fill()}
+ for(let k=0;k<300;k++){const x=side+(side?-1:1)*rand()*(rx-48),y=cy+(rand()-.5)*(ry-40)*1.6;if(((x-side)/(rx-40))**2+((y-cy)/(ry-30))**2>1)continue;g.fillStyle="#183d2d";g.fillRect(x+3,y+4,10,9);g.fillStyle=["#46863c","#6a9e42","#255b36"][k%3];g.fillRect(x,y,10,8);g.fillStyle="#a4b94b";g.fillRect(x+2,y,4,2)}
+ if(n===1){g.fillStyle="#777e79";g.fillRect(570,cy-65,100,32);g.fillStyle="#e3e1c8";for(let j=0;j<6;j++)g.fillRect(575+j*15,cy-50,8,2);for(let j=0;j<3;j++){g.fillStyle="#394c4d";g.fillRect(580+j*35,cy+5,26,20);g.fillStyle="#a5b4ad";g.fillRect(582+j*35,cy+6,22,10)}}
+ }
+ }
+ const off=(frame*1.4)%640;c.drawImage(terrain,0,off-640,360,640);c.drawImage(terrain,0,off,360,640);
+}
+
 function ocean() {
   r(0, 0, 360, 640, maps[stage][3]);
   for (let i = 0; i < 160; i++)
@@ -1135,7 +1156,7 @@ function ocean() {
       );
 }
 function draw() {
-  if (stage < 5) ocean();
+  if (stage < 5) pacific();
   else landscape(c, stage, frame);
   light(c, stage, frame);
   for (const e of enemies)
@@ -1270,6 +1291,7 @@ function draw() {
     r(b.x - 2, b.y - 2, 4, b.red ? 4 : 10, "#fffad8");
   }
   for (const s of sparks) {
+    const glow=c.createRadialGradient(s.x,s.y,1,s.x,s.y,Math.max(8,26-s.t/2));glow.addColorStop(0,'#fff9bf');glow.addColorStop(.35,'#ffb52c');glow.addColorStop(1,'#ff531100');c.fillStyle=glow;c.fillRect(s.x-28,s.y-28,56,56);
     if (s.t > 8) {
       r(s.x - 9, s.y - 8, 18, 16, "#ff592d");
       r(s.x - 6, s.y - 5, 12, 10, "#fff599");
