@@ -1,0 +1,30 @@
+name: Alien Strike Alpha preview
+on:
+  push:
+    branches: [alien-alpha]
+permissions:
+  contents: write
+concurrency:
+  group: alien-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler alien/main.ts
+      - run: npx vite build alien --base=./ --outDir ../alien-dist --emptyOutDir
+      - run: |
+          git fetch origin gh-pages
+          git worktree add --detach /tmp/alien-pages origin/gh-pages
+          mkdir -p /tmp/alien-pages/preview/alien
+          cp -a alien-dist/. /tmp/alien-pages/preview/alien/
+          cd /tmp/alien-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/alien
+          git diff --cached --quiet || (git commit -m "Alien Strike Alpha preview" && git push origin HEAD:gh-pages)
