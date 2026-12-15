@@ -386,3 +386,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.4 音效與難度
 0.3.1 CI #20、Retro Arcade #372 success。新增原創 Web Audio 合成旋律與射擊、受傷、跳躍、擊殺音效，首頁音效/音樂設定，四難度調整生命、敵軍血量、Boss血量、敵彈速度與頻率。未改操作布局。待CI及iOS音訊實測；尚無雙人、PWA、多關卡。
+
+### Alpha 0.4.1 Boss 三階段
+依Boss剩餘血量三等分切換單發、三向、五向射擊，依難度調整彈速與間隔，核心顏色與階段標示。保留原操作。尚待CI及實機難度驗證，未完成多關卡。
