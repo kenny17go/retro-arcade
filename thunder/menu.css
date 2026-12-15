@@ -314,3 +314,5 @@ body:has(#flight:not([hidden])) {
 #musicBar output {text-align:right;color:#ffda86}
 #home.menu #musicBar,.resupply #musicBar{display:none}
 #track{position:absolute;bottom:5px;left:0;right:0;text-align:center;font:600 11px system-ui;color:#e0f5ffb0;text-shadow:0 1px 3px #001128;pointer-events:none}
+
+@media (orientation:portrait) and (max-width:600px){#flight{width:100vw;height:100dvh;}#flightHud{padding-top:max(7px,env(safe-area-inset-top));}#flight canvas{height:100%;}#roll{bottom:max(10%,calc(env(safe-area-inset-bottom) + 12px));}}
