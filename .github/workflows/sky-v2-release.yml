@@ -1,0 +1,28 @@
+name: Sky V2 release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run build:sky
+      - run: node sky/offline.mjs --release
+      - run: |
+          git fetch origin gh-pages
+          git worktree add --detach /tmp/pages origin/gh-pages
+          mkdir -p /tmp/pages/sky
+          cp -a sky-dist/. /tmp/pages/sky/
+          cd /tmp/pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sky
+          git diff --cached --quiet || (git commit -m "Release Sky V2.0" && git push origin HEAD:gh-pages)
