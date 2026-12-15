@@ -901,47 +901,24 @@ function plane(
   c.translate(Math.round(px), Math.round(py));
   c.scale(size * (enemy ? 1 : 1 - Math.abs(bank) * 0.13), enemy ? -size : size);
   if (scout) c.scale(0.77, 1.08);
-  r(-17, -10, 39, 10, "#00224055");
-  r(1, -20, 8, 35, "#00224055");
-  for (const side of [-1, 1]) {
-    c.save();
-    c.scale(side, 1);
-    r(2, -7, 17, 11, "#122839");
-    r(3, -6, 16, 8, paint);
-    r(5, -6, 13, 2, trim);
-    r(17, -4, 4, 6, paint);
-    r(12, -6, 3, 9, trim);
-    r(13, -4, 2, 4, "#9e3427");
-    r(2, 10, 8, 5, "#172d3b");
-    r(2, 10, 7, 3, paint);
-    r(7, 11, 3, 3, trim);
-    if (!enemy && model === 1) {
-      for (let a = 0; a < 4; a++) r(5 + 4 * a, -4 + 3 * a, 5, 6, paint);
-      r(18, 4, 3, 5, trim);
-    }
-    if (!enemy && model === 2) {
-      r(8, -11, 7, 23, "#182237");
-      r(9, -10, 5, 18, paint);
-      r(10, -8, 3, 8, trim);
-      r(10, 9, 3, 5, "#80fdff");
-    }
+  const kind=enemy?(scout?1:0):model;
+  const base=flash?"#fff":enemy?(scout?"#b49b62":"#697a4e"):["#788d69","#b9b8a4","#637e93"][kind];
+  const poly=(pts:number[][],fill:string)=>{c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle="#23343c";c.lineWidth=1;c.stroke()};
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    poly(kind===1?[[2,-8],[12,-5],[23,1],[22,6],[8,5],[3,9]]:[[2,-9],[13,-8],[20,-4],[21,2],[16,5],[3,6]],base);
+    poly([[2,10],[10,12],[11,15],[2,16]],base);
+    r(5,-6,10,2,"#ffffff38");r(5,3,12,1,"#263b4166");
+    r(14,-3,5,5,enemy?"#b34c37":"#e6e4ce");r(15,-2,3,3,enemy?"#e6d7ac":"#39536d");
+    if(kind===2){poly([[8,-13],[14,-13],[16,-6],[15,10],[9,12],[7,3]],base);r(9,-10,4,13,"#ffffff30");r(8,-15,8,3,"#343d42");r(5,-16,14,1,"#d5e0dc99");}
     c.restore();
   }
-  r(-4, -15, 8, 25, "#183349");
-  r(-3, -14, 6, 24, paint);
-  r(-2, 7, 4, 11, trim);
-  r(-4, -14, 8, 4, trim);
-  r(-2, -8, 5, 10, "#132738");
-  for(const d of [-1,1]){r(d*10-1,-5,2,7,"#172b3977");r(d*15-2,-5,4,4,enemy?"#e7cbb0":"#f1f5e9");r(d*15-1,-4,2,2,enemy?"#9c372a":"#345c8d");r(d*5-1,1,2,8,"#182d3966");}
-  r(-1, -7, 3, 6, "#69aabd");
-  r(-1, -7, 2, 3, "white");
-  r(-1, 8, 2, 10, paint);
-  {
-    const blade = [10, 6, 2, 7][frame % 4];
-    r(-10, -17, 20, 2, "#ebffff55");
-    r(-blade, -17, blade * 2, 2, "#d9eeee");
-    r(-2, -19, 4, 4, "#ffbf47");
-  }
+  poly([[-2,-19],[2,-19],[5,-12],[4,5],[2,18],[-2,18],[-4,5],[-5,-12]],base);
+  r(-3,-12,6,4,"#343e40");r(-2,-11,4,2,"#b9c3b9");
+  poly([[-2,-6],[2,-6],[3,1],[1,5],[-1,5],[-3,1]],"#315665");
+  r(-1,-5,2,5,"#b6d9df");r(-1,8,2,9,"#ffffff45");
+  const blade=[10,6,2,7][frame%4];
+  r(-10,-19,20,1,"#dce6df55");r(-blade,-19,blade*2,2,"#d9ded0");r(-2,-21,4,4,"#c0a05a");
   if (!enemy && frame % 8 < 2)
     for (const dx of [-8, 8]) r(dx - 2, -13, 4, 7, "#fff596");
   c.restore();
