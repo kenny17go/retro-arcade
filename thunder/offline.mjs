@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 if (process.argv.includes("--release")) {
   const html = readFileSync("thunder-dist/index.html", "utf8")
-    .replace("V0.9 RC", "V1.0")
+    .replace("V1.1 Beta", "V1.1")
     .replace('href="../../../"', 'href="../"')
     .replace('href="../../../sky/"', 'href="../sky/"');
   if (
-    !html.includes("V1.0") ||
+    !html.includes("V1.1") ||
     !html.includes('href="../"') ||
     !html.includes('href="../sky/"')
   )
