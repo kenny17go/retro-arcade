@@ -38,6 +38,7 @@
     $('result-overlay').classList.add('hidden');
     $('pause-overlay').classList.add('hidden');
     Renderer.resize();
+    game.difficulty = $('difficulty').value;
     game.startLevel(idx);
   }
 
@@ -193,6 +194,8 @@ canvas.addEventListener('pointercancel',cancelPlacement);canvas.addEventListener
   function openZombieGuide(){$('guide-title').textContent='殭屍圖鑑';const list=$('plant-list');list.replaceChildren();for(const d of Object.values(ZOMBIES)){const card=document.createElement('section');const cv=document.createElement('canvas');cv.width=cv.height=120;const g=cv.getContext('2d');g.translate(60,105);ZombieArt.draw(g,d.id,0,{scale:.85});const info=document.createElement('div');const h=document.createElement('strong');h.textContent=d.name;const meta=document.createElement('small');meta.textContent='生命值 '+d.hp+' · 基礎速度 '+d.speed;const desc=document.createElement('p');desc.textContent=zombieTips[d.id];info.append(h,meta,desc);card.append(cv,info);list.append(card)}guide.classList.remove('hidden');guide.scrollTop=0}
   $('zombie-guide').onclick=openZombieGuide;$('zombie-guide-pause').onclick=openZombieGuide;
   $('plant-guide').onclick=openGuide;$('plant-guide-pause').onclick=openGuide;$('plant-close').onclick=()=>guide.classList.add('hidden');
+  try { const saved=localStorage.getItem('garden-difficulty'); if(['easy','normal','hard','expert'].includes(saved)) $('difficulty').value=saved; } catch(e) {}
+  $('difficulty').addEventListener('change',()=>{try{localStorage.setItem('garden-difficulty',$('difficulty').value)}catch(e){}});
   showMenu();
   game.lastFrame = performance.now();
   game.rafId = requestAnimationFrame(t => game.loop(t));
