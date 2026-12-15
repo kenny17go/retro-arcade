@@ -255,12 +255,25 @@ const Renderer = (() => {
   }
 
   /* ---------------- 殭屍 ---------------- */
+  const zombieCenters = {};
+  function zombieCenter(id) {
+    if (!zombieCenters[id]) {
+      const c=document.createElement('canvas'); c.width=c.height=320;
+      const g=c.getContext('2d'); g.translate(160,160);
+      ZombieArt.draw(g,id,0,{walk:0,scale:id==='gargantuar'?1.45:1});
+      const d=g.getImageData(0,0,320,320).data;
+      let lo=320,hi=-1;
+      for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(d[(y*320+x)*4+3]>40){lo=Math.min(lo,y);hi=Math.max(hi,y)}
+      zombieCenters[id]=hi>=lo?160-(lo+hi)/2:34;
+    }
+    return zombieCenters[id];
+  }
   function drawZombies(game) {
     const t = performance.now() / 1000;
     const list = [...game.zombies].sort((a, b) => a.y - b.y);
     for (const z of list) {
       ctx.save();
-      ctx.translate(z.x, z.y + 34);
+      ctx.translate(z.x, z.y - 6 + zombieCenter(z.defId));
 
       // 地面阴影
       ctx.save();
