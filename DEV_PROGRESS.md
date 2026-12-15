@@ -277,3 +277,5 @@ Alpha 0.9：30關六戰場（每五關換場）、勝利才晉級、失敗重試
 Alpha 0.95：首頁原創SVG封面、進入/接續生涯、返回首頁、安全區及橫直向CSS、獨立scope PWA manifest與SW離線快取。HTML JS及SW語法通過；iOS安裝、離線及全螢幕實機待驗收。SVG icon未提供PNG apple-touch-icon。未正式發布。
 
 Alpha 0.95.1：手機遊戲頁鎖定100dvh、禁止捲動，直向flex棋盤按剩餘高度等比縮放，設定及HUD緊湊化，短螢幕限制控制尺寸，橫向降低棋盤高度。語法通過，iPhone實機待驗證。封面另待處理。
+
+Alpha 0.95.2：依iPhone截圖，橫向棋盤高度上限55→85dvh，設定/HUD/操作移至左右欄，直向CSS不變。語法通過，實機待驗收。
