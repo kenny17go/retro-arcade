@@ -32,6 +32,15 @@ const canvas = flight.querySelector("canvas")!,
   play = document.querySelector("#play")!,
   hud = document.querySelector("span")!;
 let c = canvas.getContext("2d")!;
+let fieldHeight=640;
+function fitField(){
+  const bounds=flight.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  const next=Math.max(640,Math.round(360*bounds.height/bounds.width));
+  if(next!==fieldHeight){y+=next-fieldHeight;fieldHeight=next;canvas.height=next;clamp();}
+}
+window.addEventListener("resize",fitField);
+
 type P = { x: number; y: number };
 type E = P & {
   ship?: number;
@@ -416,7 +425,7 @@ play.addEventListener("click", () => {
     bank = escort = kills = 0;
     frame = score = guard = wave = 0;
     x = 180;
-    y = 520;
+    y = fieldHeight-120;
     hp = 4;
     equip();
     enemies = [];
@@ -428,6 +437,7 @@ play.addEventListener("click", () => {
   panel.hidden = true;
   home.hidden = true;
   flight.hidden = false;
+  fitField();
   window.scrollTo(0, 0);
 });
 function pause() {
@@ -480,7 +490,7 @@ canvas.onlostpointercapture = (e) => {
 canvas.onpointercancel = canvas.onlostpointercapture;
 function clamp() {
   x = Math.min(343, Math.max(17, x));
-  y = Math.min(610, Math.max(160, y));
+  y = Math.min(fieldHeight-30, Math.max(160, y));
 }
 function end(win: boolean, quit = false) {
   state = "end";
@@ -686,7 +696,7 @@ function step() {
       score += 50;
       return false;
     }
-    return p.y < 656;
+    return p.y < fieldHeight+16;
   });
   if (escort && frame % 12 === 0)
     for (const dx of [-31, 31])
@@ -811,7 +821,7 @@ function step() {
   shots = shots.filter((b) => {
     if(b.homing){
       (b.trail??=[]).push({x:b.x,y:b.y});if(b.trail.length>6)b.trail.shift();
-      const target=enemies.filter(e=>e.hp>0&&e.x>=24&&e.x<=336&&e.y>=75&&e.y<640&&e.y<b.y+35&&Math.hypot(e.x-b.x,e.y-b.y)<210).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
+      const target=enemies.filter(e=>e.hp>0&&e.x>=24&&e.x<=336&&e.y>=75&&e.y<fieldHeight&&e.y<b.y+35&&Math.hypot(e.x-b.x,e.y-b.y)<210).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
       if(target){const angle=Math.atan2(target.y-b.y,target.x-b.x);b.dx=b.dx*.82+Math.cos(angle)*8*.18;b.dy=b.dy*.82+Math.sin(angle)*8*.18;}
     }
     b.x += b.dx;
@@ -876,9 +886,9 @@ function step() {
         return false;
       }
     }
-    return b.x >= 0 && b.x <= 360 && b.y >= 0 && b.y <= 640;
+    return b.x >= 0 && b.x <= 360 && b.y >= 0 && b.y <= fieldHeight;
   });
-  enemies = enemies.filter((e) => e.hp > 0 && e.y < 680 && (!e.flank || (e.flank>0?e.x<405:e.x>-45)));
+  enemies = enemies.filter((e) => e.hp > 0 && e.y < fieldHeight+40 && (!e.flank || (e.flank>0?e.x<405:e.x>-45)));
   sparks = sparks.filter((s) => --s.t > 0);
   if (hp <= 0) end(false);
   else if (finale) shots = [];
@@ -1057,7 +1067,7 @@ function warship(e: E) {
   c.restore();
 }
 function cityDetail(){
- r(0,0,360,640,"#596269");
+ r(0,0,360,fieldHeight,"#596269");
  for(let k=0;k<10;k++){
  const yy=(k*110+frame*1.36)%1100-110;
  r(0,yy,360,18,"#303b44");r(0,yy+8,360,2,"#a5a28c");
@@ -1075,10 +1085,10 @@ const stageArtNames=["thunder-city.webp",...Array.from({length:9},(_,i)=>"thunde
 const stageArt=stageArtNames.map(name=>{const img=new Image();img.src=import.meta.env.BASE_URL+name;return img;});
 function battlefield(){
  const art=stageArt[stage];
- if(art?.complete&&art.naturalWidth){const h=360*art.naturalHeight/art.naturalWidth;const offset=(frame*1.36)%h;for(let yy=offset-h;yy<640;yy+=h)c.drawImage(art,0,yy,360,h);r(0,0,360,640,"#08152233");return;}
+ if(art?.complete&&art.naturalWidth){const h=360*art.naturalHeight/art.naturalWidth;const offset=(frame*1.36)%h;for(let yy=offset-h;yy<fieldHeight;yy+=h)c.drawImage(art,0,yy,360,h);r(0,0,360,fieldHeight,"#08152233");return;}
  if(stage===0){cityDetail();return;}
  const palettes=["#52636a","#62594d","#c0d4dc","#222b43","#514044","#687e8c","#b69a65","#365b43","#242345","#52637b"];
- r(0,0,360,640,palettes[stage]);
+ r(0,0,360,fieldHeight,palettes[stage]);
  for(let k=0;k<9;k++){
   const yy=(k*90+frame*1.36)%810-90;
   if(stage===0||stage===3||stage===8){
@@ -1151,6 +1161,7 @@ function drawPickup(px:number,py:number,label:string){
  c.restore();
 }
 function draw() {
+  fitField();
   battlefield();
   light(c, stage, frame);
   for(const e of enemies) if(e.ship) groundUnit(e);
@@ -1215,7 +1226,7 @@ function draw() {
   for(const p of items) drawPickup(p.x,p.y,p.label);
   if (escort) {
     for (const dx of [-31, 31]) plane(x + dx, y + 21, false, 0.62);
-    r(0, 636, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
+    r(0, fieldHeight-4, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
   }
   if (guard > 0) {
     c.strokeStyle = "#8cf8ff";
@@ -1243,7 +1254,7 @@ function draw() {
   }
   if(hp===1 && frame%12<5){r(x-7,y+8,3,5,"#ff9d39");r(x+5,y+13,2,4,"#fff4a0");}
   if(hp===3 && frame%45<4)r(x-7,y+8,2,3,"#ffca66");
-  if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
+  if (damageFlash > 0) r(0, 0, 360, fieldHeight, "#ff47262b");
   for (const b of shots) {
     if(b.homing && !b.red){
       c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();const trail=b.trail??[];const first=trail[0]??{x:b.x-b.dx*3,y:b.y-b.dy*3};c.moveTo(first.x,first.y);for(const p of trail)c.lineTo(p.x,p.y);c.lineTo(b.x,b.y);
@@ -1294,7 +1305,7 @@ function draw() {
   if (finale) {
     const radius = (52 - finale) * 2;
     c.strokeStyle = "#ffda8399";
-    c.save();c.globalAlpha=Math.min(.22,finale/180);c.fillStyle="#ffcf80";c.fillRect(0,0,360,640);c.restore();
+    c.save();c.globalAlpha=Math.min(.22,finale/180);c.fillStyle="#ffcf80";c.fillRect(0,0,360,fieldHeight);c.restore();
     c.lineWidth = 3;
     c.beginPath();
     c.arc(burst.x, burst.y, radius, 0, 7);
