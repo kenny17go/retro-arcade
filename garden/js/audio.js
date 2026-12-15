@@ -56,9 +56,20 @@ const Sound = (() => {
     src.start(t0);
   }
 
+  let nextMusic=0, beat=0;
+  const melody=[523,659,587,392,440,523,494,392,523,587,659,784,659,587,494,523];
+  function music(active){
+    if(!active||!enabled||!ctx||ctx.state!=='running'||document.hidden){nextMusic=0;beat=0;return}
+    if(ctx.currentTime<nextMusic)return;
+    const f=melody[beat%melody.length];
+    tone({freq:f,dur:.22,type:'triangle',vol:.045});
+    if(beat%4===0)tone({freq:f/2,dur:.35,type:'sine',vol:.035});
+    beat++;nextMusic=ctx.currentTime+.38;
+  }
   const S = {
+    music,
     unlock, init,
-    setEnabled(v) { enabled = v; },
+    setEnabled(v) { enabled = v; if(master)master.gain.setValueAtTime(v?.28:0,ctx.currentTime); },
     isEnabled() { return enabled; },
 
     plant()      { tone({ freq: 320, slideTo: 620, dur: 0.10, type: 'triangle', vol: .35 }); },
@@ -73,7 +84,7 @@ const Sound = (() => {
     shovel()     { tone({ freq: 520, slideTo: 200, dur: 0.14, type: 'triangle', vol: .3 }); },
     error()      { tone({ freq: 180, dur: 0.14, type: 'square', vol: .24 }); },
     waveWarn()   { tone({ freq: 240, dur: .28, type: 'sawtooth', vol: .3 }); tone({ freq: 200, dur: .3, type:'sawtooth', vol:.3, delay:.3 }); },
-    win()        { [523, 659, 784, 1046].forEach((f, i) => tone({ freq: f, dur: .3, type: 'triangle', vol: .32, delay: i * 0.13 })); },
+    win(level=1) { (level===50?[523,659,784,1046,784,1318]:level%10===0?[392,523,659,784,1046]:[523,659,784,1046]).forEach((f, i) => tone({ freq: f, dur: .3, type: 'triangle', vol: .32, delay: i * 0.13 })); },
     lose()       { [400, 340, 280, 200].forEach((f, i) => tone({ freq: f, dur: .38, type: 'sawtooth', vol: .3, delay: i * 0.16 })); },
     click()      { tone({ freq: 640, dur: .05, type: 'square', vol: .16 }); },
   };
