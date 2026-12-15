@@ -351,3 +351,5 @@ Beta 0.6：新增獨立scope PWA manifest、SVG icon、SW，預快取入口及�
 V1.0 使用者批准正式發布：gh-pages/garden/ 完整16檔（含授權、封面、PWA），首頁版本及相對導航修正，正式獨立快取，遊戲大廳新增06卡片及封面快取，根SW排除garden範圍。JS語法通過，正式部署與實機待確認。預覽及正式路徑同源，沿用原localStorage鍵。
 
 V1.0 大廳封面依使用者截圖裁切替換為內嵌 WebP，更新根快取版本；不改遊戲內頁。部署及實機待確認。
+
+使用者上傳高清 garden/garden-cover-hd.webp（143148 bytes），正式大廳改引用此圖，根 SW cover3 快取並允許該封面請求；頂端每款遊戲皆可離線。部署及實機待驗。
