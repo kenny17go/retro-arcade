@@ -1281,24 +1281,31 @@ function draw() {
   if (spin) {
     c.save();
     c.translate(x, y);
-    const angle=(96-spin)/96*Math.PI*2,face=Math.cos(angle);
+    const angle=(96-spin)/96*Math.PI*2,face=Math.cos(angle),pitch=Math.sin(angle);
     const rise=Math.min(150,Math.max(35,y-70))*(1-face)/2;
-    c.translate(Math.sin(angle)*Math.min(42,x-24,336-x),-rise);
+    c.translate(0,-rise);
     const zoom=1+.85*(1-face)/2;
-    c.rotate(angle);
-    c.scale(zoom,zoom);
-    plane(0,0,false);
-    if(face<-.25){
-      r(-16,-5,32,9,"#a8aaa0");
-      r(-3,-15,6,29,"#c2c1b0");
-      r(-2,-11,4,6,"#697477");
-      r(-15,-2,30,2,"#d6d7c5");
-    }
+    // Pitch about the wing axis: project longitudinal and vertical coordinates.
+    const project=(p:number[])=>[p[0]*zoom,(p[1]*face-p[2]*pitch)*zoom];
+    const poly=(pts:number[][],color:string)=>{
+      c.fillStyle=color;c.beginPath();
+      pts.forEach((p,i)=>{const q=project(p);if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1]);});
+      c.closePath();c.fill();
+    };
+    const body=["#668b92","#b69a54","#8395a8"][model]||"#668b92";
+    poly([[-3,-12,0],[-24,1,0],[-23,6,0],[-4,3,0],[4,3,0],[23,6,0],[24,1,0],[3,-12,0]],face>=0?body:"#b4b7a5");
+    poly([[-2,10,0],[-11,15,0],[-10,19,0],[10,19,0],[11,15,0],[2,10,0]],body);
+    poly([[-4,-17,0],[-4,10,0],[-2,19,0],[2,19,0],[4,10,0],[4,-17,0]],face>=0?body:"#c5c6b5");
+    poly([[0,-19,0],[0,-13,5],[0,7,4],[0,19,0],[0,5,-3],[0,-13,-3]],"#9aa89e");
+    if(face>=0)poly([[-3,-10,3],[3,-10,3],[3,1,4],[-3,1,4]],"#456575");
+    else poly([[-2,-9,-3],[2,-9,-3],[2,8,-3],[-2,8,-3]],"#777e72");
+    poly([[0,10,0],[0,18,0],[0,18,8],[0,13,7]],"#697c73");
+    poly([[-10,-19,0],[10,-19,0],[10,-19,1],[-10,-19,1]],"#d5d7c7");
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
     const radius=Math.min(150,Math.max(35,y-70))/2;
-    c.ellipse(x,y-radius,Math.max(4,Math.min(42,x-24,336-x)),radius,0,Math.PI/2,Math.PI/2+angle);
+    c.ellipse(x,y-radius,8,radius,0,Math.PI/2,Math.PI/2+angle);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
