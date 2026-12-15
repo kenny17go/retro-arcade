@@ -11,7 +11,7 @@ export class Battle {
  effects:{x:number;y:number;life:number;max:number}[]=[];
  weapon:Weapon='N'; pickups:(Rect & {weapon:Weapon})[]=[];
  shots:Shot[]=[];hp=5;score=0;cool=0;immune=0;scroll=0;state:'playing'|'won'|'lost'='playing';
- constructor(public difficulty=1,public stage=0){this.terrain=terrainFor(stage);this.player.y=this.terrain[0].y-32;this.enemies=Array.from({length:12+stage},(_,i)=>{const x=300+i*(2200/(12+stage));const floor=this.terrain.find(p=>p.h>=70&&x>=p.x&&x<p.x+p.w)||this.terrain[0];return {x,y:floor.y-30,w:20,h:30,hp:3,cool:1+i%3,boss:false};});this.hp=[8,5,4,3][difficulty]??5;for(const e of this.enemies)e.hp=[2,3,4,5][difficulty]??3;this.enemies.push({x:2540,y:this.terrain.find(p=>p.h>=70&&2540>=p.x&&2540<p.x+p.w)!.y-70,w:90,h:70,hp:[30,45,60,75][difficulty]??45,cool:1,boss:true});}
+ constructor(public difficulty=1,public stage=0,public invincible=false){this.terrain=terrainFor(stage);this.player.y=this.terrain[0].y-32;this.enemies=Array.from({length:12+stage},(_,i)=>{const x=300+i*(2200/(12+stage));const floor=this.terrain.find(p=>p.h>=70&&x>=p.x&&x<p.x+p.w)||this.terrain[0];return {x,y:floor.y-30,w:20,h:30,hp:3,cool:1+i%3,boss:false};});this.hp=[8,5,4,3][difficulty]??5;for(const e of this.enemies)e.hp=[2,3,4,5][difficulty]??3;this.enemies.push({x:2540,y:this.terrain.find(p=>p.h>=70&&2540>=p.x&&2540<p.x+p.w)!.y-70,w:90,h:70,hp:[30,45,60,75][difficulty]??45,cool:1,boss:true});}
  step(input:Input,dt:number,width=480){
  if(this.state!=='playing')return;
  dt=clamp(dt,0,1/30);const p=this.player;
@@ -33,8 +33,8 @@ export class Battle {
  for(const o of spread)this.shots.push({x:e.x+e.w/2,y:e.y+8,w:5,h:5,vx:Math.cos(angle+o)*speed,vy:Math.sin(angle+o)*speed,hostile:true});
  e.cool=(e.boss?[.85,1.05,.8][phase-1]:1.8)*[1.4,1,.8,.65][this.difficulty];}if(overlap(p,e))this.hit();}
  this.shots=this.shots.filter(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.ttl!==undefined&&(s.ttl-=dt)<=0)return false;if(s.x<0||s.x>2800||s.y<0||s.y>340||this.terrain.some(t=>overlap(s,t)))return false;if(s.hostile){if(overlap(s,p)){this.hit();return false;}}else{const e=this.enemies.find(e=>e.hp>0&&!s.hits?.has(e)&&overlap(s,e));if(e){this.effects.push({x:s.x,y:s.y,life:.15,max:.15});s.hits?.add(e);e.hp-=s.weapon==='R'?5:s.weapon==='L'||s.weapon==='F'?2:1;if(e.hp<=0){this.effects.push({x:e.x+e.w/2,y:e.y+e.h/2,life:e.boss?.8:.4,max:e.boss?.8:.4});this.score+=e.boss?2000:100;if(e.boss)this.state='won';else if(this.score%200===0){const types:Weapon[]=['M','S','L','F','R'];this.pickups.push({x:e.x,y:e.y+e.h-14,w:14,h:14,weapon:types[(this.score/200-1)%types.length]});}}if(s.weapon==='R'){for(const other of this.enemies){if(other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<48){other.hp=Math.max(1,other.hp-2);}}this.effects.push({x:s.x,y:s.y,life:.4,max:.4});}return s.weapon==='L';}}return true;});
- this.enemies=this.enemies.filter(e=>e.hp>0);if(p.y>340)this.state='lost';
+ this.enemies=this.enemies.filter(e=>e.hp>0);if(p.y>340){if(this.invincible){const floor=this.terrain.find(t=>t.h>=70&&p.x>=t.x&&p.x<t.x+t.w)||this.terrain[0];p.x=Math.max(floor.x+2,Math.min(p.x,floor.x+floor.w-p.w-2));p.y=floor.y-p.h;p.vy=0;}else this.state='lost';}
  }
  bossPhase(hp:number){const ratio=hp/([30,45,60,75][this.difficulty]??45);return ratio>2/3?1:ratio>1/3?2:3;}
- hit(){if(this.immune>0)return;this.immune=1.2;this.weapon='N';if(--this.hp<=0)this.state='lost';}
+ hit(){if(this.immune>0)return;this.immune=1.2;if(this.invincible)return;this.weapon='N';if(--this.hp<=0)this.state='lost';}
 }
