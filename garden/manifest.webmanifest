@@ -1,0 +1,18 @@
+{
+  "name": "植物防衛戰 Garden Defenders",
+  "short_name": "植物防衛戰",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11151f",
+  "theme_color": "#294b39",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
