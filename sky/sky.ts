@@ -1281,9 +1281,10 @@ function draw() {
   if (spin) {
     c.save();
     c.translate(x, y);
-    const angle=(96-spin)/96*Math.PI*2,face=Math.cos(angle),pitch=Math.sin(angle);
-    const rise=Math.min(150,Math.max(35,y-70))*(1-face)/2;
-    c.translate(0,-rise);
+    const dive=new URLSearchParams(location.search).get("loop")==="down";
+    const angle=(96-spin)/96*Math.PI*2*(dive?-1:1),face=Math.cos(angle),pitch=Math.sin(angle);
+    const rise=Math.min(150,Math.max(0,dive?570-y:y-70))*(1-face)/2;
+    c.translate(0,dive?rise:-rise);
     const zoom=1+.85*(1-face)/2;
     // Pitch about the wing axis: project longitudinal and vertical coordinates.
     const project=(p:number[])=>[p[0]*zoom,(p[1]*face-p[2]*pitch)*zoom];
@@ -1304,8 +1305,8 @@ function draw() {
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
-    const radius=Math.min(150,Math.max(35,y-70))/2;
-    c.ellipse(x,y-radius,8,radius,0,Math.PI/2,Math.PI/2+angle);
+    const radius=Math.max(1,Math.min(150,Math.max(0,dive?570-y:y-70))/2);
+    c.ellipse(x,y+(dive?radius:-radius),8,radius,0,dive?-Math.PI/2:Math.PI/2,(dive?-Math.PI/2:Math.PI/2)+angle,dive);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
