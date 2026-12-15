@@ -485,8 +485,8 @@ const Renderer = (() => {
     const k = 1 - el / total;
     let text = '', sub = '';
     if (k < .38) { text = game.level.code; sub = game.level.name; }
-    else if (k < .7) { text = '准备…'; }
-    else { text = '种植！'; }
+    else if (k < .7) { text = '準備…'; }
+    else { text = '種植！'; }
 
     const a = Math.min(1, el / 300) * Math.min(1, k / .06);
     ctx.save();
