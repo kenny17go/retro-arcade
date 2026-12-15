@@ -389,3 +389,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.4.1 Boss 三階段
 依Boss剩餘血量三等分切換單發、三向、五向射擊，依難度調整彈速與間隔，核心顏色與階段標示。保留原操作。尚待CI及實機難度驗證，未完成多關卡。
+
+### Alpha 0.4.2 iPhone 誤觸放大修正
+使用者截圖顯示遊戲被瀏覽器放大，方向鍵及HUD消失。加入 viewport 縮放限制、遊戲區 touch-action:none、禁止選取與長按、active 時非 passive touch/gesture/dblclick 防預設。保留 pointer 多指控制，待CI與實機確認。
