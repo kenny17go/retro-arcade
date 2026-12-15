@@ -1,11 +1,13 @@
 import {Battle,weaponColors} from './battle';
+import {ArcadeAudio} from './audio';
 import {jungle} from './engine';
 const el=(id:string)=>document.getElementById(id)!;
 const canvas=el('board') as HTMLCanvasElement,c=canvas.getContext('2d')!;
+const audio=new ArcadeAudio();
 let b=new Battle(),active=false,paused=false,last=0;
 const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;
 function clear(){keys.clear();dx=dy=0;fire=jump=false;}
-function start(){b=new Battle();active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
+function start(){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value));active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
 function stop(){paused=true;clear();el('message').textContent='暫停';el('result').hidden=false;}
 el('go').onclick=start;el('pause').onclick=stop;
 el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else start();};
@@ -40,11 +42,11 @@ function draw(){
  if(h<20){rect(-9,5,17,9,body);rect(3,1,7,7,skin);rect(6,7,15,3,'#bcc8b9');}
  else{rect(-5,1,10,8,skin);rect(-6,0,12,3,enemy?'#6d4933':'#c94e3e');rect(-6,9,13,13,body);rect(-6,10,4,10,shade);rect(-8,10,4,11,'#7d8460');rect(1,11,9,4,skin);rect(6,10,15,4,'#263638');rect(17,10,5,2,'#a8b6ae');rect(-6+stride,22,5,8,shade);rect(2-stride,22,5,8,body);rect(-7+stride,29,7,3,'#222c2b');rect(1-stride,29,7,3,'#222c2b');}c.restore();
  }
- for(const e of b.enemies){if(e.boss){const x=e.x-s;rect(x,e.y,e.w,e.h,'#414e4c');rect(x+4,e.y+4,e.w-8,9,'#84968a');rect(x+8,e.y+18,e.w-16,32,'#5c7065');rect(x+28,e.y+24,28,18,'#253c3b');rect(x+34,e.y+29,16,8,'#e49b51');rect(x-13,e.y+32,29,9,'#303b3b');rect(x,e.y+e.h-12,e.w,12,'#293632');rect(x,e.y-9,e.w,4,'#25332e');rect(x,e.y-9,e.w*e.hp/45,4,'#e66b48');}else soldier(e.x-s,e.y,e.h,e.x>b.player.x?-1:1,true,true);}
+ for(const e of b.enemies){if(e.boss){const x=e.x-s;rect(x,e.y,e.w,e.h,'#414e4c');rect(x+4,e.y+4,e.w-8,9,'#84968a');rect(x+8,e.y+18,e.w-16,32,'#5c7065');rect(x+28,e.y+24,28,18,'#253c3b');rect(x+34,e.y+29,16,8,'#e49b51');rect(x-13,e.y+32,29,9,'#303b3b');rect(x,e.y+e.h-12,e.w,12,'#293632');rect(x,e.y-9,e.w,4,'#25332e');rect(x,e.y-9,e.w*e.hp/([30,45,60,75][b.difficulty]),4,'#e66b48');}else soldier(e.x-s,e.y,e.h,e.x>b.player.x?-1:1,true,true);}
  const p=b.player;if(!b.immune||Math.floor(b.immune*12)%2)soldier(p.x-s,p.y,p.h,p.facing,false,Math.abs(p.vx)>1&&p.grounded);
  for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=k*(e.max>.2?26:9);rect(e.x-s+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(1,4*(1-k)),Math.max(1,4*(1-k)),i%2?'#ffbd59':'#fff0a0');}}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.3.1 · '+b.weapon;
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.4 · '+b.weapon;
 }
-function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
