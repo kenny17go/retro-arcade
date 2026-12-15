@@ -181,7 +181,8 @@ const Renderer = (() => {
     if (ok && game.selected && !game.shovelMode) {
       ctx.globalAlpha = .6;
       ctx.save();
-      ctx.translate(x + CFG.CELL_W / 2, y + CFG.CELL_H / 2 + plantOffset(game.selected));
+      const center=plantOffset(game.selected);
+      ctx.translate(x + CFG.CELL_W / 2 + center.x, y + CFG.CELL_H / 2 + center.y);
       Sprites.plant(ctx, game.selected, performance.now() / 1000, {});
       ctx.restore();
     }
@@ -189,7 +190,18 @@ const Renderer = (() => {
   }
 
   /* ---------------- 植物 ---------------- */
-  function plantOffset(id) { return ({sunflower:18,peashooter:15,snowpea:15,repeater:15,wallnut:20,cherrybomb:12,jalapeno:18,potatomine:5,chomper:18})[id] ?? 18; }
+  const plantCenters = {};
+  function plantOffset(id) {
+    if (!(id in plantCenters)) {
+      const c=document.createElement('canvas');c.width=c.height=200;
+      const g=c.getContext('2d');g.translate(100,100);Sprites.plant(g,id,0,{});
+      const pixels=g.getImageData(0,0,200,200).data;
+      let minX=200,minY=200,maxX=0,maxY=0;
+      for(let y=0;y<200;y++)for(let x=0;x<200;x++)if(pixels[(y*200+x)*4+3]>40){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+      plantCenters[id]=minX<=maxX?{x:100-(minX+maxX)/2,y:100-(minY+maxY)/2}:{x:0,y:0};
+    }
+    return plantCenters[id];
+  }
   function drawPlants(game) {
     const t = performance.now() / 1000;
     for (const p of game.plants) {
@@ -197,7 +209,8 @@ const Renderer = (() => {
       const bob = Math.sin(t * 2.4 + p.bob) * (p.isProducer ? 1.6 : .9);
 
       ctx.save();
-      ctx.translate(p.x, p.y + plantOffset(p.defId) + bob);
+      const center=plantOffset(p.defId);
+      ctx.translate(p.x + center.x, p.y + center.y + bob);
       ctx.scale(s, s);
 
       // 地面阴影
