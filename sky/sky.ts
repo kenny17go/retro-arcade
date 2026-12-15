@@ -22,7 +22,7 @@ const musicBar = document.querySelector("#musicBar")!;
 options.onclose = () =>
   document.querySelector("#leave")!.before(controls, musicBar);
 import { read, save, sound, unlock } from "../shared.ts";
-const canvas = document.querySelector("canvas")!,
+const canvas = document.querySelector<HTMLCanvasElement>("#flight canvas")!,
   panel = document.querySelector("section")!,
   play = document.querySelector("#play")!,
   hud = document.querySelector("span")!;
@@ -1091,10 +1091,10 @@ function pacific() {
  terrainStage=stage; terrain=document.createElement("canvas"); terrain.width=720;terrain.height=1280;
  const g=terrain.getContext("2d")!;let seed=12345+stage*7919;
  const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
- g.fillStyle=["#07578c","#176c87","#174c78","#254b66","#164b75"][stage%5];g.fillRect(0,0,720,1280);
+ g.fillStyle=["#07578c","#176c87","#174c78","#254b66","#164b75","#466b80","#385e69","#175b55","#243d55","#183c50"][stage];g.fillRect(0,0,720,1280);
  for(let i=0;i<26000;i++){g.fillStyle=i%3===0?"#69c9e52a":"#001d4922";g.fillRect(rand()*720,rand()*1280,2+rand()*13,1+rand()*3)}
  for(let n=0;n<4;n++){const side=n%2?720:0,cy=180+n*300,rx=115+rand()*100,ry=100+rand()*70;
- for(let j=0;j<5;j++){g.beginPath();for(let k=0;k<=100;k++){const t=k*Math.PI/50,rad=1+.09*Math.sin(t*7+n)+.05*Math.cos(t*13);const x=side+Math.cos(t)*(rx-j*9)*rad,y=cy+Math.sin(t)*(ry-j*9)*rad;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fillStyle=["#158eac","#62d8d0","#e8efcf","#c7b17a","#326b3d"][j];g.fill()}
+ for(let j=0;j<5;j++){g.beginPath();for(let k=0;k<=100;k++){const t=k*Math.PI/50,rad=1+.09*Math.sin(t*7+n)+.05*Math.cos(t*13);const x=side+Math.cos(t)*(rx-j*9)*rad,y=cy+Math.sin(t)*(ry-j*9)*rad;k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fillStyle=(stage===5?["#4889a2","#91c5d5","#e4eef0","#b9c9c8","#819e9d"]:stage===6?["#448c91","#79b4a4","#e4d8ac","#bd9861","#81774a"]:stage>=8?["#285c70","#477b82","#a2b5a4","#7b8a77","#3c5147"]:["#158eac","#62d8d0","#e8efcf","#c7b17a","#326b3d"])[j];g.fill()}
  for(let k=0;k<300;k++){const x=side+(side?-1:1)*rand()*(rx-48),y=cy+(rand()-.5)*(ry-40)*1.6;if(((x-side)/(rx-40))**2+((y-cy)/(ry-30))**2>1)continue;g.fillStyle="#183d2d";g.fillRect(x+3,y+4,10,9);g.fillStyle=["#46863c","#6a9e42","#255b36"][k%3];g.fillRect(x,y,10,8);g.fillStyle="#a4b94b";g.fillRect(x+2,y,4,2)}
  if(n===1){g.fillStyle="#777e79";g.fillRect(570,cy-65,100,32);g.fillStyle="#e3e1c8";for(let j=0;j<6;j++)g.fillRect(575+j*15,cy-50,8,2);for(let j=0;j<3;j++){g.fillStyle="#394c4d";g.fillRect(580+j*35,cy+5,26,20);g.fillStyle="#a5b4ad";g.fillRect(582+j*35,cy+6,22,10)}}
  }
@@ -1167,8 +1167,7 @@ function ocean() {
       );
 }
 function draw() {
-  if (stage < 5) pacific();
-  else landscape(c, stage, frame);
+  pacific();
   light(c, stage, frame);
   for (const e of enemies)
     if (e.ship) {
