@@ -335,6 +335,7 @@ const Hud = (() => {
     pauseBtn(ctx, pauseRect(), game.state === 'paused');
 
     progress(ctx, game, t);
+    if(game.selected&&PLANTS[game.selected]){const d=PLANTS[game.selected];ctx.save();ctx.fillStyle='#182719';ctx.fillRect(8,638,956,22);ctx.fillStyle='#fff2b0';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.name+' · ☀ '+d.cost+' · '+d.desc,486,649,940);ctx.restore();}
     levelTag(ctx, game);
   }
 
