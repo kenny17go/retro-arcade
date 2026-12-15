@@ -106,7 +106,7 @@ const hangar = document.querySelector<HTMLElement>("#hangar")!;
 const fleet = [
   ["海燕", "均衡", "#41cbe0"],
   ["金翼", "廣角", "#ffbc38"],
-  ["紫電", "重擊", "#bc96ff"],
+  ["紫電", "機砲重擊", "#8395a8"],
 ];
 let model = read("azure.model", 0);
 let finale = 0,
@@ -1274,21 +1274,22 @@ function draw() {
     plane(x, y, false);
   if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
   for (const b of shots) {
-    if (b.damage) {
-      r(b.x - 6, b.y - 6, 12, 29, "#a466ff99");
-      r(b.x - 4, b.y - 6, 8, 21, "#e7beff");
-      r(b.x - 2, b.y - 4, 4, 15, "white");
-      continue;
+    const heavy=!!b.damage&&!b.red;
+    const len=b.red?7:heavy?17:12;
+    c.save();c.translate(b.x,b.y);
+    c.rotate(Math.atan2(b.dx,-b.dy));
+    r(-2,0,4,len+5,b.red?"#e56b3033":"#ffb53b55");
+    r(heavy?-3:-1,-3,heavy?6:3,len,b.red?"#ed6837":heavy?"#d49a48":"#ffcc64");
+    r(-1,-3,2,heavy?9:5,"#fff3b5");
+    if(heavy)r(-2,5,4,3,"#a46a36");
+    c.restore();
+  }
+  if(hp<4&&frame%3===0){
+    for(let j=0;j<(4-hp)*3;j++){
+      const t=(frame+j*7)%24;
+      c.fillStyle=t<5&&hp<2?"#ff9b44":"#26313b66";
+      c.beginPath();c.arc(x+Math.sin(j+frame*.08)*5,y+12+t,2+t*.15,0,Math.PI*2);c.fill();
     }
-    if (!b.red) r(b.x - 2, b.y, 4, 22, "#7ffbff77");
-    r(
-      b.x - 4,
-      b.y - 4,
-      8,
-      b.red ? 8 : 14,
-      b.red ? "#ff3349" : model === 1 ? "#ffbf40" : "#67ffff",
-    );
-    r(b.x - 2, b.y - 2, 4, b.red ? 4 : 10, "#fffad8");
   }
   for (const s of sparks) {
     const glow=c.createRadialGradient(s.x,s.y,1,s.x,s.y,Math.max(8,26-s.t/2));glow.addColorStop(0,'#fff9bf');glow.addColorStop(.35,'#ffb52c');glow.addColorStop(1,'#ff531100');c.fillStyle=glow;c.fillRect(s.x-28,s.y-28,56,56);
