@@ -392,3 +392,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.4.2 iPhone 誤觸放大修正
 使用者截圖顯示遊戲被瀏覽器放大，方向鍵及HUD消失。加入 viewport 縮放限制、遊戲區 touch-action:none、禁止選取與長按、active 時非 passive touch/gesture/dblclick 防預設。保留 pointer 多指控制，待CI與實機確認。
+
+### Alpha 0.5 多戰場基礎
+0.4.2 CI #32及#384成功，實機防縮放尚未明確驗收。新增十關設定、地形生成、敵軍/Boss依地面配置、關卡選擇與過關下一關。後九關仍為橫向原型，只有地形與色調差異，垂直攀登、機關及專屬Boss待實作。修正手勢防護不攔截暫停與結算按鈕。待CI及實機。
