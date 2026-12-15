@@ -371,3 +371,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.1.1 實機全螢幕修正
 使用者 iPhone 橫向截圖顯示固定16:9造成左右黑邊。Canvas 改依遊戲容器比例動態調整邏輯寬度（高度270），攝影機與背景同步擴展，不拉伸角色；瀏覽器原生工具列仍由iOS控制。待CI與實機複驗。
+
+### Alpha 0.1.2 全螢幕複驗
+0.1.1 CI #6 success，gh-pages HTML object-fit:fill 及 JS 動態 resize 已核實，但使用者仍見黑邊。根 SW 排除 preview，不能確定快取原因。Canvas 改 absolute inset:0、display:block、取消最大尺寸限制；HUD 顯示 v0.1.2 與邏輯解析度。待部署與實機截圖定位。
