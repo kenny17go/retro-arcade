@@ -374,3 +374,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.1.2 全螢幕複驗
 0.1.1 CI #6 success，gh-pages HTML object-fit:fill 及 JS 動態 resize 已核實，但使用者仍見黑邊。根 SW 排除 preview，不能確定快取原因。Canvas 改 absolute inset:0、display:block、取消最大尺寸限制；HUD 顯示 v0.1.2 與邏輯解析度。待部署與實機截圖定位。
+
+### Alpha 0.2 視覺升級
+使用者確認0.1.2全螢幕成功。保留操作及動態畫布，新增原創程序像素美術：三層視差叢林、山景、樹冠、地形紋理、士兵造型與跑步動畫、裝甲Boss與血條、子彈光效。未新增外部素材。待CI及實機驗收；爆炸動畫、武器、音樂仍待完成。
