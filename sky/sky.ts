@@ -30,6 +30,7 @@ let c = canvas.getContext("2d")!;
 type P = { x: number; y: number };
 type E = P & {
   ship?: number;
+  turrets?: [number,number];
   scout?: boolean;
   lane?: number;
   path?: number;
@@ -639,6 +640,10 @@ function step() {
     scoreMusic(stage, true);
     enemies.push({ x: 180, y: -70, boss: true, hp: bossLife(), age: 0 });
   }
+  if(frame%300===150 && wave>0 && wave<=6){
+    const side=wave%2?1:-1;
+    for(let i=0;i<3;i++)enemies.push({x:180+side*160,y:-25-i*36,lane:side,path:5,hp:2,boss:false,age:0,scout:true});
+  }
   frame++;
   if (escort > 0) escort--;
   items = items.filter((p) => {
@@ -723,6 +728,7 @@ function step() {
       }
       continue;
     } else if (e.boss) {
+      e.turrets ??= [Math.ceil(bossLife()*.18),Math.ceil(bossLife()*.18)];
       e.y = Math.min(115, e.y + 1.7);
       e.x =
         180 +
@@ -736,7 +742,8 @@ function step() {
     } else {
       e.y += (e.scout ? 2.1 : 1.65) + wave * 0.13;
       const lane = e.lane ?? 0;
-      if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
+      if(e.path===5)e.x=180+lane*(160-110*Math.sin(Math.min(Math.PI,e.age/95)));
+      else if (e.path === 1) e.x = 180 + lane * (52 + 15 * Math.cos(e.age / 24));
       else if (e.path === 2)
         e.x = 180 + lane * 64 * Math.cos(e.age / 49) + Math.sin(lane * 2) * 16;
       else if (e.path === 3)
@@ -788,14 +795,17 @@ function step() {
             stage === 3 ? [-0.18, 0, 0.18] : [-0.6, -0.3, 0, 0.3, 0.6]
           ).map((d) => angle + d);
       }
-      for (const dir of angles)
+      for (const [j,dir] of angles.entries()) {
+        const side=j%2;
+        if(e.boss&&e.turrets&&e.turrets[side]<=0&&j%3!==0)continue;
         shots.push({
-          x: e.x,
+          x: e.x+(e.boss&&e.turrets?(side?25:-25):0),
           y: e.y,
           dx: Math.cos(dir) * 2.55 * Math.sqrt(pressure()),
           dy: Math.sin(dir) * 2.55 * Math.sqrt(pressure()),
           red: true,
         });
+      }
     }
     if (!e.ship && Math.hypot(e.x - x, e.y - y) < (e.boss ? 42 : 22)) hit();
   }
@@ -833,6 +843,7 @@ function step() {
                 : 16),
       );
       if (e) {
+        if(e.boss&&!naval&&e.turrets&&Math.abs(b.x-e.x)>16){const side=b.x>e.x?1:0;const old=e.turrets[side];e.turrets[side]=Math.max(0,old-(b.damage??1));if(old>0&&!e.turrets[side]){score+=300;sparks.push({x:e.x+(side?25:-25),y:e.y,t:26});}}
         e.hp = Math.max(0, e.hp - (b.damage ?? 1));
         if (e.boss && !e.flash && frame % 3 === 0) sound(1, 10);
         e.flash = 4;
@@ -1224,6 +1235,7 @@ function draw() {
           maps[stage][6],
         );
       else flagship(e);
+      if(!naval&&e.turrets)for(let j=0;j<2;j++){const tx=e.x+(j?25:-25);if(!e.turrets[j]){r(tx-7,e.y-7,14,14,'#18252dcc');r(tx-3,e.y-12-(frame%18),6,9,'#39434a99')}r(tx-12,e.y+36,24,3,'#17252d');r(tx-12,e.y+36,24*e.turrets[j]/Math.ceil(bossLife()*.18),3,'#ffc76a')}
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
       c.fillStyle = "#ffe9ac";
