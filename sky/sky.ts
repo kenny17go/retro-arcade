@@ -103,9 +103,9 @@ wing.onclick = () => {
 };
 function evade() {
   if (state !== "run" || cool) return;
-  spin = 66;
+  spin = 96;
   cool = 600;
-  guard = Math.max(guard, 66);
+  guard = Math.max(guard, 108);
   shots = shots.filter((b) => !b.red);
   sound(2, 40);
 }
@@ -1281,10 +1281,10 @@ function draw() {
   if (spin) {
     c.save();
     c.translate(x, y);
-    const angle=(66-spin)/66*Math.PI*2,face=Math.cos(angle);
-    const rise=65*(1-face)/2;
-    c.translate(0,-rise);
-    const zoom=1+.55*(1-face)/2;
+    const angle=(96-spin)/96*Math.PI*2,face=Math.cos(angle);
+    const rise=Math.min(150,Math.max(35,y-70))*(1-face)/2;
+    c.translate(Math.sin(angle)*Math.min(42,x-24,336-x),-rise);
+    const zoom=1+.85*(1-face)/2;
     c.rotate(angle);
     c.scale(zoom,zoom);
     plane(0,0,false);
@@ -1297,7 +1297,8 @@ function draw() {
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
-    c.ellipse(x,y-32,28,40,0,Math.PI/2,Math.PI/2+angle);
+    const radius=Math.min(150,Math.max(35,y-70))/2;
+    c.ellipse(x,y-radius,Math.max(4,Math.min(42,x-24,336-x)),radius,0,Math.PI/2,Math.PI/2+angle);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
