@@ -70,6 +70,10 @@ let enemies: E[] = [],
   sparks: (P & { t: number })[] = [];
 const wing = document.querySelector<HTMLButtonElement>("#wing")!,
   roll = document.querySelector<HTMLButtonElement>("#roll")!;
+const rollLabel=document.createElement("span");
+rollLabel.textContent="迴旋";
+for(const node of Array.from(roll.childNodes))if(node.nodeType===3)node.remove();
+roll.append(rollLabel);
 const hand = document.querySelector<HTMLButtonElement>("#hand")!;
 let leftPilot = read("azure.leftPilot", false);
 function handLabel() {
@@ -1277,8 +1281,18 @@ function draw() {
   if (spin) {
     c.save();
     c.translate(x, y);
-    c.scale(Math.cos((spin * Math.PI) / 33), 1);
+    const angle=(66-spin)/66*Math.PI*2,face=Math.cos(angle),bank=Math.sin(angle);
+    c.rotate(bank*.32);
+    c.scale(Math.max(.12,Math.abs(face))*(face<0?-1:1),1);
     plane(0, 0, false);
+    if(face<0){
+      r(-16,-5,32,9,"#a8aaa0");
+      r(-3,-15,6,29,"#c2c1b0");
+      r(-2,-11,4,6,"#697477");
+      r(-2,5,4,7,"#858c83");
+      r(-15,-2,30,2,"#d6d7c5");
+    }
+    if(Math.abs(face)<.28){r(-2,-18,4,36,"#a6b2ad");r(-1,-12,2,24,"#e0e3d4");}
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
@@ -1387,7 +1401,7 @@ function draw() {
     c.restore();
   }
   roll.disabled = cool > 0;
-  roll.textContent = spin
+  rollLabel.textContent = spin
     ? "旋轉中"
     : cool
       ? "↻ " + Math.ceil(cool / 60) + "s"
