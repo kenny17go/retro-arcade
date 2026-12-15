@@ -275,3 +275,5 @@ Alpha 0.8.2：Web Audio 快取噪音爆炸、低頻音、放置及拾取音效�
 Alpha 0.9：30關六戰場（每五關換場）、勝利才晉級、失敗重試、自由對戰、四難度以AI路徑/攻擊機率/反應時間調整，開始暫停、聲音總開關、localStorage戰績。模擬DOM/Canvas初始化及198幀通過；實機及30關平衡待驗證，尚未獨立封面/PWA。
 
 Alpha 0.95：首頁原創SVG封面、進入/接續生涯、返回首頁、安全區及橫直向CSS、獨立scope PWA manifest與SW離線快取。HTML JS及SW語法通過；iOS安裝、離線及全螢幕實機待驗收。SVG icon未提供PNG apple-touch-icon。未正式發布。
+
+Alpha 0.95.1：手機遊戲頁鎖定100dvh、禁止捲動，直向flex棋盤按剩餘高度等比縮放，設定及HUD緊湊化，短螢幕限制控制尺寸，橫向降低棋盤高度。語法通過，iPhone實機待驗證。封面另待處理。
