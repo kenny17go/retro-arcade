@@ -66,6 +66,7 @@ class Game {
   startLevel(idx) {
     this.levelIndex = idx;
     this.level = LEVELS[idx];
+    this.diff = ({easy:{sun:50,hp:.8,speed:.9},normal:{sun:0,hp:1,speed:1},hard:{sun:0,hp:1.2,speed:1.05},expert:{sun:0,hp:1.45,speed:1.1}})[this.difficulty] || {sun:0,hp:1,speed:1};
 
     this.resetGrid();
     this.plants = [];
@@ -79,7 +80,7 @@ class Game {
       row, x: CFG.HUD_W - 26, used: false, active: false, spin: 0,
     }));
 
-    this.sun = this.level.sunStart ?? CFG.SUN_START;
+    this.sun = (this.level.sunStart ?? CFG.SUN_START) + this.diff.sun;
     this.selected = null;
     this.shovelMode = false;
     this.cooldowns = {};
@@ -247,6 +248,9 @@ class Game {
     types.forEach((id, i) => {
       const row = Math.floor(Math.random() * CFG.ROWS);
       const z = new Zombie(id, row, i * 26 + Math.random() * 30);
+      z.maxHp = z.hp = Math.round(z.maxHp * this.diff.hp);
+      z.helmetHp *= this.diff.hp;
+      z.speed *= this.diff.speed;
       this.zombies.push(z);
     });
   }
