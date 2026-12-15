@@ -1,5 +1,5 @@
 /* ===========================================================
-   config.js — 全局配置：网格、UI 布局、植物、僵尸、关卡
+   config.js — 全局配置：網格、UI 布局、植物、殭屍、關卡
    =========================================================== */
 
 const CFG = {
@@ -7,9 +7,9 @@ const CFG = {
   ROWS: 5,
   CELL_W: 96,
   CELL_H: 100,
-  HUD_W: 108,          // 左侧房屋区宽度
-  TOP_OFFSET: 96,      // 顶部种子槽高度
-  BOTTOM_H: 64,        // 底部进度条区域
+  HUD_W: 108,          // 左側房屋区宽度
+  TOP_OFFSET: 96,      // 顶部種子槽高度
+  BOTTOM_H: 64,        // 底部進度条区域
 
   get W() { return this.HUD_W + this.COLS * this.CELL_W; },   // 972
   get H() { return this.TOP_OFFSET + this.ROWS * this.CELL_H + this.BOTTOM_H; }, // 660
@@ -23,25 +23,25 @@ const CFG = {
   BITE_DPS: 100,
 };
 
-/* ---------------- UI 布局（画布内 HUD） ---------------- */
+/* ---------------- UI 布局（畫布内 HUD） ---------------- */
 const UI = {
   panel:   { x: 4, y: 4, w: 964, h: 86 },      // 顶部木质面板
-  sunBox:  { x: 12, y: 8, w: 92, h: 78 },      // 阳光计数器
-  seedStart: 112,                              // 种子卡起始 x
-  seedMaxW: 78,                                // 种子卡最大宽度
+  sunBox:  { x: 12, y: 8, w: 92, h: 78 },      // 陽光计数器
+  seedStart: 112,                              // 種子卡起始 x
+  seedMaxW: 78,                                // 種子卡最大宽度
   seedGap: 4,
   seedH: 78,
   seedY: 8,
-  shovel:  { w: 54, h: 78 },                   // 铲子（紧跟种子卡）
-  pause:   { w: 42, h: 36 },                   // 暂停按钮
-  progress:{ x: 210, y: 612, w: 700, h: 22 },  // 底部进度条
+  shovel:  { w: 54, h: 78 },                   // 鏟子（紧跟種子卡）
+  pause:   { w: 42, h: 36 },                   // 暂停按鈕
+  progress:{ x: 210, y: 612, w: 700, h: 22 },  // 底部進度条
 };
 
-/** 依据本关植物列表计算种子卡矩形（同时供绘制与点击命中使用） */
+/** 依据本關植物列表计算種子卡矩形（同時供绘制与點擊命中使用） */
 function seedRects(plantIds) {
   const n = plantIds.length;
   if (!n) return [];
-  const right = CFG.W - 12 - UI.pause.w - 8 - UI.shovel.w - 8;   // 给铲子和暂停留位
+  const right = CFG.W - 12 - UI.pause.w - 8 - UI.shovel.w - 8;   // 给鏟子和暂停留位
   const avail = right - UI.seedStart;
   const w = Math.min(UI.seedMaxW, Math.floor((avail - UI.seedGap * (n - 1)) / n));
   const out = [];
@@ -55,7 +55,7 @@ function seedRects(plantIds) {
   return out;
 }
 
-/** 铲子 / 暂停按钮矩形 */
+/** 鏟子 / 暂停按鈕矩形 */
 function shovelRect(plantIds) {
   const rects = seedRects(plantIds);
   const last = rects.length ? rects[rects.length - 1] : { x: UI.seedStart, w: 0 };
@@ -71,97 +71,97 @@ const PLANTS = {
   sunflower: {
     id: 'sunflower', name: '向日葵', cost: 50, cd: 5000, hp: 300,
     produce: 7000, tags: ['producer'],
-    desc: '持续产出阳光，经济核心',
+    desc: '持續產出陽光，經濟核心',
   },
   peashooter: {
     id: 'peashooter', name: '豌豆射手', cost: 100, cd: 5000, hp: 300,
     damage: 20, rate: 1400, projectile: 'pea', tags: ['shooter'],
-    desc: '向本行前方发射豌豆',
+    desc: '向本行前方發射豌豆',
   },
   wallnut: {
-    id: 'wallnut', name: '坚果墙', cost: 50, cd: 18000, hp: 1600,
+    id: 'wallnut', name: '堅果牆', cost: 50, cd: 18000, hp: 1600,
     tags: ['blocker'],
-    desc: '高血量，用来挡住僵尸',
+    desc: '高血量，用來擋住殭屍',
   },
   snowpea: {
     id: 'snowpea', name: '寒冰射手', cost: 175, cd: 5000, hp: 300,
     damage: 20, rate: 1400, projectile: 'snow', tags: ['shooter', 'slower'],
-    desc: '豌豆附带减速效果',
+    desc: '豌豆附帶減速效果',
   },
   repeater: {
-    id: 'repeater', name: '双发射手', cost: 200, cd: 5000, hp: 300,
+    id: 'repeater', name: '雙發射手', cost: 200, cd: 5000, hp: 300,
     damage: 20, rate: 1400, shots: 2, projectile: 'pea', tags: ['shooter'],
-    desc: '一次发射两颗豌豆',
+    desc: '一次發射兩顆豌豆',
   },
   cherrybomb: {
-    id: 'cherrybomb', name: '樱桃炸弹', cost: 150, cd: 20000, hp: 9999,
+    id: 'cherrybomb', name: '櫻桃炸彈', cost: 150, cd: 20000, hp: 9999,
     tags: ['instant', 'explode'], blastRadius: 1.6, blastDamage: 1800,
-    desc: '引爆 3×3 范围，秒杀小僵尸',
+    desc: '引爆 3×3 范圍，秒殺小殭屍',
   },
   jalapeno: {
     id: 'jalapeno', name: '火爆辣椒', cost: 125, cd: 20000, hp: 9999,
     tags: ['instant', 'laneBurn'], burnDamage: 1800,
-    desc: '烧尽一整行的僵尸',
+    desc: '燒盡一整行的殭屍',
   },
   potatomine: {
-    id: 'potatomine', name: '土豆雷', cost: 25, cd: 18000, hp: 300,
+    id: 'potatomine', name: '馬鈴薯地雷', cost: 25, cd: 18000, hp: 300,
     armTime: 10000, blastDamage: 1800, tags: ['mine'],
-    desc: '埋雷 10 秒后引爆碰到的僵尸',
+    desc: '埋雷 10 秒後引爆碰到的殭屍',
   },
   chomper: {
     id: 'chomper', name: '大嘴花', cost: 150, cd: 8000, hp: 300,
     chewTime: 12000, tags: ['chomper'],
-    desc: '吞掉一只僵尸，咀嚼期间无防备',
+    desc: '吞掉一只殭屍，咀嚼期間無防備',
   },
 };
 
-/* ---------------- 僵尸定义 ---------------- */
+/* ---------------- 殭屍定义 ---------------- */
 const ZOMBIES = {
   basic: {
-    id: 'basic', name: '普通僵尸', hp: 200, speed: 14.5,
+    id: 'basic', name: '普通殭屍', hp: 200, speed: 14.5,
     damage: 100, attackRate: 800, score: 10,
   },
   cone: {
-    id: 'cone', name: '路障僵尸', hp: 560, speed: 14.5,
+    id: 'cone', name: '路障殭屍', hp: 560, speed: 14.5,
     damage: 100, attackRate: 800, score: 20, helmet: true,
   },
   bucket: {
-    id: 'bucket', name: '铁桶僵尸', hp: 1300, speed: 14.0,
+    id: 'bucket', name: '鐵桶殭屍', hp: 1300, speed: 14.0,
     damage: 100, attackRate: 800, score: 35, helmet: true,
   },
   pole: {
-    id: 'pole', name: '撑杆僵尸', hp: 340, speed: 28,
+    id: 'pole', name: '撐竿殭屍', hp: 340, speed: 28,
     damage: 100, attackRate: 800, score: 30, canVault: true,
   },
   newspaper: {
-    id: 'newspaper', name: '报纸僵尸', hp: 400, speed: 12,
+    id: 'newspaper', name: '報紙殭屍', hp: 400, speed: 12,
     damage: 100, attackRate: 800, score: 25, enrage: 2.6,
   },
   screen: {
-    id: 'screen', name: '铁门僵尸', hp: 1100, speed: 12.5,
+    id: 'screen', name: '鐵門殭屍', hp: 1100, speed: 12.5,
     damage: 100, attackRate: 800, score: 40, helmet: true,
   },
   football: {
-    id: 'football', name: '橄榄球僵尸', hp: 1600, speed: 26,
+    id: 'football', name: '橄欖球殭屍', hp: 1600, speed: 26,
     damage: 100, attackRate: 700, score: 60, helmet: true,
   },
   dancer: {
-    id: 'dancer', name: '舞王僵尸', hp: 500, speed: 17,
+    id: 'dancer', name: '舞王殭屍', hp: 500, speed: 17,
     damage: 100, attackRate: 800, score: 45, summon: true,
   },
   gargantuar: {
-    id: 'gargantuar', name: '巨人僵尸', hp: 3000, speed: 10,
+    id: 'gargantuar', name: '巨人殭屍', hp: 3000, speed: 10,
     damage: 100, attackRate: 900, score: 120, smash: true,
   },
 };
 
-/* ---------------- 关卡定义 ---------------- */
+/* ---------------- 關卡定义 ---------------- */
 const ALL_PLANTS = ['sunflower','peashooter','wallnut','snowpea','repeater','cherrybomb','jalapeno','potatomine','chomper'];
 
 const LEVELS = [
   {
     id: 1, code: '1-1', name: '白天 · 前院',
-    desc: '教学关：用向日葵攒阳光，豌豆射手清理僵尸',
+    desc: '教學關：用向日葵攒陽光，豌豆射手清理殭屍',
     plants: ['sunflower','peashooter','wallnut','potatomine'],
     sunStart: 75, skySun: true,
     waves: [
@@ -173,8 +173,8 @@ const LEVELS = [
     ],
   },
   {
-    id: 2, code: '1-2', name: '白天 · 强化',
-    desc: '路障僵尸登场，用寒冰射手减速它们',
+    id: 2, code: '1-2', name: '白天 · 強化',
+    desc: '路障殭屍登場，用寒冰射手減速牠們',
     plants: ['sunflower','peashooter','wallnut','snowpea','potatomine','cherrybomb'],
     sunStart: 100, skySun: true,
     waves: [
@@ -187,8 +187,8 @@ const LEVELS = [
     ],
   },
   {
-    id: 3, code: '1-3', name: '白天 · 铁桶来袭',
-    desc: '铁桶僵尸血量极高，需要双重火力',
+    id: 3, code: '1-3', name: '白天 · 鐵桶來襲',
+    desc: '鐵桶殭屍血量極高，需要雙重火力',
     plants: ['sunflower','peashooter','wallnut','snowpea','repeater','cherrybomb','jalapeno','potatomine'],
     sunStart: 125, skySun: true,
     waves: [
@@ -202,8 +202,8 @@ const LEVELS = [
     ],
   },
   {
-    id: 4, code: '1-4', name: '浓雾 · 高难度',
-    desc: '报纸僵尸与铁门僵尸登场，注意它们的护具',
+    id: 4, code: '1-4', name: '濃霧 · 高難度',
+    desc: '報紙殭屍与鐵門殭屍登場，注意牠們的護具',
     plants: ALL_PLANTS,
     sunStart: 200, skySun: true, fog: 0.2,
     waves: [
@@ -218,15 +218,15 @@ const LEVELS = [
     ],
   },
   {
-    id: 5, code: '∞', name: '无尽 · 生存挑战',
-    desc: '波次无限，难度持续攀升，挑战最高分',
+    id: 5, code: '∞', name: '無盡 · 生存挑戰',
+    desc: '波次無限，難度持續攀升，挑戰最高分',
     plants: ALL_PLANTS,
     sunStart: 200, skySun: true,
     endless: true, waves: [],
   },
 ];
 
-/* 无尽模式波次生成器 */
+/* 無盡模式波次生成器 */
 function endlessWave(n) {
   const budget = 3 + n * 1.7;
   const pool = [
