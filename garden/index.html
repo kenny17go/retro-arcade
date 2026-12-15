@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>植物防衛戰 V1.0</title>
+<meta name="description" content="純前端植物大戰殭屍網頁版，Canvas 手繪還原原版畫風，9 種植物 / 9 種殭屍 / 50 個生涯關卡，零依賴。">
+<meta name="theme-color" content="#2d5016">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌻</text></svg>">
+<link rel="stylesheet" href="css/style.css?v=09">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== 遊戲畫布（含全部 HUD） ===== -->
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="toast" class="hidden"></div>
+
+    <!-- 暫停遮罩 -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="panel">
+        <h2>遊戲暫停</h2>
+        <p class="muted">按 <kbd>空格</kbd> 或點擊下方按鈕繼續</p>
+        <div class="btn-row">
+          <button class="btn primary" data-act="resume">繼續遊戲</button>
+          <button class="btn" data-act="restart">重新開始</button>
+          <button class="btn" data-act="menu">返回首頁</button>
+        </div>
+        <div class="btn-row">
+          <button id="zombie-guide-pause" class="btn small">殭屍圖鑑</button><button id="plant-guide-pause" class="btn small">🌱 植物圖鑑</button><button id="btn-sound" class="btn small">🔊 音效：開</button>
+          <button id="btn-auto" class="btn small">☀️ 自動收集陽光：關</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 主菜单 ===== -->
+  <div id="menu-overlay" class="overlay">
+    <div class="panel wide">
+      <header class="arc-brand"><b>▟▙ RETRO ARCADE</b><small>經典遊戲工坊</small></header><div id="offlineStatus" role="status" style="color:#70dfbb;font-size:14px;font-weight:700;text-align:left;margin:6px 0 10px" hidden>● 已可離線遊玩</div><nav class="arc-nav"><a href="../">返回遊戲大廳</a><a href="../bubble/">05 彩虹泡泡樂</a></nav><div class="garden-layout"><div class="garden-cover"><svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="lawn" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#78a747"/><path d="M0 0h32v32H0zM32 32h32v32H32z" fill="#91bd54"/></pattern></defs><rect width="400" height="280" fill="url(#lawn)"/><path d="M0 0h44v230H0z" fill="#ad936a"/><g transform="translate(0 125)" stroke="#243b20" stroke-width="3"><g transform="translate(105 80)"><path d="M0 0v45" stroke="#387a32" stroke-width="8"/><ellipse cx="-14" cy="36" rx="18" ry="8" fill="#61a940"/><ellipse cx="14" cy="36" rx="18" ry="8" fill="#61a940"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(0)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(30)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(60)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(90)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(120)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(150)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(180)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(210)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(240)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(270)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(300)"/><ellipse cx="0" cy="-27" rx="9" ry="15" fill="#ffd34f" transform="rotate(330)"/><circle r="23" fill="#d89436"/><circle cx="-7" cy="-3" r="3"/><circle cx="7" cy="-3" r="3"/><path d="M-8 7q8 10 16 0" fill="none"/></g><g transform="translate(205 90)"><path d="M0 0v40" stroke="#387a32" stroke-width="8"/><ellipse cx="-13" cy="35" rx="18" ry="8" fill="#61a940"/><ellipse cx="13" cy="35" rx="18" ry="8" fill="#61a940"/><circle r="25" fill="#76bc42"/><rect x="12" y="-10" width="32" height="20" rx="8" fill="#76bc42"/><ellipse cx="44" cy="0" rx="7" ry="10" fill="#315a26"/><circle cx="-8" cy="-8" r="4" fill="white"/></g><g transform="translate(330 60)"><path d="M-16 28l-8 48h17l10-26 8 26h17L17 28" fill="#46546c"/><path d="M-20 3h40l9 35h-53z" fill="#795849"/><path d="M-16 9l-35 10-4-10 39-19" fill="#a4b981"/><rect x="-24" y="-39" width="48" height="44" rx="13" fill="#a4b981"/><circle cx="-10" cy="-21" r="6" fill="#fff"/><circle cx="10" cy="-21" r="6" fill="#fff"/><path d="M-10 -4h20" stroke="#293725" stroke-width="6"/></g></g></svg><article><small>▰▰▰ ARCADE SERIES / 006</small><h1>GARDEN<br> DEFENDERS</h1><strong>植 物 防 衛 戰</strong> <em>V1.0</em></article></div><aside class="garden-setup"><h2>防守準備</h2>
+
+      <div class="setup"><label for="difficulty">難度</label><select id="difficulty"><option value="easy">簡單</option><option value="normal" selected>標準</option><option value="hard">困難</option><option value="expert">專家</option></select><label for="level-select">生涯關卡</label><select id="level-select"></select><p id="level-desc"></p><button id="start-game" class="btn primary">▶ 開始防守</button></div>
+
+      <div class="btn-row">
+        <button id="plant-guide" class="btn">🌱 植物圖鑑</button><button id="zombie-guide" class="btn">殭屍圖鑑</button><button id="btn-help2" class="btn">玩法說明</button>
+      </div>
+
+      <div class="best-box">
+        <span>歷史最高：</span>
+        <strong id="best-score">0 分</strong>
+        <span class="sep">·</span>
+        <span>已解鎖：</span>
+        <strong id="best-level">1 關</strong>
+      </div>
+
+      </aside></div><footer class="credits">
+        鍵盤 <kbd>1</kbd>-<kbd>9</kbd> 選卡 · <kbd>S</kbd> 鏟子 · <kbd>G</kbd> 自動收集 · <kbd>空格</kbd> 暫停
+      </footer>
+    </div>
+  </div>
+
+<div id="plant-overlay" class="overlay hidden" style="z-index:60"><div class="panel wide"><h2 id="guide-title">植物圖鑑</h2><div id="plant-list"></div><div class="btn-row"><button id="plant-close" class="btn primary">返回</button></div></div></div>
+  <!-- ===== 结算面板 ===== -->
+  <div id="result-overlay" class="overlay hidden">
+    <div class="panel">
+      <h2 id="result-title">勝利！</h2>
+      <div id="result-stats"></div>
+      <div class="btn-row" id="result-actions"></div>
+    </div>
+  </div>
+
+  <!-- ===== 帮助面板 ===== -->
+  <div id="help-overlay" class="overlay hidden">
+    <div class="panel wide">
+      <h2>玩法說明</h2>
+      <div class="help-grid">
+        <section>
+          <h3>🎯 目標</h3>
+          <p>殭屍會從右側進攻。用植物擋住牠們，別讓任何殭屍走到最左邊進屋。撐過該關卡的所有波次即獲勝。</p>
+        </section>
+        <section>
+          <h3>☀️ 陽光</h3>
+          <p>種下<b>向日葵</b>可持續產出陽光，天上也會掉落陽光，點擊即可收集。陽光是所有植物的“錢”。</p>
+          <label class="switch-row">
+            <input type="checkbox" id="toggle-autocollect">
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span class="switch-label">自動收集陽光</span>
+          </label>
+        </section>
+        <section>
+          <h3>🌱 種植</h3>
+          <p>點擊頂部<b>種子卡</b>選中植物 → 點擊草坪格子種植。再次點擊可取消。<b>鏟子</b> 可移除已有植物。</p>
+        </section>
+        <section>
+          <h3>⌨️ 快捷鍵</h3>
+          <p><kbd>1</kbd>-<kbd>9</kbd> 選卡 · <kbd>S</kbd> 鏟子 · <kbd>G</kbd> 自動收集 · <kbd>空格</kbd> 暫停 · <kbd>Esc</kbd> 取消</p>
+        </section>
+        <section>
+          <h3>🧟 殭屍類型</h3>
+          <p><b>普通</b>：基礎單位。<b>路障</b>：戴錐筒，血厚。<b>鐵桶</b>：鐵桶護頭。<b>撐竿</b>：跳過第一株植物。<b>報紙</b>：報紙被打掉後會加速。<b>鐵門</b>：正面有鐵門格擋。<b>橄欖球</b>：又快又硬。<b>巨人</b>：一擊摧毀植物。</p>
+        </section>
+        <section>
+          <h3>💡 小技巧</h3>
+          <p>前兩列優先種向日葵累積陽光；<b>堅果牆</b>放前排抗傷；<b>櫻桃炸彈</b>可清掉一波密集殭屍；<b>寒冰射手</b>能減速，配合豌豆輸出極高。</p>
+        </section>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" data-act="close-help">知道了</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/config.js?v=b03"></script>
+<script src="js/audio.js?v=b05"></script>
+<script src="js/sprites.js"></script>
+<script src="js/sprites-zombie.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/renderer-hud.js"></script>
+<script src="js/renderer.js?v=b04"></script>
+<script src="js/game.js?v=b05"></script>
+<script src="js/main.js?v=b03"></script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));</script>
+<script>(()=>{const el=document.getElementById('offlineStatus');if(!('serviceWorker'in navigator)||!('caches'in window))return;async function check(){try{const r=await navigator.serviceWorker.getRegistration(location.href);if(!r?.active||!location.href.startsWith(r.scope))return;const name="garden-release-100-"+r.scope;if(!(await caches.keys()).includes(name))return;const c=await caches.open(name);const hits=await Promise.all(["./","./index.html","./manifest.webmanifest","./icon.svg","./css/style.css?v=09","./js/config.js?v=b03","./js/audio.js?v=b05","./js/sprites.js","./js/sprites-zombie.js","./js/entities.js","./js/renderer-hud.js","./js/renderer.js?v=b04","./js/game.js?v=b05","./js/main.js?v=b03"].map(p=>c.match(new URL(p,r.scope).href)));el.hidden=!hits.every(Boolean)}catch(e){el.hidden=true}}navigator.serviceWorker.addEventListener('controllerchange',check);navigator.serviceWorker.ready.then(check);window.addEventListener('pageshow',check);check()})();</script></body>
+</html>
