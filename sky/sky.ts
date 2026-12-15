@@ -1281,22 +1281,23 @@ function draw() {
   if (spin) {
     c.save();
     c.translate(x, y);
-    const angle=(66-spin)/66*Math.PI*2,face=Math.cos(angle),bank=Math.sin(angle);
-    c.rotate(bank*.32);
-    c.scale(Math.max(.12,Math.abs(face))*(face<0?-1:1),1);
-    plane(0, 0, false);
+    const angle=(66-spin)/66*Math.PI*2,face=Math.cos(angle);
+    const rise=42*(1-face)/2;
+    c.translate(0,-rise);
+    const zoom=1+.22*Math.sin(angle);
+    c.scale(zoom,zoom*Math.max(.14,Math.abs(face))*(face<0?-1:1));
+    plane(0,0,false);
     if(face<0){
       r(-16,-5,32,9,"#a8aaa0");
       r(-3,-15,6,29,"#c2c1b0");
       r(-2,-11,4,6,"#697477");
-      r(-2,5,4,7,"#858c83");
       r(-15,-2,30,2,"#d6d7c5");
     }
-    if(Math.abs(face)<.28){r(-2,-18,4,36,"#a6b2ad");r(-1,-12,2,24,"#e0e3d4");}
+    if(Math.abs(face)<.28){r(-20,-3,40,6,"#8b9b91");r(-4,-4,8,8,"#c2c8b9");}
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
-    c.arc(x, y, 30 + (66 - spin) * 3, 0, 7);
+    c.ellipse(x,y-21,24,42,0,Math.PI/2,Math.PI/2+angle);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
