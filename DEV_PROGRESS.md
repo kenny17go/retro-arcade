@@ -365,3 +365,6 @@ V1.0 大廳封面依使用者截圖裁切替換為內嵌 WebP，更新根快取�
 
 ### Alpha 0.1 預覽建置
 修正低地敵軍生成及蹲下水平射擊。新增 .github/workflows/alien-preview.yml，npm ci、獨立 strict TypeScript 檢查、Vite 建置及僅同步 gh-pages/preview/alien/。工作流提交 b9d8fd1；尚待確認CI與線上成品，未宣稱發布成功。正式大廳未改。
+
+### Alpha 0.1 建置驗收
+GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success。確認 gh-pages/preview/alien/index.html 存在。預覽網址 https://kenny17go.github.io/retro-arcade/preview/alien/ 。尚未實機測試或驗證公開HTTP回應，待使用者驗收觸控、畫面與戰鬥。暫用幾何美術，未完成PWA及雙人。
