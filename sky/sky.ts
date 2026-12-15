@@ -39,6 +39,15 @@ const canvas = document.querySelector<HTMLCanvasElement>("#flight canvas")!,
   play = document.querySelector("#play")!,
   hud = document.querySelector("span")!;
 let c = canvas.getContext("2d")!;
+let fieldHeight=640;
+function fitField(){
+  const bounds=flight.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  const next=Math.max(640,Math.round(360*bounds.height/bounds.width));
+  if(next!==fieldHeight){y+=next-fieldHeight;fieldHeight=next;canvas.height=next;clamp();}
+}
+window.addEventListener("resize",fitField);
+
 type P = { x: number; y: number };
 type E = P & {
   ship?: number;
@@ -422,7 +431,7 @@ play.addEventListener("click", () => {
     bank = escort = kills = 0;
     frame = score = guard = wave = 0;
     x = 180;
-    y = 520;
+    y = fieldHeight-120;
     hp = 4;
     equip();
     enemies = [];
@@ -434,6 +443,7 @@ play.addEventListener("click", () => {
   panel.hidden = true;
   home.hidden = true;
   flight.hidden = false;
+  fitField();
   window.scrollTo(0, 0);
 });
 function pause() {
@@ -486,7 +496,7 @@ canvas.onlostpointercapture = (e) => {
 canvas.onpointercancel = canvas.onlostpointercapture;
 function clamp() {
   x = Math.min(343, Math.max(17, x));
-  y = Math.min(610, Math.max(160, y));
+  y = Math.min(fieldHeight-30, Math.max(160, y));
 }
 function end(win: boolean, quit = false) {
   state = "end";
@@ -676,7 +686,7 @@ function step() {
       score += 50;
       return false;
     }
-    return p.y < 656;
+    return p.y < fieldHeight+16;
   });
   if (escort && frame % 12 === 0)
     for (const dx of [-31, 31])
@@ -885,9 +895,9 @@ function step() {
         return false;
       }
     }
-    return b.x >= 0 && b.x <= 360 && b.y >= 0 && b.y <= 640;
+    return b.x >= 0 && b.x <= 360 && b.y >= 0 && b.y <= fieldHeight;
   });
-  enemies = enemies.filter((e) => e.hp > 0 && e.y < 680);
+  enemies = enemies.filter((e) => e.hp > 0 && e.y < fieldHeight+40);
   sparks = sparks.filter((s) => --s.t > 0);
   if (hp <= 0) end(false);
   else if (finale) shots = [];
@@ -1107,15 +1117,15 @@ function pacific() {
  if(n===1&&stage===0){g.fillStyle="#777e79";g.fillRect(570,cy-65,100,32);g.fillStyle="#e3e1c8";for(let j=0;j<6;j++)g.fillRect(575+j*15,cy-50,8,2);for(let j=0;j<3;j++){g.fillStyle="#394c4d";g.fillRect(580+j*35,cy+5,26,20);g.fillStyle="#a5b4ad";g.fillRect(582+j*35,cy+6,22,10)}}
  }
  }
- const off=(frame*1.4)%640;c.drawImage(terrain,0,off-640,360,640);c.drawImage(terrain,0,off,360,640);
+ const off=(frame*1.4)%640;for(let yy=off-640;yy<fieldHeight;yy+=640)c.drawImage(terrain,0,yy,360,640);
 }
 
 function ocean() {
-  r(0, 0, 360, 640, maps[stage][3]);
+  r(0, 0, 360, fieldHeight, maps[stage][3]);
   for (let i = 0; i < 160; i++)
     r(
       (i * 173) % 360,
-      (i * 91 + frame * 2) % 640,
+      (i * 91 + frame * 2) % fieldHeight,
       3 + (i % 14),
       2,
       maps[stage][i % 2 ? 4 : 5],
@@ -1168,13 +1178,14 @@ function ocean() {
     for (let i = 0; i < 44; i++)
       r(
         (i * 71 + frame * 0.3) % 360,
-        (i * 147 + frame * [0, 1, 1.4, 6, 639][stage]) % 640,
+        (i * 147 + frame * [0, 1, 1.4, 6, 639][stage]) % fieldHeight,
         stage === 1 ? 12 : 2,
         stage === 3 ? 10 : 2,
         ["", "#ffecaa66", "#ffffffaa", "#adcfff77", "#ff8133bb"][stage],
       );
 }
 function draw() {
+  fitField();
   pacific();
   light(c, stage, frame);
   for (const e of enemies)
@@ -1269,7 +1280,7 @@ function draw() {
   }
   if (escort) {
     for (const dx of [-31, 31]) plane(x + dx, y + 21, false, 0.62);
-    r(0, 636, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
+    r(0, fieldHeight-4, 360 * Math.min(1, escort / 720), 4, "#ffcb6b");
   }
   if (guard > 0) {
     c.strokeStyle = "#8cf8ff";
@@ -1283,7 +1294,7 @@ function draw() {
     c.translate(x, y);
     const dive=new URLSearchParams(location.search).get("loop")==="down";
     const angle=(96-spin)/96*Math.PI*2*(dive?-1:1),face=Math.cos(angle),pitch=Math.sin(angle);
-    const rise=Math.min(150,Math.max(0,dive?570-y:y-70))*(1-face)/2;
+    const rise=Math.min(150,Math.max(0,dive?fieldHeight-70-y:y-70))*(1-face)/2;
     c.translate(0,dive?rise:-rise);
     const zoom=1+.85*(1-face)/2;
     // Pitch about the wing axis: project longitudinal and vertical coordinates.
@@ -1305,12 +1316,12 @@ function draw() {
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
-    const radius=Math.max(1,Math.min(150,Math.max(0,dive?570-y:y-70))/2);
+    const radius=Math.max(1,Math.min(150,Math.max(0,dive?fieldHeight-70-y:y-70))/2);
     c.ellipse(x,y+(dive?radius:-radius),8,radius,0,dive?-Math.PI/2:Math.PI/2,(dive?-Math.PI/2:Math.PI/2)+angle,dive);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
-  if (damageFlash > 0) r(0, 0, 360, 640, "#ff47262b");
+  if (damageFlash > 0) r(0, 0, 360, fieldHeight, "#ff47262b");
   for (const b of shots) {
     const heavy=!!b.damage&&!b.red;
     const len=b.red?7:heavy?17:12;
