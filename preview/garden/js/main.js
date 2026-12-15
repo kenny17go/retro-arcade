@@ -1,7 +1,7 @@
 /* ===========================================================
-   main.js — 启动 / UI 绑定 / 输入事件
-   HUD（阳光栏 / 种子槽 / 进度条）已全部画进画布，
-   这里只负责弹窗层与输入。
+   main.js — 启动 / UI 绑定 / 輸入事件
+   HUD（陽光栏 / 種子槽 / 進度条）已全部畫進畫布，
+   这里只负责弹窗层与輸入。
    =========================================================== */
 
 (function () {
@@ -20,23 +20,9 @@
     progress = Game.loadProgress();
     const wrap = $('level-select');
     wrap.innerHTML = '';
-    LEVELS.forEach((lv, i) => {
-      const locked = lv.id > (progress.unlocked || 1);
-      const stars = (progress.stars && progress.stars[lv.id]) || 0;
-      const el = document.createElement('div');
-      el.className = 'level-card' + (locked ? ' locked' : '');
-      el.innerHTML = `
-        <div class="lv-num">${lv.endless ? '♾️ ENDLESS' : 'LEVEL ' + lv.code}</div>
-        <div class="lv-name">${locked ? '🔒 ' : ''}${lv.name}</div>
-        <div class="lv-desc">${lv.desc}</div>
-        <div class="lv-stars">${locked ? '未解锁' : (stars ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '未通关')}</div>`;
-      if (!locked) {
-        el.addEventListener('click', () => { Sound.unlock(); Sound.click(); startGame(i); });
-      }
-      wrap.appendChild(el);
-    });
+    LEVELS.forEach((lv,i)=>{const el=document.createElement('option');el.value=i;el.disabled=lv.id>(progress.unlocked||1);el.textContent=(el.disabled?'🔒 ':'')+lv.code+' '+lv.name;wrap.appendChild(el)});wrap.value=String(Math.min(LEVELS.length-1,(progress.unlocked||1)-1));$('level-desc').textContent=LEVELS[Number(wrap.value)].desc;
     $('best-score').textContent = (progress.best || 0) + ' 分';
-    $('best-level').textContent = Math.min(progress.unlocked || 1, LEVELS.length) + ' 关';
+    $('best-level').textContent = Math.min(progress.unlocked || 1, LEVELS.length) + ' 關';
   }
 
   function showMenu() {
@@ -67,17 +53,17 @@
   /* ---------------- 结算 ---------------- */
   game.onFinish = (win, score) => {
     const title = $('result-title');
-    title.textContent = win ? '🎉 关卡通过！' : '💀 僵尸吃掉了你的脑子…';
+    title.textContent = win ? '🎉 關卡通過！' : '💀 殭屍吃掉了你的腦子…';
     title.className = win ? 'win' : 'lose';
 
     const s = game.stats;
     $('result-stats').innerHTML = `
-      <div class="stat"><span>最终得分</span><strong>${score}</strong></div>
-      <div class="stat"><span>消灭僵尸</span><strong>${s.killed}</strong></div>
-      <div class="stat"><span>种植植物</span><strong>${s.planted}</strong></div>
-      <div class="stat"><span>收集阳光</span><strong>${s.sunCollected}</strong></div>
-      <div class="stat"><span>抵挡波次</span><strong>${s.waves}</strong></div>
-      <div class="stat"><span>用时</span><strong>${Math.floor(game.gameTime)} 秒</strong></div>`;
+      <div class="stat"><span>最終得分</span><strong>${score}</strong></div>
+      <div class="stat"><span>消滅殭屍</span><strong>${s.killed}</strong></div>
+      <div class="stat"><span>種植植物</span><strong>${s.planted}</strong></div>
+      <div class="stat"><span>收集陽光</span><strong>${s.sunCollected}</strong></div>
+      <div class="stat"><span>抵擋波次</span><strong>${s.waves}</strong></div>
+      <div class="stat"><span>用時</span><strong>${Math.floor(game.gameTime)} 秒</strong></div>`;
 
     const actions = $('result-actions');
     actions.innerHTML = '';
@@ -90,10 +76,10 @@
     };
 
     if (win && game.levelIndex + 1 < LEVELS.length) {
-      mk('进入下一关 →', 'primary', () => startGame(game.levelIndex + 1));
+      mk('進入下一關 →', 'primary', () => startGame(game.levelIndex + 1));
     }
-    mk('重玩本关', win ? '' : 'primary', () => startGame(game.levelIndex));
-    mk('返回主菜单', '', () => {
+    mk('重玩本關', win ? '' : 'primary', () => startGame(game.levelIndex));
+    mk('返回首頁', '', () => {
       $('result-overlay').classList.add('hidden');
       showMenu();
     });
@@ -101,7 +87,7 @@
     $('result-overlay').classList.remove('hidden');
   };
 
-  /* ---------------- 设置：音效 / 自动拾取 ---------------- */
+  /* ---------------- 设置：音效 / 自動收集 ---------------- */
   const soundBtn = $('btn-sound');
   const autoBtn = $('btn-auto');
   const autoToggle = $('toggle-autocollect');
@@ -109,12 +95,12 @@
   function syncSettingsUI() {
     const sOn = Sound.isEnabled();
     if (soundBtn) {
-      soundBtn.textContent = sOn ? '🔊 音效：开' : '🔇 音效：关';
+      soundBtn.textContent = sOn ? '🔊 音效：開' : '🔇 音效：關';
       soundBtn.classList.toggle('muted', !sOn);
     }
     const aOn = game.autoCollect;
     if (autoBtn) {
-      autoBtn.textContent = aOn ? '☀️ 自动拾取阳光：开' : '☀️ 自动拾取阳光：关';
+      autoBtn.textContent = aOn ? '☀️ 自動收集陽光：開' : '☀️ 自動收集陽光：關';
       autoBtn.classList.toggle('active', aOn);
     }
     if (autoToggle) autoToggle.checked = aOn;
@@ -123,7 +109,7 @@
   function setAuto(on) {
     game.setAutoCollect(on);
     syncSettingsUI();
-    game.toast(on ? '已开启自动拾取阳光' : '已关闭自动拾取阳光');
+    game.toast(on ? '已開啟自動收集陽光' : '已關閉自動收集陽光');
   }
 
   if (soundBtn) soundBtn.addEventListener('click', () => {
@@ -155,7 +141,7 @@
     else if (act === 'menu') { $('pause-overlay').classList.add('hidden'); showMenu(); }
   });
 
-  /* ---------------- 画布输入 ---------------- */
+  /* ---------------- 畫布輸入 ---------------- */
   function toCanvasCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scale = Renderer.scale || 1;
@@ -183,7 +169,7 @@
     game.shovelMode = false;
   });
 
-  /* ---------------- 键盘 ---------------- */
+  /* ---------------- 鍵盤 ---------------- */
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
@@ -209,6 +195,7 @@
   });
 
   /* ---------------- 启动 ---------------- */
+  $('level-select').addEventListener('change',()=>{$('level-desc').textContent=LEVELS[Number($('level-select').value)].desc});$('start-game').addEventListener('click',()=>{Sound.unlock();Sound.click();startGame(Number($('level-select').value))});document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state===STATE.PLAYING)togglePause()});
   showMenu();
   game.lastFrame = performance.now();
   game.rafId = requestAnimationFrame(t => game.loop(t));
