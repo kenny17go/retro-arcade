@@ -23,5 +23,5 @@ function draw(){const s=b.scroll;rect(0,0,canvas.width,270,'#214b48');for(let la
 for(const e of b.enemies){rect(e.x-s,e.y,e.w,e.h,e.boss?'#596b73':'#a6533d');rect(e.x-s+4,e.y+3,e.w-8,7,'#e6b28a');rect(e.x-s-5,e.y+12,15,5,'#202d34');}
 const p=b.player;if(!b.immune||Math.floor(b.immune*12)%2){rect(p.x-s,p.y,p.w,p.h,'#365e85');rect(p.x-s+3,p.y,12,8,'#dfbd90');rect(p.x-s+1,p.y,16,3,'#d45b42');rect(p.x-s+(p.facing>0?12:-9),p.y+10,16,4,'#c7d3d2');}
 for(const q of b.shots)rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ff714c':'#ffe49a');
-el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01';}
+el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.1.2 · '+canvas.width+'×270';}
 function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
