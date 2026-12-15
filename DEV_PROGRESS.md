@@ -347,3 +347,5 @@ Beta 0.6：新增獨立scope PWA manifest、SVG icon、SW，預快取入口及�
 首頁新增綠色已可離線遊玩提示，核對當前scope active SW及指定版本全部預快取資源後才顯示；更新正式/預覽快取版本，實機待驗。
 
 離線狀態統一：核對 Garden 預覽與 Bomb 正式版已有快取完整性提示；補 Bubble 正式版同款提示及快取版本，僅完整快取且 SW active 時顯示。實機待驗，Garden 未正式上線。
+
+V1.0 使用者批准正式發布：gh-pages/garden/ 完整16檔（含授權、封面、PWA），首頁版本及相對導航修正，正式獨立快取，遊戲大廳新增06卡片及封面快取，根SW排除garden範圍。JS語法通過，正式部署與實機待確認。預覽及正式路徑同源，沿用原localStorage鍵。
