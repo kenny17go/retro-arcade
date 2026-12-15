@@ -38,6 +38,15 @@ const Renderer = (() => {
   /* ---------------- 背景：天空 / 草坪 / 房屋 ---------------- */
   function drawBackground(game) {
     const { W, H, HUD_W, TOP_OFFSET, COLS, ROWS, CELL_W, CELL_H } = CFG;
+    const world=Math.min(4,Math.max(0,Math.floor(((game?.level?.id||1)-1)/10)));
+    const palettes=[
+      ['#8fc63d','#7cb52f','#244c15','#c9b18c','#a58a63','#8a7050','#4a3318'],
+      ['#608d80','#527c70','#183f45','#8292a7','#596b86','#414d68','#26354b'],
+      ['#c6ad65','#b69a54','#624b24','#d6b58a','#b48b60','#89613d','#63452d'],
+      ['#759b79','#648a6a','#294b39','#a0aa94','#788a79','#53695b','#34483e'],
+      ['#9ba77a','#87976b','#414d32','#d1c5a0','#a99b78','#807256','#4b4235']
+    ];
+    const pal=palettes[world];
     const lawnY = TOP_OFFSET;
     const lawnH = ROWS * CELL_H;
 
@@ -63,19 +72,30 @@ const Renderer = (() => {
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const x = HUD_W + c * CELL_W, y = lawnY + r * CELL_H;
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#8fc63d' : '#7cb52f';
+        ctx.fillStyle = (r + c) % 2 === 0 ? pal[0] : pal[1];
         ctx.fillRect(x, y, CELL_W, CELL_H);
       }
     }
     // 右侧延伸（殭屍出场区）
     for (let r = 0; r < ROWS; r++) {
-      ctx.fillStyle = r % 2 === 0 ? '#7cb52f' : '#8fc63d';
+      ctx.fillStyle = r % 2 === 0 ? pal[1] : pal[0];
       ctx.fillRect(HUD_W + COLS * CELL_W, lawnY + r * CELL_H, W - (HUD_W + COLS * CELL_W), CELL_H);
+    }
+    // Subtle terrain details, fixed positions; never obscure planting cells.
+    if(world>0){
+      ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle=pal[2];ctx.fillStyle=pal[2];ctx.lineWidth=1.5;
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+        const x=HUD_W+c*CELL_W+12+(c*13+r*7)%19,y=lawnY+r*CELL_H+12;
+        if(world===1){ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+        if(world===2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9,y+3);ctx.lineTo(x+13,y-2);ctx.stroke();}
+        if(world===3){ctx.beginPath();ctx.ellipse(x,y,6,3,-.5,0,Math.PI*2);ctx.fill();}
+        if(world===4){ctx.strokeRect(x,y,8,8);}
+      }ctx.restore();
     }
     // 草纹理
     ctx.save();
     ctx.globalAlpha = .42;
-    ctx.strokeStyle = '#244c15'; ctx.lineWidth = 1.8;
+    ctx.strokeStyle = pal[2]; ctx.lineWidth = 1.8;
     for (let r = 0; r <= ROWS; r++) {
       const y = lawnY + r * CELL_H;
       ctx.beginPath(); ctx.moveTo(HUD_W, y + .5); ctx.lineTo(W, y + .5); ctx.stroke();
@@ -89,9 +109,9 @@ const Renderer = (() => {
     // 左侧房屋
     ctx.save();
     const hg = ctx.createLinearGradient(0, 0, HUD_W, 0);
-    hg.addColorStop(0, '#c9b18c');
-    hg.addColorStop(.75, '#a58a63');
-    hg.addColorStop(1, '#8a7050');
+    hg.addColorStop(0, pal[3]);
+    hg.addColorStop(.75, pal[4]);
+    hg.addColorStop(1, pal[5]);
     ctx.fillStyle = hg;
     ctx.fillRect(0, 0, HUD_W, H);
     // 砖纹
@@ -141,7 +161,7 @@ const Renderer = (() => {
     ctx.restore();
 
     // 底部泥土
-    ctx.fillStyle = '#4a3318';
+    ctx.fillStyle = pal[6];
     ctx.fillRect(0, lawnY + lawnH, W, H - (lawnY + lawnH));
 
     // 浓雾
