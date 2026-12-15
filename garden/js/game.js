@@ -25,11 +25,11 @@ class Game {
     this.resetGrid();
 
     this.sun = 50;
-    this.selected = null;      // 选中的植物 id
+    this.selected = null;      // 選中的植物 id
     this.shovelMode = false;
     this.hover = null;
 
-    this.cooldowns = {};       // 植物 id → 冷却结束时间
+    this.cooldowns = {};       // 植物 id → 冷却结束時間
     this.waveIndex = 0;
     this.waveTimer = 0;
     this.endlessN = 0;
@@ -54,7 +54,7 @@ class Game {
     this.introUntil = 0;
     this.introDuration = 2600;
 
-    // 自动拾取阳光（从本地设置读取）
+    // 自動收集陽光（从本地设置读取）
     this.autoCollect = Game.loadAutoCollect();
   }
 
@@ -62,7 +62,7 @@ class Game {
     this.grid = Array.from({ length: CFG.ROWS }, () => Array(CFG.COLS).fill(null));
   }
 
-  /* ================= 关卡启动 ================= */
+  /* ================= 關卡启动 ================= */
   startLevel(idx) {
     this.levelIndex = idx;
     this.level = LEVELS[idx];
@@ -92,7 +92,7 @@ class Game {
     this.skySunTimer = performance.now() + 3500;
     this.shakeUntil = 0;
 
-    // 首个波次时间
+    // 首個波次時間
     if (this.level.endless) {
       this.nextWaveAt = performance.now() + 10000;
     } else {
@@ -112,13 +112,13 @@ class Game {
 
     let dt = (now - this.lastFrame) / 1000;
     this.lastFrame = now;
-    if (dt > 0.05) dt = 0.05;      // 防止切标签后瞬移
+    if (dt > 0.05) dt = 0.05;      // 防止切标签後瞬移
     if (dt <= 0) return;
 
     if (this.state === STATE.PLAYING) {
       this.update(dt, now);
     } else if (this.state === STATE.PAUSED) {
-      // 暂停时只更新粒子淡出
+      // 暂停時只更新粒子淡出
     }
     Renderer.draw(this);
   }
@@ -162,7 +162,7 @@ class Game {
     this.texts = this.texts.filter(t => !t.dead);
     this.explosions = this.explosions.filter(e => now - e.start < e.duration);
 
-    // 所有波次已放出且场上无僵尸 → 胜利（每帧检查，而非只在最后一波生成时检查）
+    // 所有波次已放出且场上無殭屍 → 勝利（每帧检查，而非只在最後一波生成時检查）
     if (this.level && !this.level.endless &&
         this.waveIndex >= this.level.waves.length &&
         !this.zombies.some(z => !z.dead)) {
@@ -255,12 +255,12 @@ class Game {
     if (this.level.endless) return;
     const wavesLeft = this.waveIndex < this.level.waves.length;
     if (wavesLeft) return;
-    // 所有波次已放出，等场上僵尸清空
+    // 所有波次已放出，等场上殭屍清空
     const alive = this.zombies.some(z => !z.dead && !z.reachedHouse);
     if (!alive) this.finish(true);
   }
 
-  /* ---------------- 自动拾取阳光 ---------------- */
+  /* ---------------- 自動收集陽光 ---------------- */
   setAutoCollect(on) {
     this.autoCollect = !!on;
     try { localStorage.setItem('pvz-web-autocollect', this.autoCollect ? '1' : '0'); } catch (e) {}
@@ -270,21 +270,21 @@ class Game {
   static loadAutoCollect() {
     try {
       const v = localStorage.getItem('pvz-web-autocollect');
-      return v === null ? false : v === '1';   // 默认关闭
+      return v === null ? false : v === '1';   // 默认關閉
     } catch (e) { return false; }
   }
 
-  /** 自动收集已落地（或下落中）的阳光，带少量延迟更自然 */
+  /** 自动收集已落地（或下落中）的陽光，帶少量延迟更自然 */
   autoCollectSuns() {
     for (const s of this.suns) {
       if (s.collected) continue;
-      if (s.age < 0.35) continue;              // 刚出现时给玩家看清的机会
+      if (s.age < 0.35) continue;              // 刚出现時给玩家看清的机會
       if (s.falling && s.y < s.targetY - 120) continue;  // 快落地再收
       this.collectSun(s);
     }
   }
 
-  /* ================= 阳光 ================= */
+  /* ================= 陽光 ================= */
   updateSkySun(now) {
     if (!this.level.skySun) return;
     if (now < this.skySunTimer) return;
@@ -316,12 +316,12 @@ class Game {
   }
 
   bumpSunBox() {
-    this.sunBump = performance.now();   // 由画布 HUD 读取做缩放动画
+    this.sunBump = performance.now();   // 由畫布 HUD 读取做缩放动畫
   }
 
-  /* ================= 种植 / 铲除 ================= */
+  /* ================= 種植 / 铲除 ================= */
   plantAt(x, row) {
-    // 找到覆盖 x 的植物（僵尸从右往左，取最靠近的）
+    // 找到覆盖 x 的植物（殭屍从右往左，取最靠近的）
     let best = null;
     for (const p of this.plants) {
       if (p.row !== row) continue;
@@ -337,8 +337,8 @@ class Game {
     const def = PLANTS[this.selected];
     if (!def) return;
 
-    if (this.grid[row][col]) { this.toast('这里已经有植物了'); Sound.error(); return; }
-    if (this.sun < def.cost) { this.toast('阳光不足'); Sound.error(); return; }
+    if (this.grid[row][col]) { this.toast('这里已經有植物了'); Sound.error(); return; }
+    if (this.sun < def.cost) { this.toast('陽光不足'); Sound.error(); return; }
     const cdLeft = (this.cooldowns[def.id] || 0) - performance.now();
     if (cdLeft > 0) { this.toast('该植物冷却中'); Sound.error(); return; }
 
@@ -354,7 +354,7 @@ class Game {
     // 一次性植物立即触发
     if (p.isInstant) this.triggerInstant(p);
 
-    // 选中态保留（方便连续种植），但若阳光不够则取消
+    // 選中态保留（方便连续種植），但若陽光不够则取消
     if (this.sun < def.cost) this.selected = null;
     this.syncUI();
   }
@@ -405,7 +405,7 @@ class Game {
     }
   }
 
-  /* ================= 土豆雷 ================= */
+  /* ================= 馬鈴薯地雷 ================= */
   checkMines() {
     for (const p of this.plants) {
       if (!p.isMine) continue;
@@ -444,7 +444,7 @@ class Game {
     this.stats.score += 3;
   }
 
-  /* ================= 僵尸事件 ================= */
+  /* ================= 殭屍事件 ================= */
   onZombieKilled(z) {
     this.stats.killed++;
     this.stats.score += z.def.score;
@@ -536,14 +536,14 @@ class Game {
     return { unlocked: 1, best: 0, stars: {} };
   }
 
-  /* ================= 输入 ================= */
+  /* ================= 輸入 ================= */
   selectPlant(id) {
     if (this.shovelMode) this.shovelMode = false;
     if (this.selected === id) { this.selected = null; }
     else {
       const cdLeft = (this.cooldowns[id] || 0) - performance.now();
       if (cdLeft > 0) { this.toast('该植物冷却中'); Sound.error(); return; }
-      if (this.sun < PLANTS[id].cost) { this.toast('阳光不足'); Sound.error(); return; }
+      if (this.sun < PLANTS[id].cost) { this.toast('陽光不足'); Sound.error(); return; }
       this.selected = id;
       Sound.click();
     }
@@ -564,17 +564,17 @@ class Game {
   onPointerDown(x, y) {
     if (this.state !== STATE.PLAYING && this.state !== STATE.PAUSED) return;
 
-    // 1) 暂停按钮（任何状态下都可点）
+    // 1) 暂停按鈕（任何状态下都可点）
     if (hitRect(pauseRect(), x, y)) { if (this.onPauseRequest) this.onPauseRequest(); return; }
     if (this.state !== STATE.PLAYING) return;
 
-    // 2) 阳光（优先级高于 HUD，因为阳光可能飘到面板区域）
+    // 2) 陽光（优先级高于 HUD，因为陽光可能飘到面板区域）
     for (let i = this.suns.length - 1; i >= 0; i--) {
       const s = this.suns[i];
       if (!s.collected && s.hitTest(x, y)) { this.collectSun(s); return; }
     }
 
-    // 3) 顶部 HUD：种子卡 / 铲子
+    // 3) 顶部 HUD：種子卡 / 鏟子
     if (y <= UI.panel.y + UI.panel.h) {
       const rects = seedRects(this.level.plants);
       for (const r of rects) {
@@ -591,9 +591,9 @@ class Game {
     if (this.selected) { this.tryPlant(cell.col, cell.row); return; }
   }
 
-  /* ================= UI 同步（HUD 已画进画布，此处仅保留钩子） ================= */
+  /* ================= UI 同步（HUD 已畫進畫布，此处仅保留钩子） ================= */
   syncUI() {
-    /* 画布内 HUD 每帧由 Renderer 重绘，无需 DOM 同步 */
+    /* 畫布内 HUD 每帧由 Renderer 重绘，無需 DOM 同步 */
   }
 
   /* ================= 渲染入口（含震屏） ================= */
