@@ -17,8 +17,8 @@ const Renderer = (() => {
     if (!canvas) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const stage = document.getElementById('stage');
-    const availW = Math.max(320, stage.clientWidth - 16);
-    const availH = Math.max(240, stage.clientHeight - 16);
+    const availW = Math.max(1, stage.clientWidth - 8);
+    const availH = Math.max(1, stage.clientHeight - 8);
     const scale = Math.min(availW / CFG.W, availH / CFG.H, 1);
 
     const cssW = Math.floor(CFG.W * scale);
@@ -65,7 +65,7 @@ const Renderer = (() => {
         ctx.fillRect(x, y, CELL_W, CELL_H);
       }
     }
-    // 右侧延伸（僵尸出场区）
+    // 右侧延伸（殭屍出场区）
     for (let r = 0; r < ROWS; r++) {
       ctx.fillStyle = r % 2 === 0 ? '#7cb52f' : '#8fc63d';
       ctx.fillRect(HUD_W + COLS * CELL_W, lawnY + r * CELL_H, W - (HUD_W + COLS * CELL_W), CELL_H);
@@ -238,7 +238,7 @@ const Renderer = (() => {
     }
   }
 
-  /* ---------------- 僵尸 ---------------- */
+  /* ---------------- 殭屍 ---------------- */
   function drawZombies(game) {
     const t = performance.now() / 1000;
     const list = [...game.zombies].sort((a, b) => a.y - b.y);
@@ -336,7 +336,7 @@ const Renderer = (() => {
     }
   }
 
-  /* ---------------- 阳光 ---------------- */
+  /* ---------------- 陽光 ---------------- */
   function drawSuns(game) {
     const t = performance.now() / 1000;
     for (const s of game.suns) {
@@ -449,9 +449,9 @@ const Renderer = (() => {
     ctx.textAlign = 'center';
     ctx.lineWidth = 7;
     ctx.strokeStyle = 'rgba(0,0,0,.85)';
-    ctx.strokeText('一大波僵尸正在接近！', CFG.W / 2, CFG.TOP_OFFSET + 110);
+    ctx.strokeText('一大波殭屍正在接近！', CFG.W / 2, CFG.TOP_OFFSET + 110);
     ctx.fillStyle = '#ff5252';
-    ctx.fillText('一大波僵尸正在接近！', CFG.W / 2, CFG.TOP_OFFSET + 110);
+    ctx.fillText('一大波殭屍正在接近！', CFG.W / 2, CFG.TOP_OFFSET + 110);
     ctx.restore();
 
     ctx.save();
@@ -461,7 +461,7 @@ const Renderer = (() => {
     ctx.restore();
   }
 
-  /* ---------------- 关卡开场 ---------------- */
+  /* ---------------- 關卡開场 ---------------- */
   function drawIntro(game) {
     const el = game.introUntil - performance.now();
     if (!game.introUntil || el <= 0) return;
