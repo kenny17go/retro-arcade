@@ -47,6 +47,11 @@ function draw(){
  for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=k*(e.max>.2?26:9);rect(e.x-s+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(1,4*(1-k)),Math.max(1,4*(1-k)),i%2?'#ffbd59':'#fff0a0');}}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.4.1 · '+b.weapon;
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.4.2 · '+b.weapon;
 }
 function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+
+// iOS Safari gesture guard, scoped to active gameplay.
+for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']){
+ document.addEventListener(type,e=>{if(active&&e.cancelable)e.preventDefault();},{passive:false});
+}
