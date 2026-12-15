@@ -22,6 +22,16 @@ const musicBar = document.querySelector("#musicBar")!;
 options.onclose = () =>
   document.querySelector("#leave")!.before(controls, musicBar);
 import { read, save, sound, unlock } from "../shared.ts";
+let gunAudio: AudioContext | undefined;
+function gunshot(heavy:boolean){
+ try{
+ gunAudio??=new AudioContext();
+ if(gunAudio.state!=="running"){void gunAudio.resume();return}
+ const a=gunAudio,t=a.currentTime,b=a.createBuffer(1,Math.floor(a.sampleRate*(heavy?.13:.045)),a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ const n=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();n.buffer=b;filter.type="lowpass";filter.frequency.value=heavy?850:2400;gain.gain.value=heavy?.075:.035;n.connect(filter).connect(gain).connect(a.destination);n.start(t);
+ }catch{}
+}
 const canvas = document.querySelector<HTMLCanvasElement>("#flight canvas")!,
   panel = document.querySelector("section")!,
   play = document.querySelector("#play")!,
@@ -670,7 +680,7 @@ function step() {
         dy: -8,
         red: false,
       });
-  if (frame % 24 === 0) sound(0, 7);
+  if (frame % (model===2?18:12) === 0) gunshot(model===2);
   if (model === 1) {
     const width = power === 3 ? 3 : power;
     if (frame % 12 === 0)
@@ -1162,10 +1172,7 @@ function draw() {
   light(c, stage, frame);
   for (const e of enemies)
     if (e.ship) {
-      if (stage >= 5) {
-        platform(c, e.x, e.y, e.ship === 2, !!e.flash, frame);
-        continue;
-      }
+
       const big = e.ship === 2,
         w = big ? 21 : 11,
         h = big ? 48 : 27;
@@ -1188,7 +1195,9 @@ function draw() {
       r(a, -12, 12, 24, "#233847");
       r(a + 1, -9, 9, 16, "#b9c8c4");
       r(a + 3, -5, 5, 7, "#304560");
-      r(-w, h - 4, 2 * w, 3, "#f88852");
+      r(-w, h - 4, 2 * w, 3, "#87958d");
+      if(big){r(-17,-42,30,80,"#777b70");r(-15,-40,2,76,"#d7d5b9");for(let j=-36;j<38;j+=10)r(-2,j,2,6,"#e5dfbf");r(11,-17,8,29,"#37474b");r(13,-15,4,10,"#a7b6b5");for(const yy of [-32,30]){r(-20,yy,7,7,"#35474c");r(-18,yy-4,2,10,"#b4c0b6")}}
+      else{for(const yy of [-17,13]){r(-6,yy,12,9,"#35464b");r(-2,yy-5,2,13,"#b9c1b5");r(2,yy-5,2,13,"#b9c1b5")}}
       c.restore();
     }
   for (const w of wrecks) {
@@ -1225,6 +1234,7 @@ function draw() {
           maps[stage][6],
         );
       else flagship(e);
+      if(!naval){for(const dx of [-34,-20,20,34]){r(e.x+dx-4,e.y-13,8,22,"#38474a");r(e.x+dx-2,e.y-11,4,17,"#a0aaa0");const blade=[4,7,10,6][frame%4];r(e.x+dx-blade,e.y+10,blade*2,2,"#e3e5d0bb");}}
       if(!naval&&e.turrets)for(let j=0;j<2;j++){const tx=e.x+(j?25:-25);if(!e.turrets[j]){r(tx-7,e.y-7,14,14,'#18252dcc');r(tx-3,e.y-12-(frame%18),6,9,'#39434a99')}r(tx-12,e.y+36,24,3,'#17252d');r(tx-12,e.y+36,24*e.turrets[j]/Math.ceil(bossLife()*.18),3,'#ffc76a')}
       r(30, 51, 300, 25, "#06182bdd");
       c.font = "bold 13px system-ui";
