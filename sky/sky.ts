@@ -1282,22 +1282,22 @@ function draw() {
     c.save();
     c.translate(x, y);
     const angle=(66-spin)/66*Math.PI*2,face=Math.cos(angle);
-    const rise=42*(1-face)/2;
+    const rise=65*(1-face)/2;
     c.translate(0,-rise);
-    const zoom=1+.22*Math.sin(angle);
-    c.scale(zoom,zoom*Math.max(.14,Math.abs(face))*(face<0?-1:1));
+    const zoom=1+.55*(1-face)/2;
+    c.rotate(angle);
+    c.scale(zoom,zoom);
     plane(0,0,false);
-    if(face<0){
+    if(face<-.25){
       r(-16,-5,32,9,"#a8aaa0");
       r(-3,-15,6,29,"#c2c1b0");
       r(-2,-11,4,6,"#697477");
       r(-15,-2,30,2,"#d6d7c5");
     }
-    if(Math.abs(face)<.28){r(-20,-3,40,6,"#8b9b91");r(-4,-4,8,8,"#c2c8b9");}
     c.restore();
     c.strokeStyle = "#fff6a4";
     c.beginPath();
-    c.ellipse(x,y-21,24,42,0,Math.PI/2,Math.PI/2+angle);
+    c.ellipse(x,y-32,28,40,0,Math.PI/2,Math.PI/2+angle);
     c.stroke();
   } else if (guard <= 0 || damageFlash <= 0 || frame % 8 < 5)
     plane(x, y, false);
