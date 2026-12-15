@@ -1,6 +1,6 @@
 /* ===========================================================
    renderer-hud.js — 画布内 HUD（原版风格）
-   顶部木质种子槽 + 阳光计数器 + 铲子 + 暂停；底部进度条。
+   顶部木质种子槽 + 陽光计数器 + 鏟子 + 暫停；底部进度条。
    =========================================================== */
 
 const Hud = (() => {
@@ -48,7 +48,7 @@ const Hud = (() => {
     ctx.restore();
   }
 
-  /* ---------------- 阳光计数器 ---------------- */
+  /* ---------------- 陽光计数器 ---------------- */
   function sunCounter(ctx, game, t) {
     const b = UI.sunBox;
     woodPanel(ctx, b.x, b.y, b.w, b.h, 8);
@@ -141,7 +141,7 @@ const Hud = (() => {
       ctx.restore();
     }
 
-    // 阳光不足
+    // 陽光不足
     if (!afford) {
       ctx.save();
       ctx.globalAlpha = .38;
@@ -156,7 +156,7 @@ const Hud = (() => {
     ctx.restore();
   }
 
-  /* ---------------- 铲子 / 暂停 ---------------- */
+  /* ---------------- 鏟子 / 暫停 ---------------- */
   function shovelBtn(ctx, game, r) {
     const active = game.shovelMode;
     ctx.save();
@@ -172,7 +172,7 @@ const Hud = (() => {
     ctx.strokeStyle = active ? '#33691e' : '#6b4420';
     ctx.lineWidth = active ? 4 : 2.5; ctx.stroke();
 
-    // 铲子图形
+    // 鏟子图形
     ctx.save();
     ctx.translate(r.w / 2, r.h / 2 + 4);
     ctx.rotate(-0.5);
@@ -188,9 +188,9 @@ const Hud = (() => {
     ctx.font = 'bold 10px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.65)';
-    ctx.strokeText('铲子', r.w / 2, r.h - 9);
+    ctx.strokeText('鏟子', r.w / 2, r.h - 9);
     ctx.fillStyle = '#4a3410';
-    ctx.fillText('铲子', r.w / 2, r.h - 9);
+    ctx.fillText('鏟子', r.w / 2, r.h - 9);
     ctx.restore();
     ctx.restore();
   }
@@ -282,7 +282,7 @@ const Hud = (() => {
       ctx.restore();
     }
 
-    // 僵尸头标记
+    // 殭屍头标记
     ctx.save();
     const mx = b.x + b.w * Math.max(0, Math.min(1, ratio));
     ctx.translate(mx, b.y + b.h / 2);
@@ -309,7 +309,7 @@ const Hud = (() => {
     ctx.restore();
   }
 
-  /* ---------------- 关卡名 ---------------- */
+  /* ---------------- 關卡名 ---------------- */
   function levelTag(ctx, game) {
     if (!game.level) return;
     ctx.save();
