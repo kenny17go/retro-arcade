@@ -218,13 +218,33 @@ const LEVELS = [
     ],
   },
   {
-    id: 5, code: '∞', name: '無盡 · 生存挑戰',
+    id: 51, code: '∞', name: '無盡 · 生存挑戰',
     desc: '波次無限，難度持續攀升，挑戰最高分',
     plants: ALL_PLANTS,
     sunStart: 200, skySun: true,
     endless: true, waves: [],
   },
 ];
+
+/* Garden career expansion: deterministic wave composition */
+const survivalLevel = LEVELS.pop();
+const worlds = ['陽光庭院','月光花園','荒野防線','迷霧森林','終極花園'];
+const themes = ['前線警戒','快速突襲','重裝部隊','雙重防線','集結攻勢','資源考驗','混合軍團','持久防守','精銳來襲','最終防線'];
+for(let id=5;id<=50;id++){
+  const world=Math.floor((id-1)/10), step=(id-1)%10;
+  const count=8+world+Math.floor(step/4);
+  const waves=Array.from({length:count},(_,i)=>{
+    const n=i+1, types={basic:Math.min(5,2+Math.floor(n/3)),cone:1+Math.floor(n/3)};
+    if(n>=3)types.bucket=1+Math.floor((n+world)/5);
+    if(n>=4)types[step%2?'pole':'newspaper']=1+Math.floor(world/2);
+    if(n>=5)types[step%3?'screen':'dancer']=1+Math.floor(world/3);
+    if(n>=6)types.football=1+Math.floor(world/2);
+    if(n===count)types.gargantuar=1+Math.floor(world/2);
+    return {at:20000+i*(24000-world*1000),types:Object.entries(types).map(([k,v])=>k+'*'+v).join(','),big:n%3===0||n===count};
+  });
+  LEVELS.push({id,code:(world+1)+'-'+(step+1),name:worlds[world]+' · '+themes[step],desc:'第 '+id+' 關：'+themes[step]+'，共 '+count+' 波敵人',plants:ALL_PLANTS,sunStart:200+world*25,skySun:true,fog:world===3?.2+step*.025:0,waves});
+}
+LEVELS.push(survivalLevel);
 
 /* 無盡模式波次生成器 */
 function endlessWave(n) {
