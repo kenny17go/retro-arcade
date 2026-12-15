@@ -1252,17 +1252,16 @@ function draw() {
     }
   }
   for (const p of items) {
-    r(
-      p.x - 13,
-      p.y - 13,
-      26,
-      26,
-      p.label === "+" ? "#77ffb0" : p.label === "P" ? "#ff97e8" : "#ffce60",
-    );
-    r(p.x - 11, p.y - 11, 22, 22, "#092242");
-    c.fillStyle = "#fff";
-    c.font = "bold 17px monospace";
-    c.fillText(p.label, p.x - 5, p.y + 6);
+    c.save();c.translate(Math.round(p.x),Math.round(p.y));
+    const repair=p.label==="+",powerup=p.label==="P",accent=repair?"#8be4a1":powerup?"#f2c66b":"#9bd7f2";
+    c.shadowColor=accent;c.shadowBlur=5;
+    r(-14,-14,28,28,"#26352e");c.shadowBlur=0;
+    r(-12,-12,24,24,accent);r(-10,-10,20,20,"#34453e");
+    r(-9,-9,18,2,"#ffffff40");r(-9,8,18,1,"#101d23");
+    if(repair){r(-7,-7,14,13,"#e5e6d5");r(-3,-9,6,3,"#a9b3a2");r(-2,-5,4,9,"#b33d36");r(-5,-2,10,3,"#b33d36");}
+    else if(powerup){for(const dx of [-5,2]){r(dx,-6,4,12,"#b88c42");r(dx,-8,4,3,"#e9d29b");r(dx+1,-5,1,9,"#fff0b2");r(dx,4,4,2,"#5e5036");}}
+    else{for(const dx of [-5,5]){r(dx-1,-8,3,13,"#dce4d7");r(dx-4,-3,9,4,"#9fbac0");r(dx-3,3,7,2,"#b7c6c4");}}
+    c.fillStyle=accent;c.font="bold 8px monospace";c.textAlign="center";c.fillText(repair?"R":p.label,0,11);c.restore();
   }
   if (escort) {
     for (const dx of [-31, 31]) plane(x + dx, y + 21, false, 0.62);
