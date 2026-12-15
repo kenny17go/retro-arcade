@@ -8,7 +8,7 @@ const CFG = {
   CELL_W: 96,
   CELL_H: 100,
   HUD_W: 108,          // 左側房屋区宽度
-  TOP_OFFSET: 96,      // 顶部種子槽高度
+  TOP_OFFSET: 96,      // 頂部種子槽高度
   BOTTOM_H: 64,        // 底部進度条区域
 
   get W() { return this.HUD_W + this.COLS * this.CELL_W; },   // 972
@@ -25,7 +25,7 @@ const CFG = {
 
 /* ---------------- UI 布局（畫布内 HUD） ---------------- */
 const UI = {
-  panel:   { x: 4, y: 4, w: 964, h: 86 },      // 顶部木质面板
+  panel:   { x: 4, y: 4, w: 964, h: 86 },      // 頂部木质面板
   sunBox:  { x: 12, y: 8, w: 92, h: 78 },      // 陽光计数器
   seedStart: 112,                              // 種子卡起始 x
   seedMaxW: 78,                                // 種子卡最大宽度
@@ -33,15 +33,15 @@ const UI = {
   seedH: 78,
   seedY: 8,
   shovel:  { w: 54, h: 78 },                   // 鏟子（紧跟種子卡）
-  pause:   { w: 42, h: 36 },                   // 暂停按鈕
+  pause:   { w: 42, h: 36 },                   // 暫停按鈕
   progress:{ x: 210, y: 612, w: 700, h: 22 },  // 底部進度条
 };
 
-/** 依据本關植物列表计算種子卡矩形（同時供绘制与點擊命中使用） */
+/** 依据本關植物列表计算種子卡矩形（同時供绘制與點擊命中使用） */
 function seedRects(plantIds) {
   const n = plantIds.length;
   if (!n) return [];
-  const right = CFG.W - 12 - UI.pause.w - 8 - UI.shovel.w - 8;   // 给鏟子和暂停留位
+  const right = CFG.W - 12 - UI.pause.w - 8 - UI.shovel.w - 8;   // 給鏟子和暫停留位
   const avail = right - UI.seedStart;
   const w = Math.min(UI.seedMaxW, Math.floor((avail - UI.seedGap * (n - 1)) / n));
   const out = [];
@@ -55,7 +55,7 @@ function seedRects(plantIds) {
   return out;
 }
 
-/** 鏟子 / 暂停按鈕矩形 */
+/** 鏟子 / 暫停按鈕矩形 */
 function shovelRect(plantIds) {
   const rects = seedRects(plantIds);
   const last = rects.length ? rects[rects.length - 1] : { x: UI.seedStart, w: 0 };
@@ -96,7 +96,7 @@ const PLANTS = {
   cherrybomb: {
     id: 'cherrybomb', name: '櫻桃炸彈', cost: 150, cd: 20000, hp: 9999,
     tags: ['instant', 'explode'], blastRadius: 1.6, blastDamage: 1800,
-    desc: '引爆 3×3 范圍，秒殺小殭屍',
+    desc: '引爆 3×3 範圍，秒殺小殭屍',
   },
   jalapeno: {
     id: 'jalapeno', name: '火爆辣椒', cost: 125, cd: 20000, hp: 9999,
@@ -111,7 +111,7 @@ const PLANTS = {
   chomper: {
     id: 'chomper', name: '大嘴花', cost: 150, cd: 8000, hp: 300,
     chewTime: 12000, tags: ['chomper'],
-    desc: '吞掉一只殭屍，咀嚼期間無防備',
+    desc: '吞掉一隻殭屍，咀嚼期間無防備',
   },
 };
 
@@ -161,7 +161,7 @@ const ALL_PLANTS = ['sunflower','peashooter','wallnut','snowpea','repeater','che
 const LEVELS = [
   {
     id: 1, code: '1-1', name: '白天 · 前院',
-    desc: '教學關：用向日葵攒陽光，豌豆射手清理殭屍',
+    desc: '教學關：用向日葵累積陽光，豌豆射手清理殭屍',
     plants: ['sunflower','peashooter','wallnut','potatomine'],
     sunStart: 75, skySun: true,
     waves: [
@@ -203,7 +203,7 @@ const LEVELS = [
   },
   {
     id: 4, code: '1-4', name: '濃霧 · 高難度',
-    desc: '報紙殭屍与鐵門殭屍登場，注意牠們的護具',
+    desc: '報紙殭屍與鐵門殭屍登場，注意牠們的護具',
     plants: ALL_PLANTS,
     sunStart: 200, skySun: true, fog: 0.2,
     waves: [
