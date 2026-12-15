@@ -362,3 +362,6 @@ V1.0 大廳封面依使用者截圖裁切替換為內嵌 WebP，更新根快取�
 
 ### Alpha 0.1 核心原型
 新增 alien/engine.ts、battle.ts、index.html、main.ts：原創物理、八向瞄準、卷軸、12敵軍及Boss、生命與勝敗、全螢幕疊加觸控、鍵盤及暫停。程序幾何美術僅佔位，單人、未完成武器切換、趴下、配樂、存檔與PWA。未編譯、未測試、未部署；外部授權尚待核實，未取用第三方程式。正式六款未改。
+
+### Alpha 0.1 預覽建置
+修正低地敵軍生成及蹲下水平射擊。新增 .github/workflows/alien-preview.yml，npm ci、獨立 strict TypeScript 檢查、Vite 建置及僅同步 gh-pages/preview/alien/。工作流提交 b9d8fd1；尚待確認CI與線上成品，未宣稱發布成功。正式大廳未改。
