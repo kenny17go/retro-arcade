@@ -383,3 +383,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Alpha 0.3.1 武器補給
 新增 N/M/S/L/F/R 六武器、射速與彈道差異、雷射穿透、火箭周邊削血（不直接擊殺）、敵軍每兩次擊殺掉落輪替補給、接觸換槍、受傷回標準槍、HUD與補給字母色彩。未改全螢幕布局。待CI及實機驗證，音效與難度平衡尚未完成。
+
+### Alpha 0.4 音效與難度
+0.3.1 CI #20、Retro Arcade #372 success。新增原創 Web Audio 合成旋律與射擊、受傷、跳躍、擊殺音效，首頁音效/音樂設定，四難度調整生命、敵軍血量、Boss血量、敵彈速度與頻率。未改操作布局。待CI及iOS音訊實測；尚無雙人、PWA、多關卡。
