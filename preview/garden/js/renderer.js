@@ -72,8 +72,8 @@ const Renderer = (() => {
     }
     // 草纹理
     ctx.save();
-    ctx.globalAlpha = .07;
-    ctx.strokeStyle = '#1b3a06'; ctx.lineWidth = 1;
+    ctx.globalAlpha = .42;
+    ctx.strokeStyle = '#244c15'; ctx.lineWidth = 1.8;
     for (let r = 0; r <= ROWS; r++) {
       const y = lawnY + r * CELL_H;
       ctx.beginPath(); ctx.moveTo(HUD_W, y + .5); ctx.lineTo(W, y + .5); ctx.stroke();
@@ -168,12 +168,12 @@ const Renderer = (() => {
     else ok = !occupied && game.sun >= PLANTS[game.selected].cost;
 
     ctx.save();
-    ctx.globalAlpha = .32;
-    ctx.fillStyle = ok ? '#ffffff' : '#ff5252';
+    ctx.globalAlpha = .42;
+    ctx.fillStyle = ok ? '#fff6a0' : '#ff5252';
     ctx.fillRect(x, y, CFG.CELL_W, CFG.CELL_H);
     ctx.globalAlpha = .95;
-    ctx.strokeStyle = ok ? '#ffffff' : '#ff5252';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = ok ? '#fff6a0' : '#ff5252';
+    ctx.lineWidth = 5;
     ctx.strokeRect(x + 2, y + 2, CFG.CELL_W - 4, CFG.CELL_H - 4);
 
     if (ok && game.selected && !game.shovelMode) {
