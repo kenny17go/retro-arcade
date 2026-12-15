@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111923" />
+    <title>Retro Arcade｜雷霆之翼</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <script type="module" crossorigin src="./assets/index-BRNDLTP6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cm4HRJlz.css">
+  </head>
+  <body>
+    <div id="flight" hidden>
+      <canvas width="360" height="640"></canvas>
+      <div id="flightHud"><span></span><button id="pause">Ⅱ</button></div>
+      <div id="track"></div>
+      <button id="roll">炸彈</button>
+    </div>
+    <main id="home">
+      <header>
+        <b>▟▙　RETRO ARCADE</b><small>經典遊戲工坊</small>
+        <div id="offline" role="status">正在檢查離線資源…</div>
+        <button id="help">遊戲說明</button>
+        <button id="settings">⚙　設定</button>
+      </header>
+      <div class="games" role="navigation" aria-label="切換遊戲">
+        <a href="../../../">‹　返回遊戲大廳</a>
+        <a href="../../../sky/">02　蒼潮飛行隊　↗</a>
+      </div>
+      <section>
+        <div id="art">
+          <canvas id="cover" width="400" height="280"></canvas>
+          <article>
+            <small>▰▰▰　ARCADE SERIES　 /　 003</small>
+            <h1>THUNDER<br />WINGS</h1>
+            <strong>雷 霆 之 翼</strong>　<em>V0.9 RC</em>
+          </article>
+        </div>
+        <aside>
+          <h2><span id="title"></span><small id="high"></small></h2>
+          <p id="result"></p>
+          <div id="rules">
+            <label
+              >作戰模式<select id="mode" aria-label="遊戲模式">
+                <option value="story">十關生涯</option>
+                <option value="survival">無限生存</option>
+              </select></label
+            >
+            <label
+              >難度<select id="difficulty" aria-label="難度">
+                <option>休閒</option>
+                <option selected>標準</option>
+                <option>困難</option>
+                <option>王牌</option>
+              </select></label
+            >
+          </div>
+          <label id="stageRow"
+            >生涯關卡<select id="stage" aria-label="選擇戰場"></select
+          ></label>
+          <div id="hangar" role="group" aria-label="出擊戰機"></div>
+
+          <div id="supply" hidden>
+            <strong>下一戰補給 · 三選一</strong>
+            <div>
+              <button>火力<br />升一階</button><button>護盾<br />12 秒</button
+              ><button>僚機<br />20 秒</button>
+            </div>
+          </div>
+
+          <button id="play" class="gold">▶　開始出擊</button>
+          <footer id="controls">
+            <button id="hand"></button><button id="wing"></button>
+          </footer>
+          <div id="musicBar">
+            <label for="music">配樂</label
+            ><input type="range" min="0" max="100" step="5" id="music" /><output
+              for="music"
+            ></output>
+          </div>
+          <button id="leave" hidden>結束本局</button>
+        </aside>
+      </section>
+      <p id="hint"></p>
+    </main>
+    <dialog id="info">
+      <h2>遊戲說明</h2>
+      <p>
+        拖曳或使用方向鍵移動，戰機會自動連射。按炸彈鍵、第二指點戰場或按空白鍵可清除敵彈並短暫無敵。按
+        P 或右上角 Ⅱ 暫停。
+      </p>
+      <p>
+        P 提升火力，R/L/H 切換三色武器，B 補充炸彈，W 召喚雙僚機，＋ 修復機體。生涯每關通關、達成 8
+        連擊、無傷各得一星。無限生存會循環十個戰場並逐戰加速。
+      </p>
+      <form method="dialog"><button class="gold">返回</button></form>
+    </dialog>
+    <dialog id="options">
+      <h2>操作設定</h2>
+      <p>切換操控慣用手與僚機隊形，選擇會自動保存。</p>
+      <div id="adjust"></div>
+      <form method="dialog"><button class="gold">完成</button></form>
+    </dialog>
+  </body>
+</html>
