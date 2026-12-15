@@ -187,6 +187,9 @@ canvas.addEventListener('pointercancel',cancelPlacement);canvas.addEventListener
 
   /* ---------------- 启动 ---------------- */
   $('level-select').addEventListener('change',()=>{$('level-desc').textContent=LEVELS[Number($('level-select').value)].desc});$('start-game').addEventListener('click',()=>{Sound.unlock();Sound.click();startGame(Number($('level-select').value))});document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state===STATE.PLAYING)togglePause()});
+  const tips={sunflower:'優先種在後方，建立陽光收入。',peashooter:'每1.4秒射出一顆豌豆，守住同一排。',wallnut:'放在前方阻擋敵人，保護後方射手。',snowpea:'攻擊並減速，搭配其他射手。',repeater:'每次射出兩顆豌豆，強化同排火力。',cherrybomb:'敵人聚集時使用，範圍爆炸傷害1800。',jalapeno:'對整排敵人造成1800傷害，適合緊急救援。',potatomine:'種下後需10秒準備，提早放在敵人前方。',chomper:'吞食敵人後需12秒咀嚼，宜搭配防禦。'};
+  const guide=$('plant-overlay');function openGuide(){const list=$('plant-list');list.replaceChildren();for(const d of Object.values(PLANTS)){const card=document.createElement('section');const cv=document.createElement('canvas');cv.width=96;cv.height=96;Sprites.packetIcon(cv.getContext('2d'),d.id,48,48,82,0);const info=document.createElement('div');const h=document.createElement('strong');h.textContent=d.name+' · ☀ '+d.cost;const meta=document.createElement('small');meta.textContent='冷卻 '+d.cd/1000+' 秒';const desc=document.createElement('p');desc.textContent=tips[d.id]||d.desc;info.append(h,meta,desc);card.append(cv,info);list.append(card)}guide.classList.remove('hidden');guide.scrollTop=0}
+  $('plant-guide').onclick=openGuide;$('plant-guide-pause').onclick=openGuide;$('plant-close').onclick=()=>guide.classList.add('hidden');
   showMenu();
   game.lastFrame = performance.now();
   game.rafId = requestAnimationFrame(t => game.loop(t));
