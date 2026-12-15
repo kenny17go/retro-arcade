@@ -144,24 +144,15 @@
   /* ---------------- 畫布輸入 ---------------- */
   function toCanvasCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const scale = Renderer.scale || 1;
-    return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
+    return {x:(clientX-rect.left)*CFG.W/rect.width,y:(clientY-rect.top)*CFG.H/rect.height};
   }
 
-  canvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    Sound.unlock();
-    const { x, y } = toCanvasCoords(e.clientX, e.clientY);
-    game.onPointerMove(x, y);
-    game.onPointerDown(x, y);
-  });
-
-  canvas.addEventListener('pointermove', e => {
-    const { x, y } = toCanvasCoords(e.clientX, e.clientY);
-    game.onPointerMove(x, y);
-  });
-
-  canvas.addEventListener('pointerleave', () => { game.hover = null; });
+  let pending=null;
+canvas.addEventListener('pointerdown',e=>{if(pending)return;e.preventDefault();Sound.unlock();const {x,y}=toCanvasCoords(e.clientX,e.clientY);game.onPointerMove(x,y);if(e.pointerType!=='mouse'&&game.state===STATE.PLAYING&&game.hover&&(game.selected||game.shovelMode)&&!game.suns.some(s=>!s.collected&&s.hitTest(x,y))){pending={id:e.pointerId,level:game.levelIndex};canvas.setPointerCapture(e.pointerId);return}game.onPointerDown(x,y)});
+canvas.addEventListener('pointermove',e=>{if(pending&&pending.id!==e.pointerId)return;const {x,y}=toCanvasCoords(e.clientX,e.clientY);game.onPointerMove(x,y)});
+canvas.addEventListener('pointerup',e=>{if(!pending||pending.id!==e.pointerId)return;const p=pending;pending=null;const {x,y}=toCanvasCoords(e.clientX,e.clientY);game.onPointerMove(x,y);if(game.state===STATE.PLAYING&&game.levelIndex===p.level&&game.hover){const {col,row}=game.hover;if(game.shovelMode)game.tryShovel(col,row);else if(game.selected)game.tryPlant(col,row)}game.hover=null});
+function cancelPlacement(){pending=null;game.hover=null}
+canvas.addEventListener('pointercancel',cancelPlacement);canvas.addEventListener('lostpointercapture',cancelPlacement);canvas.addEventListener('pointerleave',()=>{if(!pending)game.hover=null});document.addEventListener('visibilitychange',cancelPlacement);
 
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
