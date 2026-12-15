@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>植物大战僵尸 · 网页版</title>
-<meta name="description" content="纯前端植物大战僵尸网页版，Canvas 手绘还原原版画风，9 种植物 / 9 种僵尸 / 5 个关卡，零依赖。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>植物防衛戰 Alpha 0.2</title>
+<meta name="description" content="純前端植物大战殭屍網頁版，Canvas 手绘還原原版畫風，9 種植物 / 9 種殭屍 / 5 個關卡，零依賴。">
 <meta name="theme-color" content="#2d5016">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌻</text></svg>">
 <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 
 <div id="app">
 
-  <!-- ===== 游戏画布（含全部 HUD） ===== -->
+  <!-- ===== 遊戲畫布（含全部 HUD） ===== -->
   <div id="stage">
     <canvas id="game"></canvas>
     <div id="toast" class="hidden"></div>
@@ -21,16 +21,16 @@
     <!-- 暂停遮罩 -->
     <div id="pause-overlay" class="overlay hidden">
       <div class="panel">
-        <h2>游戏暂停</h2>
-        <p class="muted">按 <kbd>空格</kbd> 或点击下方按钮继续</p>
+        <h2>遊戲暂停</h2>
+        <p class="muted">按 <kbd>空格</kbd> 或點擊下方按鈕繼續</p>
         <div class="btn-row">
-          <button class="btn primary" data-act="resume">继续游戏</button>
-          <button class="btn" data-act="restart">重新开始</button>
-          <button class="btn" data-act="menu">返回主菜单</button>
+          <button class="btn primary" data-act="resume">繼續遊戲</button>
+          <button class="btn" data-act="restart">重新開始</button>
+          <button class="btn" data-act="menu">返回首頁</button>
         </div>
         <div class="btn-row">
-          <button id="btn-sound" class="btn small">🔊 音效：开</button>
-          <button id="btn-auto" class="btn small">☀️ 自动拾取阳光：关</button>
+          <button id="btn-sound" class="btn small">🔊 音效：開</button>
+          <button id="btn-auto" class="btn small">☀️ 自動收集陽光：關</button>
         </div>
       </div>
     </div>
@@ -39,25 +39,25 @@
   <!-- ===== 主菜单 ===== -->
   <div id="menu-overlay" class="overlay">
     <div class="panel wide">
-      <h1 class="title">植物大战僵尸</h1>
-      <p class="subtitle">网页版 · Canvas 手绘还原原版画风 · 零依赖</p>
+      <header class="arc-brand">經典遊戲工坊 <small>ARCADE SERIES / 006</small></header><nav class="arc-nav"><a href="../../">返回遊戲大廳</a><a href="../../bubble/">05 彩虹泡泡樂</a></nav><h1 class="title">植物防衛戰</h1>
+      <p class="subtitle">GARDEN DEFENDERS · Alpha 0.2</p>
 
-      <div id="level-select"></div>
+      <div class="setup"><label for="level-select">生涯關卡</label><select id="level-select"></select><p id="level-desc"></p><button id="start-game" class="btn primary">▶ 開始防守</button></div>
 
       <div class="btn-row">
-        <button id="btn-help2" class="btn">玩法说明</button>
+        <button id="btn-help2" class="btn">玩法說明</button>
       </div>
 
       <div class="best-box">
-        <span>历史最高：</span>
+        <span>歷史最高：</span>
         <strong id="best-score">0 分</strong>
         <span class="sep">·</span>
-        <span>已解锁：</span>
-        <strong id="best-level">1 关</strong>
+        <span>已解鎖：</span>
+        <strong id="best-level">1 關</strong>
       </div>
 
       <footer class="credits">
-        键盘 <kbd>1</kbd>-<kbd>9</kbd> 选卡 · <kbd>S</kbd> 铲子 · <kbd>G</kbd> 自动拾取 · <kbd>空格</kbd> 暂停
+        鍵盤 <kbd>1</kbd>-<kbd>9</kbd> 選卡 · <kbd>S</kbd> 鏟子 · <kbd>G</kbd> 自動收集 · <kbd>空格</kbd> 暂停
       </footer>
     </div>
   </div>
@@ -65,7 +65,7 @@
   <!-- ===== 结算面板 ===== -->
   <div id="result-overlay" class="overlay hidden">
     <div class="panel">
-      <h2 id="result-title">胜利！</h2>
+      <h2 id="result-title">勝利！</h2>
       <div id="result-stats"></div>
       <div class="btn-row" id="result-actions"></div>
     </div>
@@ -74,36 +74,36 @@
   <!-- ===== 帮助面板 ===== -->
   <div id="help-overlay" class="overlay hidden">
     <div class="panel wide">
-      <h2>玩法说明</h2>
+      <h2>玩法說明</h2>
       <div class="help-grid">
         <section>
-          <h3>🎯 目标</h3>
-          <p>僵尸会从右侧进攻。用植物挡住它们，别让任何僵尸走到最左边进屋。撑过该关卡的所有波次即获胜。</p>
+          <h3>🎯 目標</h3>
+          <p>殭屍會从右側進攻。用植物擋住牠們，别讓任何殭屍走到最左邊進屋。撑過该關卡的所有波次即獲胜。</p>
         </section>
         <section>
-          <h3>☀️ 阳光</h3>
-          <p>种下<b>向日葵</b>可持续产出阳光，天上也会掉落阳光，点击即可收集。阳光是所有植物的“钱”。</p>
+          <h3>☀️ 陽光</h3>
+          <p>種下<b>向日葵</b>可持續產出陽光，天上也會掉落陽光，點擊即可收集。陽光是所有植物的“錢”。</p>
           <label class="switch-row">
             <input type="checkbox" id="toggle-autocollect">
             <span class="switch-track"><span class="switch-knob"></span></span>
-            <span class="switch-label">自动拾取阳光</span>
+            <span class="switch-label">自動收集陽光</span>
           </label>
         </section>
         <section>
-          <h3>🌱 种植</h3>
-          <p>点击顶部<b>种子卡</b>选中植物 → 点击草坪格子种植。再次点击可取消。<b>铲子</b> 可移除已有植物。</p>
+          <h3>🌱 種植</h3>
+          <p>點擊顶部<b>種子卡</b>選中植物 → 點擊草坪格子種植。再次點擊可取消。<b>鏟子</b> 可移除已有植物。</p>
         </section>
         <section>
-          <h3>⌨️ 快捷键</h3>
-          <p><kbd>1</kbd>-<kbd>9</kbd> 选卡 · <kbd>S</kbd> 铲子 · <kbd>G</kbd> 自动拾取 · <kbd>空格</kbd> 暂停 · <kbd>Esc</kbd> 取消</p>
+          <h3>⌨️ 快捷鍵</h3>
+          <p><kbd>1</kbd>-<kbd>9</kbd> 選卡 · <kbd>S</kbd> 鏟子 · <kbd>G</kbd> 自動收集 · <kbd>空格</kbd> 暂停 · <kbd>Esc</kbd> 取消</p>
         </section>
         <section>
-          <h3>🧟 僵尸类型</h3>
-          <p><b>普通</b>：基础单位。<b>路障</b>：戴锥筒，血厚。<b>铁桶</b>：铁桶护头。<b>撑杆</b>：跳过第一株植物。<b>报纸</b>：报纸被打掉后会加速。<b>铁门</b>：正面有铁门格挡。<b>橄榄球</b>：又快又硬。<b>巨人</b>：一击摧毁植物。</p>
+          <h3>🧟 殭屍類型</h3>
+          <p><b>普通</b>：基础单位。<b>路障</b>：戴錐筒，血厚。<b>鐵桶</b>：鐵桶护头。<b>撐竿</b>：跳過第一株植物。<b>報紙</b>：報紙被打掉後會加速。<b>鐵門</b>：正面有鐵門格擋。<b>橄欖球</b>：又快又硬。<b>巨人</b>：一擊摧毀植物。</p>
         </section>
         <section>
           <h3>💡 小技巧</h3>
-          <p>前两列优先种向日葵滚经济；<b>坚果墙</b>放前排抗伤；<b>樱桃炸弹</b>可清掉一波密集僵尸；<b>寒冰射手</b>能减速，配合豌豆输出极高。</p>
+          <p>前兩列优先種向日葵滚經濟；<b>堅果牆</b>放前排抗傷；<b>櫻桃炸彈</b>可清掉一波密集殭屍；<b>寒冰射手</b>能減速，配合豌豆輸出極高。</p>
         </section>
       </div>
       <div class="btn-row">
