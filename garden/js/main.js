@@ -1,7 +1,7 @@
 /* ===========================================================
    main.js — 启动 / UI 绑定 / 輸入事件
    HUD（陽光栏 / 種子槽 / 進度条）已全部畫進畫布，
-   这里只负责弹窗层与輸入。
+   這裡只负责弹窗层與輸入。
    =========================================================== */
 
 (function () {
@@ -41,7 +41,7 @@
     game.startLevel(idx);
   }
 
-  /* ---------------- 暂停 ---------------- */
+  /* ---------------- 暫停 ---------------- */
   function togglePause() {
     if (game.state === STATE.PLAYING) game.state = STATE.PAUSED;
     else if (game.state === STATE.PAUSED) game.state = STATE.PLAYING;
