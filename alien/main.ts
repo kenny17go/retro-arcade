@@ -1,16 +1,16 @@
 import {Battle,weaponColors} from './battle';
 import {ArcadeAudio} from './audio';
-import {jungle} from './engine';
+import {stages} from './stages';
 const el=(id:string)=>document.getElementById(id)!;
 const canvas=el('board') as HTMLCanvasElement,c=canvas.getContext('2d')!;
 const audio=new ArcadeAudio();
 let b=new Battle(),active=false,paused=false,last=0;
 const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;
 function clear(){keys.clear();dx=dy=0;fire=jump=false;}
-function start(){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value));active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
-function stop(){paused=true;clear();el('message').textContent='暫停';el('result').hidden=false;}
-el('go').onclick=start;el('pause').onclick=stop;
-el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else start();};
+function start(stage=Number((el('stage') as HTMLSelectElement).value)){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value),stage);active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
+function stop(){el('retry').textContent='繼續';paused=true;clear();el('message').textContent='暫停';el('result').hidden=false;}
+el('go').onclick=()=>start();el('pause').onclick=stop;
+el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else if(b.state==='won'&&b.stage<9)start(b.stage+1);else start(b.stage);};
 el('back').onclick=()=>{active=false;clear();el('game').hidden=true;el('home').hidden=false;};
 addEventListener('keydown',e=>{if(active&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop();});
@@ -23,9 +23,9 @@ function rect(x:number,y:number,w:number,h:number,color:string){c.fillStyle=colo
 function resize(){const r=el('game').getBoundingClientRect();if(r.height>0){const w=Math.round(270*r.width/r.height);if(canvas.width!==w)canvas.width=w;}}
 function draw(){
  const s=b.scroll,w=canvas.width,t=performance.now()/1000;
- rect(0,0,w,270,'#789b83');
- for(let y=0;y<150;y+=5)rect(0,y,w,5,y<65?'#91b5a0':y<105?'#779e88':'#577f70');
- for(let layer=0;layer<3;layer++){
+ const theme=stages[b.stage];rect(0,0,w,270,theme.sky);
+ if(b.stage===0)for(let y=0;y<150;y+=5)rect(0,y,w,5,y<65?'#91b5a0':y<105?'#779e88':'#577f70');
+ if(b.stage===0)for(let layer=0;layer<3;layer++){
  const step=layer===0?85:layer===1?61:91,offset=s*(.12+layer*.23);
  for(let i=Math.floor(offset/step)-2;i<Math.ceil((offset+w)/step)+2;i++){
  const x=i*step-offset,seed=Math.abs(Math.sin(i*73.17+layer*4)),top=25+seed*70+layer*10;
@@ -35,7 +35,7 @@ function draw(){
  for(let j=0;j<5;j++){const xx=x-35+j*17,yy=top-12+Math.abs(j-2)*7;rect(xx,yy,35,19,leaf);rect(xx+4,yy-5,23,8,layer===1?'#58815a':'#386343');}
  if(layer===2){rect(x-20,top+48,35,5,bark);rect(x-18,top+45,28,5,leaf);}
  }}
- for(const p of jungle){if(p.x+p.w<s||p.x>s+w)continue;rect(p.x-s,p.y,p.w,p.h,'#493c32');rect(p.x-s,p.y,p.w,4,'#9bad54');rect(p.x-s,p.y+4,p.w,5,'#526d39');for(let x=p.x;x<p.x+p.w;x+=14){const k=Math.abs(Math.sin(x*12.13));rect(x-s,p.y+9,Math.min(11,p.x+p.w-x),4+k*6,'#705641');if(k>.5)rect(x-s,p.y-3,3,4,'#a6b85c');}}
+ for(const p of b.terrain){if(p.x+p.w<s||p.x>s+w)continue;rect(p.x-s,p.y,p.w,p.h,theme.ground);rect(p.x-s,p.y,p.w,4,theme.grass);rect(p.x-s,p.y+4,p.w,5,'#526d39');for(let x=p.x;x<p.x+p.w;x+=14){const k=Math.abs(Math.sin(x*12.13));rect(x-s,p.y+9,Math.min(11,p.x+p.w-x),4+k*6,'#705641');if(k>.5)rect(x-s,p.y-3,3,4,'#a6b85c');}}
  function soldier(x:number,y:number,h:number,f:number,enemy:boolean,walking:boolean){
  const body=enemy?'#a3543c':'#426b91',shade=enemy?'#63392e':'#263e57',skin='#e1b18a',stride=walking?Math.round(Math.sin(t*18)*3):0;
  c.save();c.translate(Math.round(x+9),Math.round(y));c.scale(f,1);
@@ -47,11 +47,11 @@ function draw(){
  for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=k*(e.max>.2?26:9);rect(e.x-s+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(1,4*(1-k)),Math.max(1,4*(1-k)),i%2?'#ffbd59':'#fff0a0');}}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE 01 · v0.4.2 · '+b.weapon;
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v0.5 · '+b.weapon;
 }
-function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('retry').textContent=b.state==='won'&&b.stage<9?'下一關':'重試';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 
 // iOS Safari gesture guard, scoped to active gameplay.
 for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']){
- document.addEventListener(type,e=>{if(active&&e.cancelable)e.preventDefault();},{passive:false});
+ document.addEventListener(type,e=>{if(active&&e.cancelable&&!(e.target instanceof Element&&e.target.closest('#result button,#pause')))e.preventDefault();},{passive:false});
 }
