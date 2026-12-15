@@ -1,6 +1,8 @@
 name: Sky V2 release
 on:
-  workflow_dispatch:
+  push:
+    branches: [sky-v2-beta]
+    paths: ['.github/workflows/sky-v2-release.yml']
 permissions:
   contents: write
 jobs:
