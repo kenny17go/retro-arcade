@@ -1,5 +1,5 @@
 /* ===========================================================
-   game.js — 核心逻辑：状态机、波次调度、交互、主循环
+   game.js — 核心逻辑：狀態机、波次调度、交互、主循环
    =========================================================== */
 
 const STATE = { MENU: 'menu', PLAYING: 'playing', PAUSED: 'paused', RESULT: 'result' };
@@ -29,7 +29,7 @@ class Game {
     this.shovelMode = false;
     this.hover = null;
 
-    this.cooldowns = {};       // 植物 id → 冷却结束時間
+    this.cooldowns = {};       // 植物 id → 冷卻结束時間
     this.waveIndex = 0;
     this.waveTimer = 0;
     this.endlessN = 0;
@@ -54,7 +54,7 @@ class Game {
     this.introUntil = 0;
     this.introDuration = 2600;
 
-    // 自動收集陽光（从本地设置读取）
+    // 自動收集陽光（從本地设置读取）
     this.autoCollect = Game.loadAutoCollect();
   }
 
@@ -118,7 +118,7 @@ class Game {
     if (this.state === STATE.PLAYING) {
       this.update(dt, now);
     } else if (this.state === STATE.PAUSED) {
-      // 暂停時只更新粒子淡出
+      // 暫停時只更新粒子淡出
     }
     Renderer.draw(this);
   }
@@ -182,7 +182,7 @@ class Game {
     mower.used = true;
     mower.active = true;
     mower.x = CFG.HUD_W - 26;
-    this.toast('小推车启动！');
+    this.toast('割草機啟動！');
     Sound.shovel();
     this.shake(300, 8);
   }
@@ -270,7 +270,7 @@ class Game {
   static loadAutoCollect() {
     try {
       const v = localStorage.getItem('pvz-web-autocollect');
-      return v === null ? false : v === '1';   // 默认關閉
+      return v === null ? false : v === '1';   // 預設關閉
     } catch (e) { return false; }
   }
 
@@ -278,7 +278,7 @@ class Game {
   autoCollectSuns() {
     for (const s of this.suns) {
       if (s.collected) continue;
-      if (s.age < 0.35) continue;              // 刚出现時给玩家看清的机會
+      if (s.age < 0.35) continue;              // 刚出现時給玩家看清的机會
       if (s.falling && s.y < s.targetY - 120) continue;  // 快落地再收
       this.collectSun(s);
     }
@@ -321,7 +321,7 @@ class Game {
 
   /* ================= 種植 / 铲除 ================= */
   plantAt(x, row) {
-    // 找到覆盖 x 的植物（殭屍从右往左，取最靠近的）
+    // 找到覆盖 x 的植物（殭屍從右往左，取最靠近的）
     let best = null;
     for (const p of this.plants) {
       if (p.row !== row) continue;
@@ -337,10 +337,10 @@ class Game {
     const def = PLANTS[this.selected];
     if (!def) return;
 
-    if (this.grid[row][col]) { this.toast('这里已經有植物了'); Sound.error(); return; }
+    if (this.grid[row][col]) { this.toast('這裡已經有植物了'); Sound.error(); return; }
     if (this.sun < def.cost) { this.toast('陽光不足'); Sound.error(); return; }
     const cdLeft = (this.cooldowns[def.id] || 0) - performance.now();
-    if (cdLeft > 0) { this.toast('该植物冷却中'); Sound.error(); return; }
+    if (cdLeft > 0) { this.toast('此植物冷卻中'); Sound.error(); return; }
 
     const p = new Plant(def.id, col, row);
     this.plants.push(p);
@@ -361,7 +361,7 @@ class Game {
 
   tryShovel(col, row) {
     const p = this.grid[row][col];
-    if (!p) { this.toast('这里没有植物'); Sound.error(); return; }
+    if (!p) { this.toast('這裡沒有植物'); Sound.error(); return; }
     this.removePlant(p);
     this.shovelMode = false;
     this.toast('已移除植物');
@@ -542,7 +542,7 @@ class Game {
     if (this.selected === id) { this.selected = null; }
     else {
       const cdLeft = (this.cooldowns[id] || 0) - performance.now();
-      if (cdLeft > 0) { this.toast('该植物冷却中'); Sound.error(); return; }
+      if (cdLeft > 0) { this.toast('此植物冷卻中'); Sound.error(); return; }
       if (this.sun < PLANTS[id].cost) { this.toast('陽光不足'); Sound.error(); return; }
       this.selected = id;
       Sound.click();
@@ -564,17 +564,17 @@ class Game {
   onPointerDown(x, y) {
     if (this.state !== STATE.PLAYING && this.state !== STATE.PAUSED) return;
 
-    // 1) 暂停按鈕（任何状态下都可点）
+    // 1) 暫停按鈕（任何狀態下都可點）
     if (hitRect(pauseRect(), x, y)) { if (this.onPauseRequest) this.onPauseRequest(); return; }
     if (this.state !== STATE.PLAYING) return;
 
-    // 2) 陽光（优先级高于 HUD，因为陽光可能飘到面板区域）
+    // 2) 陽光（優先级高于 HUD，因为陽光可能飘到面板区域）
     for (let i = this.suns.length - 1; i >= 0; i--) {
       const s = this.suns[i];
       if (!s.collected && s.hitTest(x, y)) { this.collectSun(s); return; }
     }
 
-    // 3) 顶部 HUD：種子卡 / 鏟子
+    // 3) 頂部 HUD：種子卡 / 鏟子
     if (y <= UI.panel.y + UI.panel.h) {
       const rects = seedRects(this.level.plants);
       for (const r of rects) {
