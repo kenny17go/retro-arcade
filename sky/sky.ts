@@ -23,12 +23,14 @@ options.onclose = () =>
   document.querySelector("#leave")!.before(controls, musicBar);
 import { read, save, sound, unlock } from "../shared.ts";
 let gunAudio: AudioContext | undefined;
+const gunBuffers = new Map<boolean, AudioBuffer>();
 function gunshot(heavy:boolean){
  try{
  gunAudio??=new AudioContext();
- if(gunAudio.state!=="running"){void gunAudio.resume();return}
- const a=gunAudio,t=a.currentTime,b=a.createBuffer(1,Math.floor(a.sampleRate*(heavy?.13:.045)),a.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ if(gunAudio.state!=="running"){void gunAudio.resume().catch(()=>{});return}
+ const a=gunAudio,t=a.currentTime;
+ let b=gunBuffers.get(heavy);
+ if(!b){b=a.createBuffer(1,Math.floor(a.sampleRate*(heavy?.13:.045)),a.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);gunBuffers.set(heavy,b);}
  const n=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();n.buffer=b;filter.type="lowpass";filter.frequency.value=heavy?850:2400;gain.gain.value=heavy?.075:.035;n.connect(filter).connect(gain).connect(a.destination);n.start(t);
  }catch{}
 }
@@ -399,6 +401,7 @@ async function offline() {
 void offline();
 play.addEventListener("click", () => {
   unlock();
+  try { gunAudio??=new AudioContext(); void gunAudio.resume().catch(()=>{}); } catch {}
   if (state === "reward") {
     advance();
     equip();
