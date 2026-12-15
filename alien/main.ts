@@ -7,7 +7,7 @@ const audio=new ArcadeAudio();
 let b=new Battle(),active=false,paused=false,last=0;
 const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;
 function clear(){keys.clear();dx=dy=0;fire=jump=false;}
-function start(stage=Number((el('stage') as HTMLSelectElement).value)){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value),stage);active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
+function start(stage=Number((el('stage') as HTMLSelectElement).value)){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value),stage,(el('invincible') as HTMLInputElement).checked);active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
 function stop(){el('retry').textContent='繼續';paused=true;clear();el('message').textContent='暫停';el('result').hidden=false;}
 el('go').onclick=()=>start();el('pause').onclick=stop;
 el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else if(b.state==='won'&&b.stage<9)start(b.stage+1);else start(b.stage);};
@@ -56,7 +56,7 @@ function draw(){
  for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=k*(e.max>.2?26:9);rect(e.x-s+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(1,4*(1-k)),Math.max(1,4*(1-k)),i%2?'#ffbd59':'#fff0a0');}}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v0.5.1 · '+b.weapon;
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v0.5.2 · '+b.weapon+(b.invincible?' · 無敵':'');
 }
 function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('retry').textContent=b.state==='won'&&b.stage<9?'下一關':'重試';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 
