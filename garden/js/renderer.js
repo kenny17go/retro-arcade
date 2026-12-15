@@ -181,7 +181,7 @@ const Renderer = (() => {
     if (ok && game.selected && !game.shovelMode) {
       ctx.globalAlpha = .6;
       ctx.save();
-      ctx.translate(x + CFG.CELL_W / 2, y + CFG.CELL_H / 2 + 14);
+      ctx.translate(x + CFG.CELL_W / 2, y + CFG.CELL_H / 2 + plantOffset(game.selected));
       Sprites.plant(ctx, game.selected, performance.now() / 1000, {});
       ctx.restore();
     }
@@ -189,6 +189,7 @@ const Renderer = (() => {
   }
 
   /* ---------------- 植物 ---------------- */
+  function plantOffset(id) { return ({sunflower:18,peashooter:15,snowpea:15,repeater:15,wallnut:20,cherrybomb:12,jalapeno:18,potatomine:5,chomper:18})[id] ?? 18; }
   function drawPlants(game) {
     const t = performance.now() / 1000;
     for (const p of game.plants) {
@@ -196,7 +197,7 @@ const Renderer = (() => {
       const bob = Math.sin(t * 2.4 + p.bob) * (p.isProducer ? 1.6 : .9);
 
       ctx.save();
-      ctx.translate(p.x, p.y + 30 + bob);
+      ctx.translate(p.x, p.y + plantOffset(p.defId) + bob);
       ctx.scale(s, s);
 
       // 地面阴影
