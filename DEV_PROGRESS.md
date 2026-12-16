@@ -437,3 +437,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### Ansimuz 實體素材第一批
 已檢查使用者提供 ZIP，抽取 8 張原始 PNG，對應 03/07/08/09/10，新增 sciFiBackground 渲染及 fallback。素材包需解壓至 repo 根目錄 alien/public/scifi；目前尚未上傳 PNG，未完成部署或實機驗收。角色及地形下一批。
+
+### 第一批 PNG 上傳驗證
+已核實 gh-pages preview/alien/sw.js VERSION 7cee60752efbbfa1 包含全部八張 PNG 與 LICENSE-8.txt，實際位於 public 根目錄。調整渲染路徑匹配。待新版 CI 與實機畫面驗收。
