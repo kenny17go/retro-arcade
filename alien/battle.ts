@@ -31,11 +31,23 @@ export class Battle {
  for(const e of this.enemies){if(Math.abs(e.x-p.x)>width)continue;if(e.kind==='drone'){e.clock=(e.clock??0)+dt;e.y=(e.baseY??e.y)+Math.sin(e.clock*2)*15;}else if(!e.boss&&e.kind!=='turret'){e.origin??=e.x;e.dir??=1;const dir=Math.abs(e.x-p.x)<145?Math.sign(p.x-e.x):e.dir;const nx=e.x+dir*(e.kind==='runner'?70:e.kind==='heavy'?16:32)*dt;const foot={x:nx,y:e.y+e.h,w:e.w,h:3};if(Math.abs(nx-e.origin)<85&&this.terrain.some(t=>overlap(foot,t))&&!this.terrain.some(t=>overlap({...e,x:nx},t)))e.x=nx;else e.dir=-e.dir;}e.cool-=dt;if(e.cool<=0){const dx=p.x-e.x,dy=p.y-e.y,n=Math.hypot(dx,dy)||1;const phase=e.boss?this.bossPhase(e.hp):1;
  const angle=Math.atan2(dy,dx),speed=[85,110,145,175][this.difficulty];
  const spread=e.kind==='heavy'?[-.18,0,.18]:phase===3?[-.44,-.22,0,.22,.44]:phase===2?[-.23,0,.23]:[0];
- for(const o of spread)this.shots.push({x:e.x+e.w/2,y:e.y+8,w:5,h:5,vx:Math.cos(angle+o)*speed,vy:Math.sin(angle+o)*speed,hostile:true});
+ const pattern=e.boss&&this.stage>0?this.bossPattern(phase,e):spread;
+ for(const o of pattern)this.shots.push({x:e.x+e.w/2,y:e.y+8,w:5,h:5,vx:Math.cos(angle+o)*speed,vy:Math.sin(angle+o)*speed,hostile:true});
  e.cool=(e.boss?[.85,1.05,.8][phase-1]:e.kind==='runner'?2.6:e.kind==='turret'?1.15:e.kind==='drone'?2.1:e.kind==='heavy'?2.4:1.8)*[1.4,1,.8,.65][this.difficulty];}if(overlap(p,e))this.hit();}
  this.shots=this.shots.filter(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.ttl!==undefined&&(s.ttl-=dt)<=0)return false;if(s.x<0||s.x>2800||s.y<0||s.y>340||this.terrain.some(t=>overlap(s,t)))return false;if(s.hostile){if(overlap(s,p)){this.hit();return false;}}else{const e=this.enemies.find(e=>e.hp>0&&!s.hits?.has(e)&&overlap(s,e));if(e){this.effects.push({x:s.x,y:s.y,life:.15,max:.15});s.hits?.add(e);e.hp-=s.weapon==='R'?5:s.weapon==='L'||s.weapon==='F'?2:1;if(e.hp<=0){this.effects.push({x:e.x+e.w/2,y:e.y+e.h/2,life:e.boss?.8:.4,max:e.boss?.8:.4});this.score+=e.boss?2000:100;if(e.boss)this.state='won';else if(this.score%200===0){const types:Weapon[]=['M','S','L','F','R'];const floor=this.terrain.find(t=>t.h>=70&&e.x>=t.x&&e.x<t.x+t.w);this.pickups.push({x:e.x,y:e.kind==='drone'&&floor?floor.y-14:e.y+e.h-14,w:14,h:14,weapon:types[(this.score/200-1)%types.length]});}}if(s.weapon==='R'){for(const other of this.enemies){if(other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<48){other.hp=Math.max(1,other.hp-2);}}this.effects.push({x:s.x,y:s.y,life:.4,max:.4});}return s.weapon==='L';}}return true;});
  this.enemies=this.enemies.filter(e=>e.hp>0);if(p.y>340){if(this.invincible){const floor=this.terrain.find(t=>t.h>=70&&p.x>=t.x&&p.x<t.x+t.w)||this.terrain[0];p.x=Math.max(floor.x+2,Math.min(p.x,floor.x+floor.w-p.w-2));p.y=floor.y-p.h;p.vy=0;}else this.state='lost';}
  }
+ bossPattern(phase:number,e:Enemy):number[]{e.clock=(e.clock??0)+1;const k=e.clock;switch(this.stage){
+ case 1:return [Math.sin(k*.8)*.55,Math.sin(k*.8)*.55+.16];
+ case 2:return Array.from({length:phase+2},(_,i)=>(i-(phase+1)/2)*.22);
+ case 3:return k%2?[0,.35,-.35]:[.65,-.65];
+ case 4:return [-.5,-.25,0,.25,.5].slice(0,phase+2);
+ case 5:return k%3===0?[-.5,0,.5]:[0];
+ case 6:return [Math.sin(k)*.7,Math.sin(k)*.7+.25,Math.sin(k)*.7-.25];
+ case 7:return Array.from({length:phase+3},(_,i)=>(i-(phase+2)/2)*.28);
+ case 8:return k%2?[-.65,-.3,.3,.65]:[0];
+ case 9:return k%3===0?Array.from({length:8},(_,i)=>i*Math.PI/4):Array.from({length:phase+3},(_,i)=>(i-(phase+2)/2)*.22);
+ default:return [0];}}
  bossPhase(hp:number){const ratio=hp/([30,45,60,75][this.difficulty]??45);return ratio>2/3?1:ratio>1/3?2:3;}
  hit(){if(this.immune>0)return;this.immune=1.2;if(this.invincible)return;this.weapon='N';if(--this.hp<=0)this.state='lost';}
 }
