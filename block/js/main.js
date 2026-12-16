@@ -331,6 +331,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const saveKey="retro.block.session.v1";
+  function saveSession(){try{if(!game.isRunning||game.isGameOver||game.modeFinished){localStorage.removeItem(saveKey);return;}const fields=["currentPiece","holdName","canHold","score","lines","level","combo","backToBack","tSpins","mode","modeElapsedMs","modeRemainingMs","dropCounter","lockTimer","lockResetCount","grounded","lastActionWasRotation","lastRotationKickIndex"];const data={grid:game.board.grid,queue:game.bag.queue};fields.forEach(k=>data[k]=game[k]);localStorage.setItem(saveKey,JSON.stringify(data));}catch(e){}}
+  function restoreSession(){try{const d=JSON.parse(localStorage.getItem(saveKey)||"null");if(!d||!Array.isArray(d.grid)||d.grid.length!==20||!d.grid.every(r=>Array.isArray(r)&&r.length===10)||!d.currentPiece||!PIECE_NAMES.includes(d.currentPiece.name)||!Array.isArray(d.queue)||!d.queue.every(n=>PIECE_NAMES.includes(n)))return false;game.board.grid=d.grid;game.bag.queue=d.queue;for(const k of ["currentPiece","holdName","canHold","score","lines","level","combo","backToBack","tSpins","mode","modeElapsedMs","modeRemainingMs","dropCounter","lockTimer","lockResetCount","grounded","lastActionWasRotation","lastRotationKickIndex"])game[k]=d[k];game.isRunning=true;game.isPaused=true;game.isGameOver=false;game.modeFinished=false;game.emitStats();game.emitModeUpdate();game.drawAll();game.emitState("PAUSED");return true;}catch(e){return false;}}
+  setInterval(saveSession,1000);window.addEventListener("pagehide",saveSession);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveSession();});
   controls.bind();
   registerServiceWorker();
   updateConnectionStatus();
@@ -341,6 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
   fitGameToScreen();
   syncModeSelection();
   overlay.classList.add("hidden");
+  restoreSession();
 
   window.addEventListener("resize", fitGameToScreen);
   window.addEventListener("orientationchange", fitGameToScreen);
