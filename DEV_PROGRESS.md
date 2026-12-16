@@ -443,3 +443,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V2.2 角色素材
 已核實原始 spritesheet 尺寸，新增 marine idle/run/jump、alien walk、mech/tank boss 動畫渲染；保留蹲姿與舊圖 fallback、碰撞及玩法。七張 PNG 待使用者上傳 public 根目錄；爆炸圖已整理但未接入。待 CI 與實機驗收。
+
+### V2.2 部署驗證
+已核實 gh-pages preview/alien/sw.js VERSION fcec51c30afd620f，全部七張角色/爆炸 PNG 已納入離線快取，背景八張仍保留。爆炸尚未接入，角色動畫實機驗收待完成。下一步地形及前景。
