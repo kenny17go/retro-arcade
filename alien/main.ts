@@ -5,8 +5,8 @@ const el=(id:string)=>document.getElementById(id)!;
 const canvas=el('board') as HTMLCanvasElement,c=canvas.getContext('2d')!;
 const audio=new ArcadeAudio();
 let b=new Battle(),active=false,paused=false,last=0;
-const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;
-function clear(){keys.clear();dx=dy=0;fire=jump=false;}
+const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;let pointer=-1;
+function clear(){keys.clear();pointer=-1;dx=dy=0;fire=jump=false;}
 type Save={best:number;unlocked:number[];wins:number;difficulty:number;mode:string;sound:boolean;music:boolean};
 const defaults:Save={best:0,unlocked:[0,0,0,0],wins:0,difficulty:1,mode:'free',sound:true,music:true};
 let save:Save={...defaults};try{save={...defaults,...JSON.parse(localStorage.getItem('alien-strike-save')||'{}')};}catch{}
@@ -24,9 +24,19 @@ el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidde
 el('back').onclick=()=>{active=false;clear();el('game').hidden=true;el('home').hidden=false;};
 addEventListener('keydown',e=>{if(active&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop();});
-const pad=el('pad');let pointer=-1;
+const pad=el('pad');
 function direction(e:PointerEvent){const r=pad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);dx=Math.abs(x)>.25?Math.sign(x):0;dy=Math.abs(y)>.25?Math.sign(y):0;}
-pad.onpointerdown=e=>{if(pointer!==-1)return;pointer=e.pointerId;pad.setPointerCapture(pointer);direction(e);};pad.onpointermove=e=>{if(e.pointerId===pointer)direction(e);};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pointer){pointer=-1;dx=dy=0;}};
+function releaseDirection(){pointer=-1;dx=dy=0;}
+pad.onpointerdown=e=>{pointer=e.pointerId;direction(e);try{pad.setPointerCapture(pointer);}catch{}};
+pad.onpointermove=e=>{if(e.pointerId===pointer){if(e.pointerType==='mouse'&&!e.buttons)releaseDirection();else direction(e);}};
+function endDirection(e:PointerEvent){if(e.pointerId===pointer)releaseDirection();}
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=endDirection;
+window.addEventListener('pointerup',endDirection,true);window.addEventListener('pointercancel',endDirection,true);
+let padTouch=-1;
+pad.addEventListener('touchstart',e=>{padTouch=e.changedTouches[0]?.identifier??-1;},{passive:true});
+function endTouch(e:TouchEvent){if(padTouch!==-1&&!Array.from(e.touches).some(t=>t.identifier===padTouch)){padTouch=-1;releaseDirection();}else if(!e.touches.length){padTouch=-1;releaseDirection();}}
+window.addEventListener('touchend',endTouch,true);window.addEventListener('touchcancel',endTouch,true);
+window.addEventListener('pagehide',clear);
 for(const id of ['fire','jump']){const t=el(id);const set=(v:boolean)=>{if(id==='fire')fire=v;else jump=v;};t.onpointerdown=e=>{t.setPointerCapture(e.pointerId);set(true);};t.onpointerup=t.onpointercancel=t.onlostpointercapture=()=>set(false);}
 el('game').addEventListener('contextmenu',e=>e.preventDefault());
 function rect(x:number,y:number,w:number,h:number,color:string){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -127,7 +137,7 @@ function draw(){
  for(const q of b.shots){if(q.weapon==='R'){const n=Math.hypot(q.vx,q.vy)||1;for(let j=1;j<4;j++)rect(q.x-s-q.vx/n*j*4,q.y-q.vy/n*j*4,4-j*.5,4-j*.5,j%2?'#ff843d':'#ffd47a');}if(q.weapon==='L'){rect(q.x-s-4,q.y-2,q.w+8,q.h+4,'#276b83');}rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max,large=e.max>.2,r=k*(large?30:9);if(large){const img=spriteImages.get('explosion-animation');if(img?.complete&&img.naturalWidth===1008){const frame=Math.min(8,Math.max(0,Math.floor(k*9)));c.drawImage(img,frame*112,0,112,128,e.x-s-30,e.y-34,60,68);continue;}}c.save();c.globalAlpha=1-k;const n=large?20:8;for(let i=0;i<n;i++){const a=i*Math.PI*2/n,rr=r*(.6+(i%4)*.15);rect(e.x-s+Math.cos(a)*rr,e.y+Math.sin(a)*rr,Math.max(1,5*(1-k)),Math.max(1,4*(1-k)),['#ffbd59','#fff0a0','#e66a3c','#a7a49b'][i%4]);}if(large){rect(e.x-s-r*.45,e.y-r*.45,r*.9,r*.9,'#f69b4b');rect(e.x-s-r*.22,e.y-r*.22,r*.44,r*.44,'#fff2b2');}c.restore();}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v3.0 · '+b.weapon+(b.invincible?' · 無敵':'');
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v3.0.1 · '+b.weapon+(b.invincible?' · 無敵':'');
 }
 function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){record();paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('retry').textContent=b.state==='won'&&b.stage<9?'下一關':b.state==='won'?'返回首頁':'重試';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 
