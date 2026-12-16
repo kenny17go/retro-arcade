@@ -1,4 +1,4 @@
-const CACHE="retro-block-1683376a7d9074e3";const FILES=["./", "LICENSE", "css/style.css", "icon.svg", "index.html", "js/board.js", "js/controls.js", "js/game.js", "js/main.js", "js/pieces.js", "js/storage.js", "manifest.webmanifest", "retro.css", "retro.js"];
+const CACHE="retro-block-85be64721adf58e1";const FILES=["./", "LICENSE", "css/style.css", "icon.svg", "index.html", "js/board.js", "js/controls.js", "js/game.js", "js/main.js", "js/pieces.js", "js/storage.js", "manifest.webmanifest", "retro.css", "retro.js"];
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(CACHE.slice(0,-16))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
