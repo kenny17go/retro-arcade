@@ -17,20 +17,6 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler alien/main.ts
-      - run: |
-          python - <<'PY'
-          import urllib.request,zipfile,io,pathlib,re
-          url='https://spritepilot.com/free-assets/backgrounds/spritepilot-backgrounds-pack.zip'
-          z=zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url,timeout=45).read()))
-          print(z.namelist())
-          for name in ['forest','cave','snow-mountains','desert']:
-              for layer in ['sky','far','middle','near']:
-                  matches=[p for p in z.namelist() if p.lower().endswith('.png') and name.replace('-','') in re.sub(r'[^a-z]','',p.lower()) and pathlib.PurePosixPath(p).stem.lower().endswith(layer)]
-                  if not matches: raise ValueError('Missing '+name+'/'+layer)
-                  out=pathlib.Path('alien/public/backgrounds')/name/(layer+'.png')
-                  out.parent.mkdir(parents=True,exist_ok=True)
-                  out.write_bytes(z.read(matches[0]))
-          PY
       - run: npx vite build alien --base=./ --outDir ../alien-dist --emptyOutDir
       - run: |
           python - <<'PY'
