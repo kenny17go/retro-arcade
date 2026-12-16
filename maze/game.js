@@ -813,7 +813,7 @@
   // ---------------------------------------------------------------- audio
   // Tiny synthesised bleeps via WebAudio, so the repo ships no sound assets.
   var sfx = (function () {
-    var actx = null, muted = false;
+    var actx = null, muted = false; try{muted=localStorage.getItem('retro.maze.muted')==='1';}catch(e){}
 
     function ac() {
       if (actx) return actx;
@@ -841,11 +841,11 @@
       osc.stop(a.currentTime + dur + 0.02);
     }
 
-    var wakaUp = false;
+    var wakaUp = false; var step=0; setInterval(function(){if(!actx||document.hidden||!game||game.state!=='playing')return;var notes=[220,261.63,329.63,293.66,196,246.94,293.66,261.63];tone(notes[step++%notes.length],.13,'triangle',.009);},320);
     return {
       unlock: function () { var a = ac(); if (a && a.state === 'suspended') a.resume(); },
       isMuted: function () { return muted; },
-      toggle: function () { muted = !muted; return muted; },
+      toggle: function () { muted = !muted; try{localStorage.setItem('retro.maze.muted',muted?'1':'0');}catch(e){} return muted; },
       waka: function () { wakaUp = !wakaUp; tone(wakaUp ? 420 : 300, 0.055, 'square', 0.035); },
       power: function () { tone(180, 0.32, 'sawtooth', 0.05, 520); },
       eatGhost: function () { tone(300, 0.26, 'square', 0.055, 900); },
@@ -948,7 +948,7 @@
   restartBtn.addEventListener('click', function () { if(!window.confirm('確定重新開始？本局進度將清除。'))return; sfx.unlock(); newGame(); });
 
   function applyMute(isMuted) {
-    muteBtn.textContent = isMuted ? '🔇 Muted' : '🔊 Sound';
+    muteBtn.textContent = isMuted ? '🔇 靜音' : '🔊 音效';
     muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
   }
   muteBtn.addEventListener('click', function () { applyMute(sfx.toggle()); });
@@ -981,7 +981,7 @@
   game.state = 'ready';
   game.timer = 1e9;          // hold the board still behind the title overlay
   syncHud();
-  applyMute(false);
+  applyMute(sfx.isMuted());
   requestAnimationFrame(frame);
 
   // Expose a tiny handle so the page can be smoke-tested from the console.
