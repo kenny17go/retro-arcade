@@ -21,39 +21,15 @@ jobs:
           python - <<'PY'
           import urllib.request,zipfile,io,pathlib,re
           url='https://spritepilot.com/free-assets/backgrounds/spritepilot-backgrounds-pack.zip'
-          try:
-              z=zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url,timeout=45).read()))
-              for name in ['forest','cave','snow-mountains','desert']:
-                  for layer in ['sky','far','middle','near']:
-                      matches=[p for p in z.namelist() if p.lower().endswith('.png') and name.replace('-','') in re.sub(r'[^a-z]','',p.lower()) and re.search(r'(?:^|[/_-])'+layer+r'\.png alien --base=./ --outDir ../alien-dist --emptyOutDir
-      - run: |
-          python - <<'PY'
-          import pathlib,json,hashlib
-          p=pathlib.Path('alien-dist')
-          files=sorted(str(x.relative_to(p)) for x in p.rglob('*') if x.is_file() and x.name!='sw-template.js')
-          version=hashlib.sha256(b''.join((p/f).read_bytes() for f in files)).hexdigest()[:16]
-          template=(p/'sw-template.js').read_text()
-          (p/'sw.js').write_text('const VERSION='+json.dumps(version)+';const ASSETS='+json.dumps(files)+';\n'+template)
-          (p/'sw-template.js').unlink()
-          PY
-      - run: |
-          git fetch origin gh-pages
-          git worktree add --detach /tmp/alien-pages origin/gh-pages
-          mkdir -p /tmp/alien-pages/preview/alien
-          cp -a alien-dist/. /tmp/alien-pages/preview/alien/
-          cd /tmp/alien-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview/alien
-          git diff --cached --quiet || (git commit -m "Alien Strike Alpha preview" && git push origin HEAD:gh-pages)
-,p.lower())]
-                      if not matches: raise ValueError('Missing '+name+'/'+layer+' '+str(z.namelist()[:30]))
-                      out=pathlib.Path('alien/public/backgrounds')/name/(layer+'.png')
-                      out.parent.mkdir(parents=True,exist_ok=True)
-                      out.write_bytes(z.read(matches[0]))
-              print('CC0 backgrounds extracted')
-          except Exception as e:
-              print('::warning::Background download failed: '+str(e))
+          z=zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url,timeout=45).read()))
+          print(z.namelist())
+          for name in ['forest','cave','snow-mountains','desert']:
+              for layer in ['sky','far','middle','near']:
+                  matches=[p for p in z.namelist() if p.lower().endswith('.png') and name.replace('-','') in re.sub(r'[^a-z]','',p.lower()) and pathlib.PurePosixPath(p).stem.lower().endswith(layer)]
+                  if not matches: raise ValueError('Missing '+name+'/'+layer)
+                  out=pathlib.Path('alien/public/backgrounds')/name/(layer+'.png')
+                  out.parent.mkdir(parents=True,exist_ok=True)
+                  out.write_bytes(z.read(matches[0]))
           PY
       - run: npx vite build alien --base=./ --outDir ../alien-dist --emptyOutDir
       - run: |
