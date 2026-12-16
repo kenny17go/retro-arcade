@@ -135,8 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
       option.classList.toggle("active", active);
     });
 
-    playSelectedModeButton.textContent =
-      `PLAY ${modeLabels[selectedMode] || "MODE"}`;
+    playSelectedModeButton.textContent = "開始遊戲";
   }
 
   function playSelectedMode() {
@@ -163,7 +162,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const touchLayout = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 640;
     document.body.classList.toggle("touch-ui", touchLayout);
 
-    const baseWidth = touchLayout ? 760 : 760;
+    if(window.innerWidth<=640 && window.innerHeight>window.innerWidth){document.documentElement.style.setProperty("--game-scale","1");return;}
+    const baseWidth = 760;
     const baseHeight = touchLayout ? 720 : 602;
 
     const availableWidth = Math.max(1, gameFit.clientWidth - 4);
