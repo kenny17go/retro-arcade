@@ -416,3 +416,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### Beta 0.1 PWA與生涯
 新增獨立scope manifest/SW，CI依實際Vite輸出產生雜湊版本與完整預快取，離線首頁與資源，localStorage保存難度、音樂音效、模式、最高分、各難度生涯解鎖與過關次數，無敵不計戰績。自由模式可選十關。尚待CI及飛航實測；雙人、垂直攀登、移動平台仍未完成，不宣稱完成。SVG圖示iOS顯示待驗證。
+
+### V1.0 上架第一步
+使用者確認 Beta 0.1 PWA 實機通過，CI #67及#419 success。正式 gh-pages 大廳新增07卡片，沿用已驗收 preview/alien/ URL以保留PWA scope，根SW更新大廳封面快取。未遷移路徑；遊戲內仍標Beta 0.1，雙人等未完成。大廳來源main與gh-pages不同步，後續部署需保留現有七卡。待公開頁面及大廳實機驗收。
