@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
           beep(440, 0.08, 0.035, "square");
           setTimeout(() => beep(660, 0.10, 0.03, "square"), 55);
         } else {
-          beep(520, 0.07, 0.028, "triangle");
+          beep(523, 0.09, 0.028, "triangle"); setTimeout(()=>beep(659,0.10,0.025,"triangle"),65);
         }
         break;
 
@@ -286,6 +286,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  let musicStep=0;
+  setInterval(()=>{if(!game.settings.sound||!game.isRunning||game.isPaused||game.isGameOver||document.hidden)return;const notes=[261.63,329.63,392,440,293.66,349.23,392,329.63];beep(notes[musicStep++%notes.length],.18,.009,"triangle");},300);
   function openSettings() {
     if (game.isRunning && !game.isPaused && !game.isGameOver) {
       game.togglePause();
@@ -374,15 +376,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (state === "PAUSED") {
-      overlayTitle.textContent = "PAUSED";
-      overlayText.textContent = "Press P or Resume to continue.";
+      overlayTitle.textContent = "遊戲暫停";
+      overlayText.textContent = "按下繼續遊戲";
       startButton.textContent = "RESUME";
       overlay.classList.remove("hidden");
       pauseButton.textContent = "RESUME";
     }
 
     if (state === "GAME OVER") {
-      overlayTitle.textContent = "GAME OVER";
+      overlayTitle.textContent = "遊戲結束";
       overlayText.textContent =
         `Score ${String(game.score).padStart(6, "0")} · ` +
         `High ${String(game.highScore).padStart(6, "0")}`;
