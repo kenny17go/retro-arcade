@@ -12,7 +12,7 @@ export function move(a:Actor,i:Input,terrain:Rect[],dt:number){
  a.x+=a.vx*dt;
  for(const p of terrain)if(overlap(a,p)){if(a.vx>0)a.x=p.x-a.w;else if(a.vx<0)a.x=p.x+p.w;}
  a.y+=a.vy*dt;a.grounded=false;
- for(const p of terrain)if(overlap(a,p)){if(a.vy>=0){a.y=p.y-a.h;a.grounded=true;}else a.y=p.y+p.h;a.vy=0;}
+ for(const p of terrain)if(overlap(a,p)){if(a.vy>=0){a.y=p.y-a.h;a.grounded=true;a.vy=0;}else a.y=p.y+p.h;a.vy=0;}
 }
 export function aim(i:Input,facing:number){const x=Math.sign(i.x),y=Math.sign(i.y);const n=Math.hypot(x,y);return n?{x:x/n,y:y/n}:{x:facing,y:0};}
 export function camera(x:number,width:number,world:number){return clamp(x-width*.35,0,Math.max(0,world-width));}
