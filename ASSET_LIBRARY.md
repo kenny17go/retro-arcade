@@ -17,7 +17,7 @@
 | Warped City 2 / Sci-Fi Lab / Industrial Parallax | https://opengameart.org/ | 07 工廠與基地 | 逐包核對 |
 | Kenney Space Shooter Remastered | https://kenney.nl/assets/space-shooter-remastered | 02/03 射擊 | 索引 CC0 |
 | Kenney Top-down Tanks Remastered | https://kenney.nl/assets/top-down-tanks-remastered | 01 坦克 | 索引 CC0 |
-| Kenney Racing Kit / Car Kit | https://kenney.nl/assets | 08 極速公路、3D 車輛 | 索引 CC0；需確認視角 |
+| Kenney Racing Kit / Car Kit | https://kenney.nl/assets | 10 極速公路、3D 車輛 | 索引 CC0；需確認視角 |
 | Racing Car | https://opengameart.org/content/racing-car-0 | 俯視賽車 | 原頁 CC0 |
 | Kenney Pixel Shmup / Pixel Platformer / Map Pack | https://kenney.nl/assets | 射擊、平台、地圖 | 索引 CC0 |
 | Kenney RPG Audio / Input Prompts | https://kenney.nl/assets | 共用音效及操作提示 | 逐包核對 |
@@ -30,3 +30,6 @@ https://kenney.nl/assets
 https://tmhsdigital.github.io/Free-Game-Dev-Assets/
 ## 目前狀態
 尚未下載上述素材，不將候選當成已驗收資產。優先 07 Sideview Sci-Fi、叢林及角色，後續按遊戲需求下載。
+
+### 雙軌研究規範（2026-12-16）
+依使用者確認，每款新遊戲必須同步查閱 GAME_SOURCE_LIBRARY.md 與 ASSET_LIBRARY.md，優先研究完整可試玩的開源網頁遊戲及合法免費素材；核實授權、固定來源版本、測試與重用範圍後才整合。08 迷宮小精靈、09 方塊物語、10 極速公路。候選尚未完成授權及實測，不代表已採用。保留既有七款及存檔。
