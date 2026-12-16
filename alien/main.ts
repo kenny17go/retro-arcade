@@ -7,10 +7,20 @@ const audio=new ArcadeAudio();
 let b=new Battle(),active=false,paused=false,last=0;
 const keys=new Set<string>();let dx=0,dy=0,fire=false,jump=false;
 function clear(){keys.clear();dx=dy=0;fire=jump=false;}
+type Save={best:number;unlocked:number[];wins:number;difficulty:number;mode:string;sound:boolean;music:boolean};
+const defaults:Save={best:0,unlocked:[0,0,0,0],wins:0,difficulty:1,mode:'free',sound:true,music:true};
+let save:Save={...defaults};try{save={...defaults,...JSON.parse(localStorage.getItem('alien-strike-save')||'{}')};}catch{}
+const sel=(id:string)=>el(id) as HTMLSelectElement;
+const chk=(id:string)=>el(id) as HTMLInputElement;
+function persist(){try{localStorage.setItem('alien-strike-save',JSON.stringify(save));}catch{}}
+function refresh(){const limit=save.unlocked[Number(sel('difficulty').value)]||0;for(const o of Array.from(sel('stage').options))o.disabled=sel('mode').value==='career'&&!chk('invincible').checked&&Number(o.value)>limit;if(sel('stage').selectedOptions[0]?.disabled)sel('stage').value=String(limit);el('best').textContent='BEST '+String(save.best).padStart(6,'0');el('records').textContent='正式過關次數 '+save.wins+' · 生涯已解鎖第 '+(limit+1)+' 關';}
+sel('difficulty').value=String(save.difficulty);sel('mode').value=save.mode;chk('sound').checked=save.sound;chk('music').checked=save.music;
+for(const id of ['difficulty','mode','invincible','sound','music'])el(id).addEventListener('change',()=>{save.difficulty=Number(sel('difficulty').value);save.mode=sel('mode').value;save.sound=chk('sound').checked;save.music=chk('music').checked;persist();refresh();});refresh();
+function record(){if(b.invincible)return;save.best=Math.max(save.best,b.score);if(b.state==='won'){save.wins++;if(sel('mode').value==='career')save.unlocked[b.difficulty]=Math.max(save.unlocked[b.difficulty]||0,Math.min(9,b.stage+1));}persist();refresh();}
 function start(stage=Number((el('stage') as HTMLSelectElement).value)){audio.enabled=(el('sound') as HTMLInputElement).checked;audio.music=(el('music') as HTMLInputElement).checked;void audio.unlock();b=new Battle(Number((el('difficulty') as HTMLSelectElement).value),stage,(el('invincible') as HTMLInputElement).checked);active=true;paused=false;clear();el('home').hidden=true;el('game').hidden=false;el('result').hidden=true;}
 function stop(){el('retry').textContent='繼續';paused=true;clear();el('message').textContent='暫停';el('result').hidden=false;}
 el('go').onclick=()=>start();el('pause').onclick=stop;
-el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else if(b.state==='won'&&b.stage<9)start(b.stage+1);else start(b.stage);};
+el('retry').onclick=()=>{if(b.state==='playing'){paused=false;el('result').hidden=true;}else if(b.state==='won'&&b.stage<9)start(b.stage+1);else if(b.state==='won'&&b.stage===9){active=false;el('game').hidden=true;el('home').hidden=false;}else start(b.stage);};
 el('back').onclick=()=>{active=false;clear();el('game').hidden=true;el('home').hidden=false;};
 addEventListener('keydown',e=>{if(active&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyZ','KeyX','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop();});
@@ -57,9 +67,9 @@ function draw(){
  for(const q of b.shots){rect(q.x-s-2,q.y+1,q.w+3,2,q.hostile?'#e45c35':'#e9a743');rect(q.x-s,q.y,q.w,q.h,q.hostile?'#ffb36b':weaponColors[q.weapon||'N']);}
  for(const q of b.pickups){rect(q.x-s,q.y,q.w,q.h,'#26332d');rect(q.x-s+1,q.y+1,q.w-2,q.h-2,weaponColors[q.weapon]);c.fillStyle='#172923';c.font='bold 10px monospace';c.fillText(q.weapon,q.x-s+4,q.y+11);}
  for(const e of b.effects){const k=1-e.life/e.max;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=k*(e.max>.2?26:9);rect(e.x-s+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(1,4*(1-k)),Math.max(1,4*(1-k)),i%2?'#ffbd59':'#fff0a0');}}
- el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · v0.5.6 · '+b.weapon+(b.invincible?' · 無敵':'');
+ el('hud').textContent='♥ '+b.hp+'　SCORE '+b.score+'　STAGE '+String(b.stage+1).padStart(2,'0')+' · Beta 0.1 · '+b.weapon+(b.invincible?' · 無敵':'');
 }
-function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('retry').textContent=b.state==='won'&&b.stage<9?'下一關':'重試';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function frame(t:number){const dt=Math.min((t-last)/1000,1/30);last=t;if(active&&!paused){resize();const hp=b.hp,score=b.score,cool=b.cool,ground=b.player.grounded;audio.tick();b.step({x:dx||Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),y:dy||Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),fire:fire||keys.has('KeyZ'),jump:jump||keys.has('KeyX')||keys.has('Space')},dt,canvas.width);if(b.cool>cool)audio.shot();if(b.hp<hp)audio.hit();if(b.score>score)audio.boom();if(ground&&!b.player.grounded&&b.player.vy<0)audio.jump();draw();if(b.state!=='playing'){record();paused=true;el('message').textContent=b.state==='won'?'任務完成！':'任務失敗';el('retry').textContent=b.state==='won'&&b.stage<9?'下一關':b.state==='won'?'返回首頁':'重試';el('result').hidden=false;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 
 // iOS Safari gesture guard, scoped to active gameplay.
 for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']){
@@ -67,3 +77,5 @@ for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturech
 }
 
 for(const [button,panel] of [['helpToggle','helpPanel'],['settingsToggle','settingsPanel']])el(button).onclick=()=>{el(panel).hidden=!el(panel).hidden;};
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{el('offlineStatus').textContent='● 已離線遊玩';el('offlineStatus').style.color='#74e0bf';}).catch(()=>{el('offlineStatus').textContent='● 離線準備失敗，請重新連線';});}else el('offlineStatus').textContent='● 此瀏覽器不支援離線快取';
