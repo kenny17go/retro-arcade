@@ -948,30 +948,18 @@
 
   // On-screen d-pad (touch devices).
   var pad = document.getElementById('pad');
-  Array.prototype.forEach.call(pad.querySelectorAll('.pad-btn'), function (btn) {
-    var go = function (e) { e.preventDefault(); sfx.unlock(); steer(btn.dataset.dir); };
-    btn.addEventListener('touchstart', go, { passive: false });
-    btn.addEventListener('mousedown', go);
-  });
-
-  // Swipe anywhere on the board.
-  var swipe = null;
-  canvas.addEventListener('touchstart', function (e) {
-    var t = e.changedTouches[0];
-    swipe = { x: t.clientX, y: t.clientY };
-    sfx.unlock();
-  }, { passive: true });
-
-  canvas.addEventListener('touchend', function (e) {
-    if (!swipe) return;
-    var t = e.changedTouches[0];
-    var dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
-    swipe = null;
-    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
-    if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 'right' : 'left');
-    else steer(dy > 0 ? 'down' : 'up');
-  }, { passive: true });
-
+  function padSteer(e) {
+    var box=pad.getBoundingClientRect(), dx=e.clientX-(box.left+box.width/2),dy=e.clientY-(box.top+box.height/2);
+    if(Math.max(Math.abs(dx),Math.abs(dy))<12)return;
+    steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+  }
+  pad.addEventListener('pointerdown',function(e){e.preventDefault();sfx.unlock();pad.setPointerCapture(e.pointerId);padSteer(e);});
+  pad.addEventListener('pointermove',function(e){if(pad.hasPointerCapture(e.pointerId)){e.preventDefault();padSteer(e);}});
+  var swipe=null;
+  canvas.addEventListener('pointerdown',function(e){e.preventDefault();canvas.setPointerCapture(e.pointerId);swipe={x:e.clientX,y:e.clientY};sfx.unlock();});
+  canvas.addEventListener('pointermove',function(e){if(!swipe||!canvas.hasPointerCapture(e.pointerId))return;var dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));swipe={x:e.clientX,y:e.clientY};});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){canvas.addEventListener(n,function(){swipe=null;});});
+  var pauseBtn=document.createElement('button');pauseBtn.className='chip';pauseBtn.textContent='暫停／繼續';pauseBtn.addEventListener('click',togglePause);restartBtn.parentNode.insertBefore(pauseBtn,restartBtn);
   // Pause when the tab loses focus mid-game.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && game.state === 'playing') game.state = 'paused';
