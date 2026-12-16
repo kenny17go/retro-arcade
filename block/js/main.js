@@ -91,9 +91,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const modeLabels = {
-    marathon: "MARATHON",
-    sprint: "SPRINT 40",
-    ultra: "ULTRA 2 MIN"
+    marathon: "馬拉松",
+    sprint: "40 行競速",
+    ultra: "兩分鐘挑戰"
   };
 
   function formatTime(ms, includeMilliseconds = false) {
@@ -345,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
   fitGameToScreen();
   syncModeSelection();
   overlay.classList.add("hidden");
-  restoreSession();
+
 
   window.addEventListener("resize", fitGameToScreen);
   window.addEventListener("orientationchange", fitGameToScreen);
@@ -373,19 +373,19 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   game.onStateChange = state => {
-    statusElement.textContent = state;
+    statusElement.textContent = ({PLAYING:"遊戲中",PAUSED:"暫停","GAME OVER":"結束","MODE COMPLETE":"完成"})[state] || state;
 
     if (state === "PLAYING") {
       overlay.classList.add("hidden");
-      pauseButton.textContent = "PAUSE";
+      pauseButton.textContent = "暫停";
     }
 
     if (state === "PAUSED") {
       overlayTitle.textContent = "遊戲暫停";
       overlayText.textContent = "按下繼續遊戲";
-      startButton.textContent = "RESUME";
+      startButton.textContent = "繼續遊戲";
       overlay.classList.remove("hidden");
-      pauseButton.textContent = "RESUME";
+      pauseButton.textContent = "繼續遊戲";
     }
 
     if (state === "GAME OVER") {
@@ -393,9 +393,9 @@ document.addEventListener("DOMContentLoaded", () => {
       overlayText.textContent =
         `Score ${String(game.score).padStart(6, "0")} · ` +
         `High ${String(game.highScore).padStart(6, "0")}`;
-      startButton.textContent = "RESTART";
+      startButton.textContent = "重新開始";
       overlay.classList.remove("hidden");
-      pauseButton.textContent = "PAUSE";
+      pauseButton.textContent = "暫停";
     }
 
     if (state === "MODE COMPLETE") {
@@ -407,9 +407,9 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `40 Lines · ${formatTime(game.modeElapsedMs, true)} · Score ${String(game.score).padStart(6, "0")}`
           : `Score ${String(game.score).padStart(6, "0")} · Lines ${game.lines}`;
 
-      startButton.textContent = "PLAY AGAIN";
+      startButton.textContent = "再玩一次";
       overlay.classList.remove("hidden");
-      pauseButton.textContent = "PAUSE";
+      pauseButton.textContent = "暫停";
     }
   };
 
@@ -615,4 +615,5 @@ document.addEventListener("DOMContentLoaded", () => {
       if (button) button.classList.remove("pressed");
     });
   });
+  if(!restoreSession()){overlay.classList.remove('hidden');}
 });
