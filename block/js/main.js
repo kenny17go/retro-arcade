@@ -1,0 +1,611 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const canvas = document.getElementById("gameCanvas");
+  const nextCanvas = document.getElementById("nextCanvas");
+  const holdCanvas = document.getElementById("holdCanvas");
+
+  const gameFit = document.getElementById("gameFit");
+  const gameLayout = document.getElementById("gameLayout");
+  const boardWrap = document.getElementById("boardWrap");
+
+  const scoreElement = document.getElementById("score");
+  const highScoreElement = document.getElementById("highScore");
+  const linesElement = document.getElementById("lines");
+  const levelElement = document.getElementById("level");
+  const comboElement = document.getElementById("combo");
+  const b2bElement = document.getElementById("b2b");
+  const statusElement = document.getElementById("status");
+  const modeNameElement = document.getElementById("modeName");
+  const modeTimeElement = document.getElementById("modeTime");
+  const timeLabelElement = document.getElementById("timeLabel");
+  const modeRecordElement = document.getElementById("modeRecord");
+  const recordLabelElement = document.getElementById("recordLabel");
+
+  const overlay = document.getElementById("overlay");
+  const overlayTitle = document.getElementById("overlayTitle");
+  const overlayText = document.getElementById("overlayText");
+  const eventBanner = document.getElementById("eventBanner");
+  const lockMeter = document.getElementById("lockMeter");
+  const lockMeterFill = document.getElementById("lockMeterFill");
+
+  const startButton = document.getElementById("startButton");
+  const pauseButton = document.getElementById("pauseButton");
+  const restartButton = document.getElementById("restartButton");
+
+  const installButton = document.getElementById("installButton");
+  const modeButton = document.getElementById("modeButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+  const connectionStatus = document.getElementById("connectionStatus");
+  const modeModal = document.getElementById("modeModal");
+  const closeModeButton = document.getElementById("closeModeButton");
+  const playSelectedModeButton = document.getElementById("playSelectedModeButton");
+  const modeOptions = [...document.querySelectorAll(".mode-option")];
+
+  const settingsButton = document.getElementById("settingsButton");
+  const settingsModal = document.getElementById("settingsModal");
+  const closeSettingsButton = document.getElementById("closeSettingsButton");
+  const soundToggle = document.getElementById("soundToggle");
+  const ghostToggle = document.getElementById("ghostToggle");
+  const effectsToggle = document.getElementById("effectsToggle");
+  const resetHighScoreButton = document.getElementById("resetHighScoreButton");
+
+  const mobileControls = document.getElementById("mobileControls");
+
+  const game = new TetrisGame(canvas, nextCanvas, holdCanvas);
+  const controls = new Controls(game);
+
+  let bannerTimer = null;
+  let audioContext = null;
+  let selectedMode = "marathon";
+  let deferredInstallPrompt = null;
+
+
+  function updateConnectionStatus() {
+    const online = navigator.onLine;
+    connectionStatus.textContent = online ? "ONLINE" : "OFFLINE";
+    connectionStatus.classList.toggle("offline", !online);
+    if (!online) showBanner("OFFLINE MODE", 650);
+  }
+
+  async function installApp() {
+    if (!deferredInstallPrompt) {
+      showBanner("INSTALL NOT AVAILABLE", 800);
+      return;
+    }
+
+    deferredInstallPrompt.prompt();
+
+    try {
+      await deferredInstallPrompt.userChoice;
+    } catch {}
+
+    deferredInstallPrompt = null;
+    installButton.classList.add("hidden");
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  const modeLabels = {
+    marathon: "MARATHON",
+    sprint: "SPRINT 40",
+    ultra: "ULTRA 2 MIN"
+  };
+
+  function formatTime(ms, includeMilliseconds = false) {
+    const safe = Math.max(0, Number(ms) || 0);
+    const totalSeconds = Math.floor(safe / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+
+    if (!includeMilliseconds) {
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    const centiseconds = Math.floor((safe % 1000) / 10);
+
+    return (
+      `${String(minutes).padStart(2, "0")}:` +
+      `${String(seconds).padStart(2, "0")}.` +
+      `${String(centiseconds).padStart(2, "0")}`
+    );
+  }
+
+  function openModeModal() {
+    if (game.isRunning && !game.isPaused && !game.isGameOver) {
+      game.togglePause();
+    }
+
+    selectedMode = game.mode || "marathon";
+    syncModeSelection();
+    modeModal.classList.remove("hidden");
+  }
+
+  function closeModeModal() {
+    modeModal.classList.add("hidden");
+  }
+
+  function syncModeSelection() {
+    modeOptions.forEach(option => {
+      const active = option.dataset.mode === selectedMode;
+      option.classList.toggle("active", active);
+    });
+
+    playSelectedModeButton.textContent =
+      `PLAY ${modeLabels[selectedMode] || "MODE"}`;
+  }
+
+  function playSelectedMode() {
+    getAudioContext();
+    closeModeModal();
+    game.start(selectedMode);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      showBanner("FULLSCREEN NOT AVAILABLE", 800);
+    }
+  }
+
+  function fitGameToScreen() {
+    if (!gameFit || !gameLayout) return;
+
+    const touchLayout = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 640;
+    document.body.classList.toggle("touch-ui", touchLayout);
+
+    const baseWidth = touchLayout ? 760 : 760;
+    const baseHeight = touchLayout ? 720 : 602;
+
+    const availableWidth = Math.max(1, gameFit.clientWidth - 4);
+    const availableHeight = Math.max(1, gameFit.clientHeight - 4);
+
+    const scaleX = availableWidth / baseWidth;
+    const scaleY = availableHeight / baseHeight;
+    const scale = Math.min(1, scaleX, scaleY);
+
+    document.documentElement.style.setProperty(
+      "--game-scale",
+      String(Math.max(0.24, scale))
+    );
+  }
+
+  function syncSettingsUI() {
+    soundToggle.checked = Boolean(game.settings.sound);
+    ghostToggle.checked = Boolean(game.settings.ghost);
+    effectsToggle.checked = Boolean(game.settings.effects);
+  }
+
+  function saveSettingsFromUI() {
+    game.setSettings({
+      sound: soundToggle.checked,
+      ghost: ghostToggle.checked,
+      effects: effectsToggle.checked
+    });
+  }
+
+  function showBanner(text, duration = 650) {
+    if (!text) return;
+
+    eventBanner.textContent = text;
+    eventBanner.classList.remove("show");
+    void eventBanner.offsetWidth;
+    eventBanner.classList.add("show");
+
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      eventBanner.classList.remove("show");
+    }, duration);
+  }
+
+  function getAudioContext() {
+    if (!game.settings.sound) return null;
+
+    if (!audioContext) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+
+    return audioContext;
+  }
+
+  function beep(frequency = 220, duration = 0.045, volume = 0.025, type = "square") {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + duration);
+  }
+
+  function soundForEvent(type, details = {}) {
+    if (!game.settings.sound) return;
+
+    switch (type) {
+      case "rotate":
+        beep(330, 0.035, 0.018);
+        break;
+
+      case "hold":
+        beep(250, 0.05, 0.02, "triangle");
+        break;
+
+      case "hardDrop":
+        beep(105, 0.06, 0.035, "square");
+        break;
+
+      case "lineClear":
+        if (details.cleared === 4) {
+          beep(440, 0.08, 0.035, "square");
+          setTimeout(() => beep(660, 0.10, 0.03, "square"), 55);
+        } else {
+          beep(520, 0.07, 0.028, "triangle");
+        }
+        break;
+
+      case "tSpin":
+        beep(540, 0.07, 0.035, "triangle");
+        setTimeout(() => beep(810, 0.10, 0.03, "triangle"), 55);
+        break;
+
+      case "modeComplete":
+        beep(520, 0.08, 0.035, "triangle");
+        setTimeout(() => beep(780, 0.10, 0.03, "triangle"), 70);
+        setTimeout(() => beep(1040, 0.12, 0.025, "triangle"), 140);
+        break;
+
+      case "gameOver":
+        beep(180, 0.14, 0.03, "sawtooth");
+        setTimeout(() => beep(120, 0.18, 0.025, "sawtooth"), 110);
+        break;
+    }
+  }
+
+  function openSettings() {
+    if (game.isRunning && !game.isPaused && !game.isGameOver) {
+      game.togglePause();
+    }
+
+    syncSettingsUI();
+    settingsModal.classList.remove("hidden");
+  }
+
+  function closeSettings() {
+    saveSettingsFromUI();
+    settingsModal.classList.add("hidden");
+  }
+
+  function runTouchAction(action) {
+    switch (action) {
+      case "left":
+        game.move(-1);
+        break;
+      case "right":
+        game.move(1);
+        break;
+      case "down":
+        game.softDrop(true);
+        break;
+      case "rotate-left":
+        game.rotate(-1);
+        break;
+      case "rotate-right":
+        game.rotate(1);
+        break;
+      case "drop":
+        game.hardDrop();
+        break;
+      case "hold":
+        game.hold();
+        break;
+      case "pause":
+        game.togglePause();
+        break;
+    }
+  }
+
+  controls.bind();
+  registerServiceWorker();
+  updateConnectionStatus();
+  syncSettingsUI();
+  game.drawAll();
+  game.emitStats();
+  game.emitModeUpdate();
+  fitGameToScreen();
+  syncModeSelection();
+  overlay.classList.add("hidden");
+
+  window.addEventListener("resize", fitGameToScreen);
+  window.addEventListener("orientationchange", fitGameToScreen);
+
+  game.onStatsChange = ({
+    score,
+    highScore,
+    lines,
+    level,
+    combo,
+    backToBack
+  }) => {
+    scoreElement.textContent = String(score).padStart(6, "0");
+    highScoreElement.textContent = String(highScore).padStart(6, "0");
+    linesElement.textContent = String(lines).padStart(3, "0");
+    levelElement.textContent = String(level).padStart(2, "0");
+    comboElement.textContent = combo >= 0 ? String(combo) : "—";
+    b2bElement.textContent = backToBack ? "ON" : "OFF";
+
+    if (score === highScore && score > 0) {
+      highScoreElement.classList.add("active-high-score");
+    } else {
+      highScoreElement.classList.remove("active-high-score");
+    }
+  };
+
+  game.onStateChange = state => {
+    statusElement.textContent = state;
+
+    if (state === "PLAYING") {
+      overlay.classList.add("hidden");
+      pauseButton.textContent = "PAUSE";
+    }
+
+    if (state === "PAUSED") {
+      overlayTitle.textContent = "PAUSED";
+      overlayText.textContent = "Press P or Resume to continue.";
+      startButton.textContent = "RESUME";
+      overlay.classList.remove("hidden");
+      pauseButton.textContent = "RESUME";
+    }
+
+    if (state === "GAME OVER") {
+      overlayTitle.textContent = "GAME OVER";
+      overlayText.textContent =
+        `Score ${String(game.score).padStart(6, "0")} · ` +
+        `High ${String(game.highScore).padStart(6, "0")}`;
+      startButton.textContent = "RESTART";
+      overlay.classList.remove("hidden");
+      pauseButton.textContent = "PAUSE";
+    }
+
+    if (state === "MODE COMPLETE") {
+      overlayTitle.textContent =
+        game.mode === "sprint" ? "SPRINT COMPLETE" : "TIME UP";
+
+      overlayText.textContent =
+        game.mode === "sprint"
+          ? `40 Lines · ${formatTime(game.modeElapsedMs, true)} · Score ${String(game.score).padStart(6, "0")}`
+          : `Score ${String(game.score).padStart(6, "0")} · Lines ${game.lines}`;
+
+      startButton.textContent = "PLAY AGAIN";
+      overlay.classList.remove("hidden");
+      pauseButton.textContent = "PAUSE";
+    }
+  };
+
+  game.onGameEvent = (type, details) => {
+    soundForEvent(type, details);
+
+    if (type === "lineClear") {
+      let text = details.label || "";
+
+      if (details.combo > 0) {
+        text += ` · COMBO x${details.combo}`;
+      }
+
+      if (details.cleared === 4 && details.backToBack) {
+        text += " · B2B";
+      }
+
+      showBanner(text, details.cleared === 4 ? 950 : 700);
+    }
+
+    if (type === "tSpin") {
+      let text = details.label || "T-SPIN";
+
+      if (details.combo > 0) {
+        text += ` · COMBO x${details.combo}`;
+      }
+
+      if (details.backToBack && details.cleared > 0) {
+        text += " · B2B";
+      }
+
+      showBanner(text, 1100);
+    }
+
+    if (type === "modeComplete") {
+      showBanner(
+        details.mode === "sprint"
+          ? "SPRINT COMPLETE!"
+          : "TIME UP!",
+        1200
+      );
+    }
+
+    if (type === "hold") {
+      showBanner("HOLD", 350);
+    }
+  };
+
+  game.onVisualEffect = type => {
+    if (!game.settings.effects) return;
+
+    if (type === "tetris" || type === "tspin") {
+      boardWrap.classList.remove("tetris-impact", "tspin-impact");
+      if (type === "tspin") {
+        void boardWrap.offsetWidth;
+        boardWrap.classList.add("tspin-impact");
+        setTimeout(() => boardWrap.classList.remove("tspin-impact"), 420);
+        return;
+      }
+
+      boardWrap.classList.remove("tetris-impact");
+      void boardWrap.offsetWidth;
+      boardWrap.classList.add("tetris-impact");
+
+      setTimeout(() => {
+        boardWrap.classList.remove("tetris-impact");
+      }, 360);
+    }
+  };
+
+
+
+  game.onModeUpdate = ({
+    mode,
+    elapsedMs,
+    remainingMs,
+    record
+  }) => {
+    modeNameElement.textContent = modeLabels[mode] || mode.toUpperCase();
+
+    if (mode === "ultra") {
+      timeLabelElement.textContent = "TIME LEFT";
+      modeTimeElement.textContent = formatTime(remainingMs, false);
+      recordLabelElement.textContent = "BEST SCORE";
+      modeRecordElement.textContent = String(record.bestScore || 0).padStart(6, "0");
+    } else if (mode === "sprint") {
+      timeLabelElement.textContent = "TIME";
+      modeTimeElement.textContent = formatTime(elapsedMs, true);
+      recordLabelElement.textContent = "BEST TIME";
+      modeRecordElement.textContent = record.bestTimeMs == null
+        ? "--:--.--"
+        : formatTime(record.bestTimeMs, true);
+    } else {
+      timeLabelElement.textContent = "TIME";
+      modeTimeElement.textContent = formatTime(elapsedMs, false);
+      recordLabelElement.textContent = "BEST SCORE";
+      modeRecordElement.textContent = String(record.bestScore || 0).padStart(6, "0");
+    }
+  };
+
+  game.onLockProgress = ({ grounded, progress }) => {
+    if (!lockMeter || !lockMeterFill) return;
+
+    lockMeter.classList.toggle("active", grounded);
+    lockMeterFill.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
+  };
+
+  startButton.addEventListener("click", () => {
+    getAudioContext();
+
+    if (game.isGameOver || !game.isRunning) {
+      startButton.textContent = "START GAME";
+      game.start(game.mode);
+      return;
+    }
+
+    if (game.isPaused) {
+      game.togglePause();
+    }
+  });
+
+  pauseButton.addEventListener("click", () => {
+    game.togglePause();
+  });
+
+  restartButton.addEventListener("click", () => {
+    getAudioContext();
+    game.restart();
+  });
+
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.classList.remove("hidden");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installButton.classList.add("hidden");
+    showBanner("APP INSTALLED", 900);
+  });
+
+  window.addEventListener("online", updateConnectionStatus);
+  window.addEventListener("offline", updateConnectionStatus);
+  installButton.addEventListener("click", installApp);
+
+  modeButton.addEventListener("click", openModeModal);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  modeOptions.forEach(option => {
+    option.addEventListener("click", () => {
+      selectedMode = option.dataset.mode;
+      syncModeSelection();
+    });
+  });
+
+  playSelectedModeButton.addEventListener("click", playSelectedMode);
+  closeModeButton.addEventListener("click", closeModeModal);
+
+  modeModal.addEventListener("click", event => {
+    if (event.target === modeModal) {
+      closeModeModal();
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    fullscreenButton.textContent = document.fullscreenElement ? "EXIT" : "FULL";
+    fitGameToScreen();
+  });
+
+  settingsButton.addEventListener("click", openSettings);
+  closeSettingsButton.addEventListener("click", closeSettings);
+
+  settingsModal.addEventListener("click", event => {
+    if (event.target === settingsModal) {
+      closeSettings();
+    }
+  });
+
+  soundToggle.addEventListener("change", saveSettingsFromUI);
+  ghostToggle.addEventListener("change", saveSettingsFromUI);
+  effectsToggle.addEventListener("change", saveSettingsFromUI);
+
+  resetHighScoreButton.addEventListener("click", () => {
+    game.resetHighScore();
+    showBanner("HIGH SCORE RESET", 700);
+  });
+
+  mobileControls.addEventListener("pointerdown", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    event.preventDefault();
+    getAudioContext();
+    runTouchAction(button.dataset.action);
+    button.classList.add("pressed");
+  });
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach(type => {
+    mobileControls.addEventListener(type, event => {
+      const button = event.target.closest("button[data-action]");
+      if (button) button.classList.remove("pressed");
+    });
+  });
+});
