@@ -455,3 +455,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V2.2.2 部署驗證
 已核實 gh-pages 的離線清單包含新增雙足機械、飛船、異星飛行三張 PNG，待實機驗收。
+
+### V2.3 地形第一階段
+保留 terrain 幾何，渲染區分金屬甲板（接縫、鉚釘、警示色）、冰雪、沙漠、異星及自然地面，裁切至原地形範圍。此版為程式繪製過渡方案，尚未取得適合且授權核實的原始地形 tileset；待 CI 及實機驗收。
