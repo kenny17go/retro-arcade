@@ -467,3 +467,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### 封面維護規範
 所有新遊戲封面不得印版本號；遊戲首頁由網頁 title 版本獨立顯示，大廳不顯示版本。異星新版無版本封面待覆蓋 public/alien-cover.webp，保留原路徑與存檔。
+
+### 大廳獨立美術規範
+07 使用 public/alien-lobby.webp 純美術 2:1 橫幅，遊戲首頁保留 alien-cover.webp 標題封面及獨立版本號。已核實來源與 gh-pages 圖片 SHA 一致，大廳 HTML 與根 SW 已更新並讀回確認。未來新遊戲沿用雙圖規範。待手機大廳實機確認，不變更玩法及存檔。
