@@ -419,3 +419,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### V1.0 上架第一步
 使用者確認 Beta 0.1 PWA 實機通過，CI #67及#419 success。正式 gh-pages 大廳新增07卡片，沿用已驗收 preview/alien/ URL以保留PWA scope，根SW更新大廳封面快取。未遷移路徑；遊戲內仍標Beta 0.1，雙人等未完成。大廳來源main與gh-pages不同步，後續部署需保留現有七卡。待公開頁面及大廳實機驗收。
+
+### V1.1 美術樣板
+第一關背景漸層、遠景雲層、樹冠藤蔓樹皮、草地岩土細節；全關共用士兵精緻像素輪廓、裝備、服裝明暗、武器細節及火箭尾焰/雷射光暈。只修改渲染與首頁版本，未改battle/engine、碰撞、難度、存檔或PWA。程序繪圖無外部素材。待CI與實機美術驗收，後九關背景與專屬Boss未升級。
