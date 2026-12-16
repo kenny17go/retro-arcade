@@ -938,7 +938,7 @@
   }, { passive: false });
 
   startBtn.addEventListener('click', primaryAction);
-  restartBtn.addEventListener('click', function () { sfx.unlock(); newGame(); });
+  restartBtn.addEventListener('click', function () { if(!window.confirm('確定重新開始？本局進度將清除。'))return; sfx.unlock(); newGame(); });
 
   function applyMute(isMuted) {
     muteBtn.textContent = isMuted ? '🔇 Muted' : '🔊 Sound';
@@ -959,7 +959,7 @@
   canvas.addEventListener('pointerdown',function(e){e.preventDefault();canvas.setPointerCapture(e.pointerId);swipe={x:e.clientX,y:e.clientY};sfx.unlock();});
   canvas.addEventListener('pointermove',function(e){if(!swipe||!canvas.hasPointerCapture(e.pointerId))return;var dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));swipe={x:e.clientX,y:e.clientY};});
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){canvas.addEventListener(n,function(){swipe=null;});});
-  var pauseBtn=document.createElement('button');pauseBtn.className='chip';pauseBtn.textContent='暫停／繼續';pauseBtn.addEventListener('click',togglePause);restartBtn.parentNode.insertBefore(pauseBtn,restartBtn);
+  var pauseBtn=document.createElement('button');pauseBtn.className='chip';pauseBtn.textContent='暫停／繼續';pauseBtn.addEventListener('click',togglePause);restartBtn.parentNode.insertBefore(pauseBtn,restartBtn); restartBtn.textContent='重新開始'; document.querySelector('.retro-nav').appendChild(restartBtn);
   // Pause when the tab loses focus mid-game.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && game.state === 'playing') game.state = 'paused';
