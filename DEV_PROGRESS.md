@@ -482,3 +482,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### 08／09 完整版與現代美術（2026-12-16）
 使用者確認直接朝完整正式版開發，減少零碎驗收。經典玩法不變，採現代霓虹美術；09 預設立體晶彩方塊、深藍紫幾何背景、消除粒子與光效，另規劃經典復古及極簡主題。Canvas 即時繪製優先，避免大量素材及外鏈。08 保留經典迷宮及角色辨識，提升光影動畫。統一大廳、首頁、手機操作、PWA及存檔；先完成08再09，正式發布前須CI及實機驗收。
+
+### V3.0.1 mobile input hotfix
+Reset pointer ID on clear; global pointer release/cancel, touchend/touchcancel fallback, pagehide reset. No gameplay or save changes. Pending iPhone multi-touch and stage 4/5 retest.
