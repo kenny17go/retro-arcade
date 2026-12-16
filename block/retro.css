@@ -11,3 +11,5 @@ body{font-family:system-ui,-apple-system,sans-serif!important;background:radial-
 #mobileControls{grid-column:1/3!important;grid-row:3!important;height:100px!important;grid-template-rows:48px 48px!important}
 .top-actions{position:static!important;transform:none!important}.brand h1{font-size:21px!important}.mode-card{max-width:94vw!important}.mode-option span{font-size:14px!important}
 }
+
+@media(max-width:640px) and (orientation:portrait){#gameLayout,body.touch-ui #gameLayout{grid-template-columns:minmax(0,1fr) clamp(96px,29vw,140px)!important}.next-panel{width:100%!important;padding:6px!important}.next-panel .preview-box{width:100%!important}.next-panel canvas{display:block;width:100%!important;height:auto!important}.next-panel .label{font-size:12px!important}.next-panel .next-preview{height:auto!important;min-height:0!important}.next-panel .compact-preview{height:auto!important;min-height:0!important}}
