@@ -972,6 +972,10 @@
     if (document.hidden && game.state === 'playing') game.state = 'paused';
   });
 
+  var sessionKey='retro.maze.session.v1';
+  function saveSession(){try{if(game.state==='over'){localStorage.removeItem(sessionKey);return;}if(game.timer===1e9||!['playing','paused','ready'].includes(game.state))return;localStorage.setItem(sessionKey,JSON.stringify({game:game,grid:grid,pelletsLeft:pelletsLeft}));}catch(e){}}
+  function restoreSession(){try{var d=JSON.parse(localStorage.getItem(sessionKey)||'null');if(!d||!d.game||!d.game.pac||!Array.isArray(d.game.ghosts)||d.game.ghosts.length!==4||!Array.isArray(d.grid)||d.grid.length!==ROWS||!d.grid.every(function(r){return Array.isArray(r)&&r.length===COLS;}))return false;var high=game.high;Object.assign(game,d.game);game.high=Math.max(high,game.high);grid=d.grid;pelletsLeft=d.pelletsLeft;[game.pac].concat(game.ghosts).forEach(function(a){['dir','next'].forEach(function(k){if(a[k])a[k]=[UP,DOWN,LEFT,RIGHT,NONE].find(function(v){return v.x===a[k].x&&v.y===a[k].y;})||NONE;});});game.state='paused';game.timer=0;hideOverlay();return true;}catch(e){return false;}}
+  setInterval(saveSession,1000);window.addEventListener('pagehide',saveSession);document.addEventListener('visibilitychange',function(){if(document.hidden)saveSession();});
   // ---------------------------------------------------------------- boot
   try { game.high = parseInt(localStorage.getItem('pacman.high'), 10) || 0; }
   catch (e) { game.high = 0; }
@@ -980,6 +984,7 @@
   resetActors();
   game.state = 'ready';
   game.timer = 1e9;          // hold the board still behind the title overlay
+  restoreSession();
   syncHud();
   applyMute(sfx.isMuted());
   requestAnimationFrame(frame);
