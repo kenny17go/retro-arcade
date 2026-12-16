@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#070a10">
+  <title>方塊物語 Block Master | Retro Arcade</title>
+  
+  
+  
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="retro.css"></head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><a href="../../">← 遊戲大廳</a>
+        <p class="eyebrow">RETRO ARCADE · 09</p>
+        <h1>方塊物語</h1>
+        <p class="stage">Block Master · Preview</p>
+      </div>
+
+      <div class="top-actions">
+        <button id="installButton" class="icon-button text-icon install-button hidden" type="button" aria-label="Install app" title="Install App">INSTALL</button>
+        <button id="modeButton" class="icon-button text-icon" type="button" aria-label="Choose game mode" title="Game Mode">MODE</button>
+        <button id="fullscreenButton" class="icon-button text-icon" type="button" aria-label="Toggle fullscreen" title="Fullscreen">FULL</button>
+        <button id="settingsButton" class="icon-button" type="button" aria-label="Open settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div id="gameFit" class="game-fit">
+      <section id="gameLayout" class="game-layout">
+        <aside class="panel stats-panel">
+          <div class="stat stat-primary">
+            <span class="label">SCORE</span>
+            <strong id="score">000000</strong>
+          </div>
+
+          <div class="stat">
+            <span class="label">HIGH SCORE</span>
+            <strong id="highScore">000000</strong>
+          </div>
+
+          <div class="stat-row mode-row">
+            <div class="mini-stat">
+              <span class="label">MODE</span>
+              <strong id="modeName">MARATHON</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label" id="timeLabel">TIME</span>
+              <strong id="modeTime">00:00</strong>
+            </div>
+          </div>
+
+          <div class="stat">
+            <span class="label" id="recordLabel">BEST SCORE</span>
+            <strong id="modeRecord">000000</strong>
+          </div>
+
+          <div class="stat-row">
+            <div class="mini-stat">
+              <span class="label">LINES</span>
+              <strong id="lines">000</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">LEVEL</span>
+              <strong id="level">01</strong>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="mini-stat">
+              <span class="label">COMBO</span>
+              <strong id="combo">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">B2B</span>
+              <strong id="b2b">OFF</strong>
+            </div>
+          </div>
+
+          <div class="controls-help">
+            <span class="label">KEYBOARD</span>
+            <p><kbd>←</kbd><kbd>→</kbd> Move</p>
+            <p><kbd>↓</kbd> Soft Drop</p>
+            <p><kbd>↑</kbd>/<kbd>X</kbd> Rotate</p>
+            <p><kbd>Z</kbd> Rotate Back</p>
+            <p><kbd>Space</kbd> Hard Drop</p>
+            <p><kbd>C</kbd>/<kbd>Shift</kbd> Hold</p>
+            <p><kbd>P</kbd> Pause</p>
+            <p><kbd>R</kbd> Restart</p>
+          </div>
+        </aside>
+
+        <section id="boardWrap" class="board-wrap" aria-label="Tetris game board">
+          <canvas id="gameCanvas" width="300" height="600"></canvas>
+
+          <div id="eventBanner" class="event-banner" aria-live="polite"></div>
+          <div id="lockMeter" class="lock-meter" aria-hidden="true">
+            <span id="lockMeterFill"></span>
+          </div>
+
+          <div id="overlay" class="overlay">
+            <div class="overlay-card">
+              <p class="overlay-kicker">BLOCK MASTER</p>
+              <h2 id="overlayTitle">READY?</h2>
+              <p id="overlayText">Press Start to play.</p>
+              <button id="startButton" class="primary-button" type="button">START GAME</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel next-panel">
+          <span class="label">HOLD</span>
+          <div class="preview-box compact-preview">
+            <canvas id="holdCanvas" width="160" height="120"></canvas>
+          </div>
+
+          <span class="label">NEXT</span>
+          <div class="preview-box next-preview">
+            <canvas id="nextCanvas" width="160" height="280"></canvas>
+          </div>
+
+          <div class="status-box">
+            <span class="label">STATUS</span>
+            <strong id="status">READY</strong>
+          </div>
+
+          <div class="action-grid">
+            <button id="pauseButton" class="secondary-button" type="button">PAUSE</button>
+            <button id="restartButton" class="secondary-button" type="button">RESTART</button>
+          </div>
+        </aside>
+
+        <div id="mobileControls" class="mobile-controls" aria-label="Touch controls">
+          <button data-action="hold" type="button">HOLD</button>
+          <button data-action="rotate-left" type="button">↺</button>
+          <button data-action="rotate-right" type="button">↻</button>
+          <button data-action="left" type="button">←</button>
+          <button data-action="down" type="button">↓</button>
+          <button data-action="right" type="button">→</button>
+          <button class="wide-control" data-action="drop" type="button">DROP</button>
+          <button class="wide-control" data-action="pause" type="button">PAUSE</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span>BLOCK MASTER</span>
+      <span id="connectionStatus" class="connection-status">ONLINE</span>
+      <span>PREVIEW</span>
+    </footer>
+  </main>
+
+
+  <div id="modeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+    <div class="modal-card mode-card">
+      <div class="modal-header">
+        <div>
+          <span class="label">PLAY MODE</span>
+          <h2 id="modeTitle">CHOOSE MODE</h2>
+        </div>
+        <button id="closeModeButton" class="icon-button" type="button" aria-label="Close mode selection">×</button>
+      </div>
+
+      <div class="mode-list">
+        <button class="mode-option active" data-mode="marathon" type="button">
+          <strong>MARATHON</strong>
+          <span>Classic endless game. Survive and score as high as possible.</span>
+          <small>Goal: Highest Score</small>
+        </button>
+
+        <button class="mode-option" data-mode="sprint" type="button">
+          <strong>SPRINT 40</strong>
+          <span>Clear 40 lines as fast as possible.</span>
+          <small>Goal: Best Time</small>
+        </button>
+
+        <button class="mode-option" data-mode="ultra" type="button">
+          <strong>ULTRA 2 MIN</strong>
+          <span>Score as many points as possible in 2 minutes.</span>
+          <small>Goal: Highest Score</small>
+        </button>
+      </div>
+
+      <button id="playSelectedModeButton" class="primary-button mode-play-button" type="button">PLAY MARATHON</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="label">GAME SETTINGS</span>
+          <h2 id="settingsTitle">SETTINGS</h2>
+        </div>
+        <button id="closeSettingsButton" class="icon-button" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <label class="setting-row">
+        <span>
+          <strong>Sound Effects</strong>
+          <small>Simple built-in game sounds</small>
+        </span>
+        <input id="soundToggle" type="checkbox">
+      </label>
+
+      <label class="setting-row">
+        <span>
+          <strong>Ghost Piece</strong>
+          <small>Show landing position</small>
+        </span>
+        <input id="ghostToggle" type="checkbox">
+      </label>
+
+      <label class="setting-row">
+        <span>
+          <strong>Visual Effects</strong>
+          <small>Line clear and Tetris effects</small>
+        </span>
+        <input id="effectsToggle" type="checkbox">
+      </label>
+
+      <button id="resetHighScoreButton" class="danger-button" type="button">RESET HIGH SCORE</button>
+    </div>
+  </div>
+
+  <script src="js/pieces.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/controls.js" defer></script>
+  <script src="js/main.js" defer></script>
+<script src="retro.js" defer></script></body>
+</html>
