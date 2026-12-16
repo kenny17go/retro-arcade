@@ -8,17 +8,17 @@ export const weaponColors:Record<Weapon,string>={N:'#fff2ae',M:'#e6b94c',S:'#ff9
 type Shot=Rect & {vx:number;vy:number;hostile:boolean;weapon?:Weapon;ttl?:number;hits?:Set<Enemy>};
 export class Battle {
  player:Actor={x:50,y:190,w:18,h:32,vx:0,vy:0,grounded:false,facing:1};
- terrain:Rect[]; enemies:Enemy[]=[];
+ terrain:Rect[]; clock=0; iceSpeed=0; hazards:(Rect & {phase:number})[]=[]; enemies:Enemy[]=[];
  effects:{x:number;y:number;life:number;max:number}[]=[];
  weapon:Weapon='N'; pickups:(Rect & {weapon:Weapon})[]=[];
  shots:Shot[]=[];hp=5;score=0;cool=0;immune=0;scroll=0;state:'playing'|'won'|'lost'='playing';
- constructor(public difficulty=1,public stage=0,public invincible=false){this.terrain=terrainFor(stage);this.player.y=this.terrain[0].y-32;this.enemies=Array.from({length:12+stage},(_,i)=>{const x=300+i*(2200/(12+stage));const floor=this.terrain.find(p=>p.h>=70&&x>=p.x&&x<p.x+p.w)||this.terrain[0];return {x,y:floor.y-30,w:20,h:30,hp:3,cool:1+i%3,boss:false};});this.hp=[8,5,4,3][difficulty]??5;for(const [i,e] of this.enemies.entries()){e.hp=[2,3,4,5][difficulty]??3;const kinds:EnemyKind[]=['rifle','runner','heavy','turret','drone'];e.kind=kinds[i%Math.min(5,stage+1)];if(e.kind==='heavy')e.hp+=3;if(e.kind==='turret'){e.y+=12;e.h=18;e.hp+=1;}if(e.kind==='drone'){e.y-=65;e.h=18;e.baseY=e.y;}}this.enemies.push({x:2540,y:this.terrain.find(p=>p.h>=70&&2540>=p.x&&2540<p.x+p.w)!.y-70,w:90,h:70,hp:[30,45,60,75][difficulty]??45,cool:1,boss:true});}
+ constructor(public difficulty=1,public stage=0,public invincible=false){this.terrain=terrainFor(stage);if([3,5,7,8,9].includes(stage)){for(const [i,x] of [720,1160,1640,2110].entries()){const f=this.terrain.find(t=>t.h>=70&&x>=t.x&&x<t.x+t.w);if(f)this.hazards.push({x,y:f.y-12,w:stage===7?18:48,h:12,phase:i*.7});}}this.player.y=this.terrain[0].y-32;this.enemies=Array.from({length:12+stage},(_,i)=>{const x=300+i*(2200/(12+stage));const floor=this.terrain.find(p=>p.h>=70&&x>=p.x&&x<p.x+p.w)||this.terrain[0];return {x,y:floor.y-30,w:20,h:30,hp:3,cool:1+i%3,boss:false};});this.hp=[8,5,4,3][difficulty]??5;for(const [i,e] of this.enemies.entries()){e.hp=[2,3,4,5][difficulty]??3;const kinds:EnemyKind[]=['rifle','runner','heavy','turret','drone'];e.kind=kinds[i%Math.min(5,stage+1)];if(e.kind==='heavy')e.hp+=3;if(e.kind==='turret'){e.y+=12;e.h=18;e.hp+=1;}if(e.kind==='drone'){e.y-=65;e.h=18;e.baseY=e.y;}}this.enemies.push({x:2540,y:this.terrain.find(p=>p.h>=70&&2540>=p.x&&2540<p.x+p.w)!.y-70,w:90,h:70,hp:[30,45,60,75][difficulty]??45,cool:1,boss:true});}
  step(input:Input,dt:number,width=480){
  if(this.state!=='playing')return;
  dt=clamp(dt,0,1/30);const p=this.player;
  const h=input.y>0&&p.grounded?16:32;
  if(h!==p.h){const r={...p,y:p.y+p.h-h,h};if(!this.terrain.some(t=>overlap(r,t))){p.y=r.y;p.h=h;}}
- move(p,input,this.terrain,dt);p.x=clamp(p.x,0,2780);this.scroll=camera(p.x,width,2800);
+ this.clock+=dt;let motion=input;if(this.stage===4){this.iceSpeed+=(input.x-this.iceSpeed)*Math.min(1,dt*(input.x?9:2.5));motion={...input,x:this.iceSpeed};}move(p,motion,this.terrain,dt);for(const h of this.hazards)if(this.hazardActive(h.phase)&&overlap(p,h))this.hit();p.x=clamp(p.x,0,2780);this.scroll=camera(p.x,width,2800);
  this.effects=this.effects.filter(e=>(e.life-=dt)>0);this.cool-=dt;this.immune=Math.max(0,this.immune-dt);
  if(input.fire&&this.cool<=0){
  const d=aim(p.grounded&&input.y>0&&!input.x?{...input,y:0}:input,p.facing),angle=Math.atan2(d.y,d.x),weapon=this.weapon;
@@ -37,6 +37,7 @@ export class Battle {
  this.shots=this.shots.filter(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.ttl!==undefined&&(s.ttl-=dt)<=0)return false;if(s.x<0||s.x>2800||s.y<0||s.y>340||this.terrain.some(t=>overlap(s,t)))return false;if(s.hostile){if(overlap(s,p)){this.hit();return false;}}else{const e=this.enemies.find(e=>e.hp>0&&!s.hits?.has(e)&&overlap(s,e));if(e){this.effects.push({x:s.x,y:s.y,life:.15,max:.15});s.hits?.add(e);e.hp-=s.weapon==='R'?5:s.weapon==='L'||s.weapon==='F'?2:1;if(e.hp<=0){this.effects.push({x:e.x+e.w/2,y:e.y+e.h/2,life:e.boss?.8:.4,max:e.boss?.8:.4});this.score+=e.boss?2000:100;if(e.boss)this.state='won';else if(this.score%200===0){const types:Weapon[]=['M','S','L','F','R'];const floor=this.terrain.find(t=>t.h>=70&&e.x>=t.x&&e.x<t.x+t.w);this.pickups.push({x:e.x,y:e.kind==='drone'&&floor?floor.y-14:e.y+e.h-14,w:14,h:14,weapon:types[(this.score/200-1)%types.length]});}}if(s.weapon==='R'){for(const other of this.enemies){if(other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<48){other.hp=Math.max(1,other.hp-2);}}this.effects.push({x:s.x,y:s.y,life:.4,max:.4});}return s.weapon==='L';}}return true;});
  this.enemies=this.enemies.filter(e=>e.hp>0);if(p.y>340){if(this.invincible){const floor=this.terrain.find(t=>t.h>=70&&p.x>=t.x&&p.x<t.x+t.w)||this.terrain[0];p.x=Math.max(floor.x+2,Math.min(p.x,floor.x+floor.w-p.w-2));p.y=floor.y-p.h;p.vy=0;}else this.state='lost';}
  }
+ hazardActive(phase:number){return (this.clock+phase)%3>=1.4;}
  bossPattern(phase:number,e:Enemy):number[]{e.clock=(e.clock??0)+1;const k=e.clock;switch(this.stage){
  case 1:return [Math.sin(k*.8)*.55,Math.sin(k*.8)*.55+.16];
  case 2:return Array.from({length:phase+2},(_,i)=>(i-(phase+1)/2)*.22);
