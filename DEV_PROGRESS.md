@@ -464,3 +464,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V3.0 上架封面
 使用者確認玩法及批准上架。已核實 WebP 原檔，更新遊戲首頁與 gh-pages 大廳封面、根 SW。公開遊戲封面及離線清單待新版 CI 部署驗證。 保留單人版範圍與原有存檔。
+
+### 封面維護規範
+所有新遊戲封面不得印版本號；遊戲首頁由網頁 title 版本獨立顯示，大廳不顯示版本。異星新版無版本封面待覆蓋 public/alien-cover.webp，保留原路徑與存檔。
