@@ -1,0 +1,27 @@
+# Retro Arcade 開源遊戲引擎索引
+2026-12-16｜與 ASSET_LIBRARY.md 雙軌研究；本表是候選，不代表授權已核實、已試玩或已整合。
+
+## 強制開發流程
+1. 每款新遊戲先讀本索引、ASSET_LIBRARY.md、DEV_PROGRESS.md；同步搜尋可試玩的完整開源網頁遊戲及免費素材。
+2. 核實原始 repo、固定 commit、LICENSE、第三方依賴及圖像/音樂/商標的獨立授權。公開原始碼不等於允許重用；無明確授權不得複製。
+3. 檢查核心玩法、測試、維護狀態、手機觸控、效能、離線及靜態部署相容性。優先 HTML5 Canvas + TypeScript/Vite，不引入 Phaser 或付費依賴。
+4. 比較直接重用、移植及自行開發；記錄選擇理由。保留必要 copyright、LICENSE、NOTICE，記錄來源 commit、使用檔案、修改內容及依賴版本。不得直接沿用商業遊戲角色、商標、音樂或未授權素材。
+5. 原創化名稱、美術、音樂及 UI；大廳純美術橫幅與遊戲首頁標題封面分離，版本由程式顯示。
+6. 獨立 PWA scope、存檔鍵、離線快取；iPhone/iPad/桌面測試、CI、部署讀回；保留已發布遊戲及存檔。零額外費用、noindex。
+7. 更新本索引與 DEV_PROGRESS.md；素材另記 ASSET_LIBRARY.md。未實際驗證不得標為完成。
+
+## 候選（待逐項核實）
+| 遊戲 | 原始碼 | 試玩候選 | 研究重點 |
+|---|---|---|---|
+| 08 迷宮小精靈 | https://github.com/hammadshakeelai/pacman | https://hammadshakeelai.github.io/pacman/ | 優先候選：迷宮移動、敵人 AI、觸控、測試 |
+| 08 | https://github.com/pacmanjs/pacmanjs.github.io | https://pacmanjs.github.io/ | 多關卡、簡化架構 |
+| 08 | https://github.com/philipptrenz/pacman | 待查 | 模組化地圖及角色 |
+| 09 方塊物語 | https://github.com/Zpd8x/Tetris-Web | https://zpd8x.github.io/Tetris-Web/ | 優先候選：旋轉、暫存、競速、PWA |
+| 09 | https://github.com/tilman-schieber/jtris | https://gh.tschieber.de/jtris/ | TypeScript/Vite、多模式 |
+| 09 | https://github.com/0xsalt/tetris-demo | 待查 | 7-bag、旋轉、落地延遲 |
+| 10 極速公路及未來遊戲 | https://github.com/freemany/gamedoh | https://freemany.github.io/gamedoh/ | 共用引擎與多類型遊戲，逐項核實 |
+
+所有候選的連結有效性、授權、功能與實際程式品質均待重新查核；目前未採用任何外部程式碼。
+
+## 後續研究紀錄格式
+遊戲編號／候選網址／查核日期／固定 commit／授權與第三方授權／實測功能／技術相容性／重用範圍／決策與原因／測試結果／部署狀態。
