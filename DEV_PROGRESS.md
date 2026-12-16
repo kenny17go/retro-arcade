@@ -488,3 +488,6 @@ maze-alpha 新增 maze/ 與 block/，來源 hammadshakeelai/pacman@eb338b520ff5d
 
 ### 08/09 iPhone 操作修正
 使用者實測指出08難操控、09棋盤及按鍵過小。08 改 pointer capture 即時滑動及連續十字鍵、加入暫停；09 直向手機取消桌面縮放，改頂部計分、棋盤及窄預覽欄、底部54px控制鍵。桌面保留。待部署讀回與iPhone驗收。
+
+### 手機修正 v4
+08 重啟移至上方且確認；09 棋盤及 HOLD/NEXT 共用 paintCrystal；HTML 資源版本 v4，SW 忽略查詢參數匹配離線資源。待部署及實機驗收。
