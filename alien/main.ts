@@ -84,7 +84,7 @@ for(const name of bgNames.filter(Boolean)){const layers=['sky','far','middle','n
 function assetBackground(stage:number,s:number,w:number){const layers=bgLayers.get(bgNames[stage]);if(!layers||!layers.every(i=>i.complete&&i.naturalWidth>0))return false;c.save();c.imageSmoothingEnabled=false;layers.forEach((img,i)=>{const width=Math.round(img.naturalWidth*270/img.naturalHeight),offset=Math.round(s*[0,.2,.5,.8][i])%width;for(let x=-offset;x<w;x+=width)c.drawImage(img,x,0,width,270);});c.restore();return true;}
 const sciFiFiles:Record<number,string[]>={2:['03-wall'],6:['07-back','07-front'],7:['08-back'],8:['09-back','09-front'],9:['10-back','10-front']};
 const sciFiImages=new Map<number,HTMLImageElement[]>();
-for(const [stage,names] of Object.entries(sciFiFiles)){sciFiImages.set(Number(stage),names.map(name=>{const img=new Image();img.src='./scifi/'+name+'.png';return img;}));}
+for(const [stage,names] of Object.entries(sciFiFiles)){sciFiImages.set(Number(stage),names.map(name=>{const img=new Image();img.src='./'+name+'.png';return img;}));}
 function sciFiBackground(stage:number,s:number,w:number){const layers=sciFiImages.get(stage);if(!layers||!layers.every(img=>img.complete&&img.naturalWidth>0))return false;c.save();c.imageSmoothingEnabled=false;layers.forEach((img,i)=>{const width=Math.round(img.naturalWidth*270/img.naturalHeight);const offset=Math.round(s*(i===0?.18:.48))%width;for(let x=-offset;x<w;x+=width)c.drawImage(img,x,0,width,270);});c.restore();return true;}
 function draw(){
  const s=b.scroll,w=canvas.width,t=performance.now()/1000;
