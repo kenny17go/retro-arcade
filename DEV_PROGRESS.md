@@ -452,3 +452,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V2.2.2
 從原始 Ansimuz ZIP 抽取雙足機械 80x64×7、飛船106x77×4、異星飛行83x64×8（合併原始幀）；重裝中後期使用機械，無人機按關卡區分，爆炸112x128×9依生命週期播放。三張 PNG 待上傳 public 根目錄，爆炸已部署。人形敵軍仍待新素材。待CI及實機。
+
+### V2.2.2 部署驗證
+已核實 gh-pages 的離線清單包含新增雙足機械、飛船、異星飛行三張 PNG，待實機驗收。
