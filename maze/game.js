@@ -370,7 +370,7 @@
       pac.dir = pac.next;
     }
 
-    advance(pac, PAC_SPEED * TILE * dt, function (e) {
+    advance(pac, PAC_SPEED * TILE * dt * .85, function (e) {
       if (e.next !== NONE && passable(e.col + e.next.x, e.row + e.next.y, false)) {
         e.dir = e.next;
       }
@@ -902,7 +902,14 @@
   function steer(name) {
     var d = DIR_BY_NAME[name];
     if (!d || !game.pac) return;
-    game.pac.next = d;
+    var p=game.pac;
+    p.next=d;
+    var cx=(p.col+.5)*TILE,cy=(p.row+.5)*TILE;
+    if(p.dir!==NONE && p.dir.x*d.x+p.dir.y*d.y===0 &&
+       Math.hypot(p.x-cx,p.y-cy)<=TILE*.42 &&
+       passable(p.col+d.x,p.row+d.y,false)){
+      p.x=cx;p.y=cy;p.dir=d;
+    }
     // Standing still against a wall? Turn the instant a legal direction arrives.
     if (game.pac.dir === NONE && passable(game.pac.col + d.x, game.pac.row + d.y, false)) {
       game.pac.dir = d;
