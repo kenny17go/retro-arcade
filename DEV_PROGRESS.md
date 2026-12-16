@@ -446,3 +446,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V2.2 部署驗證
 已核實 gh-pages preview/alien/sw.js VERSION fcec51c30afd620f，全部七張角色/爆炸 PNG 已納入離線快取，背景八張仍保留。爆炸尚未接入，角色動畫實機驗收待完成。下一步地形及前景。
+
+### V2.2.1 敵軍辨識修正
+使用者指出敵軍全部像寄居蟹。異星步行素材限制於第09/10關 runner，其他步兵、重裝、砲塔、無人機恢復原有差異。待補齊人形敵軍專屬素材及實機驗收。
