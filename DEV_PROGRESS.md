@@ -482,3 +482,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### 08／09 完整版與現代美術（2026-12-16）
 使用者確認直接朝完整正式版開發，減少零碎驗收。經典玩法不變，採現代霓虹美術；09 預設立體晶彩方塊、深藍紫幾何背景、消除粒子與光效，另規劃經典復古及極簡主題。Canvas 即時繪製優先，避免大量素材及外鏈。08 保留經典迷宮及角色辨識，提升光影動畫。統一大廳、首頁、手機操作、PWA及存檔；先完成08再09，正式發布前須CI及實機驗收。
+
+### 08/09 初次整合（2026-12-16）
+maze-alpha 新增 maze/ 與 block/，來源 hammadshakeelai/pacman@eb338b520ff5d88e909776b0f41be0a1265cb86b、Zpd8x/Tetris-Web@66ecc2fcdb91c01fec01e27e78627ccff15906ca，已讀原始 MIT LICENSE 並保留。重用 JS 核心、觸控、戰績；新增品牌、霓虹 CSS、方塊漸層、manifest、SVG icon、獨立 SW 生成及 preview workflow。暫保留原生 JS 避免未驗證移植破壞玩法，尚未完成 TypeScript、完整中文化、原創音樂、雙封面、三主題、遊戲中途續玩或實機測試。未修改正式大廳。CI 與部署需查核；不宣稱正式版完成。
