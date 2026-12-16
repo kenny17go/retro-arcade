@@ -908,17 +908,16 @@ class TetrisGame {
   }
 
   drawCell(context, x, y, color, size) {
-    const px = x * size;
-    const py = y * size;
-
-    const gradient = context.createLinearGradient(x*size,y*size,(x+1)*size,(y+1)*size); gradient.addColorStop(0,"#ffffff"); gradient.addColorStop(.17,color); gradient.addColorStop(.78,color); gradient.addColorStop(1,"#10162a"); context.fillStyle = gradient;
-    context.fillRect(px + 2, py + 2, size - 4, size - 4);
-
-    context.fillStyle = "rgba(255,255,255,0.20)";
-    context.fillRect(px + 4, py + 4, size - 8, 3);
-
-    context.fillStyle = "rgba(0,0,0,0.22)";
-    context.fillRect(px + 4, py + size - 7, size - 8, 3);
+    this.paintCrystal(context,x*size,y*size,color,size);
+  }
+  paintCrystal(ctx,px,py,color,size){
+    ctx.save();
+    const g=ctx.createLinearGradient(px,py,px+size,py+size);
+    g.addColorStop(0,"#ffffff");g.addColorStop(.22,color);g.addColorStop(.65,color);g.addColorStop(1,"#172039");
+    ctx.fillStyle=g;ctx.fillRect(px+1,py+1,size-2,size-2);
+    ctx.strokeStyle=color;ctx.lineWidth=1;ctx.strokeRect(px+2,py+2,size-4,size-4);
+    ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(px+4,py+4,size-8,Math.max(2,size*.12));
+    ctx.restore();
   }
 
   drawPreviews() {
@@ -1001,11 +1000,7 @@ class TetrisGame {
         const px = originX + x * size;
         const py = originY + y * size;
 
-        ctx.fillStyle = piece.color;
-        ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
-
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fillRect(px + 4, py + 4, size - 8, 3);
+        this.paintCrystal(ctx,px,py,piece.color,size);
       }
     }
   }
