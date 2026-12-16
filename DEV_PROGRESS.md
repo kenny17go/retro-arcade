@@ -425,3 +425,6 @@ GitHub Actions Alien Strike Alpha preview #2 與 Retro Arcade #354 均 success�
 
 ### V1.4 整合美術
 V1.1 CI #71/#423 success。新增十關各自動態景物（瀑布、前哨、晶石、雪、沙塵、工廠、能源、異星等），十款程序Boss裝甲外觀，爆炸粒子與火箭方向尾焰。Boss仍共用碰撞體及原攻擊機制；不改物理、難度、存檔及PWA。未做獨立高解析素材、震屏或V1.5封面HUD。待CI及實機。
+
+### V2.1 背景素材整合
+SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 CC0。新增四關四層視差載入及程序背景fallback；CI下載官方zip並抽取PNG，下載失敗會警告。尚未核實ZIP實際結構、部署素材或實機；其餘六關未換圖。保留引擎與PWA。
