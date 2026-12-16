@@ -491,3 +491,6 @@ maze-alpha 新增 maze/ 與 block/，來源 hammadshakeelai/pacman@eb338b520ff5d
 
 ### 手機修正 v4
 08 重啟移至上方且確認；09 棋盤及 HOLD/NEXT 共用 paintCrystal；HTML 資源版本 v4，SW 忽略查詢參數匹配離線資源。待部署及實機驗收。
+
+### V5–V6 手機驗收
+V5 增加迷宮轉向容錯及降低速度15%，方塊手機取消桌面縮放、中文模式及霓虹介面。使用者V5截圖確認手機布局已生效，V6 將 HOLD/NEXT 欄由65px擴至約96–140px，預覽畫布隨欄寬放大，維持主棋盤比例。待部署及實機驗收。
