@@ -8,23 +8,23 @@
 <meta name="theme-color" content="#05050f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="retro.css?v=4"></head>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="retro.css?v=9"></head>
 <body>
-<main class="shell"><nav class="retro-nav"><a href="../../">← 遊戲大廳</a><b>08 · Maze Muncher</b></nav>
+<main class="shell"><nav class="retro-nav"><a href="../../">← 遊戲大廳</a><b>08 · 迷宮小精靈 · V9</b></nav>
   <header class="hud">
-    <div class="hud-cell"><span class="hud-label">Score</span><span id="score" class="hud-value">0</span></div>
-    <div class="hud-cell"><span class="hud-label">High</span><span id="high" class="hud-value">0</span></div>
-    <div class="hud-cell"><span class="hud-label">Level</span><span id="level" class="hud-value">1</span></div>
-    <div class="hud-cell"><span class="hud-label">Lives</span><span id="lives" class="hud-value lives">&nbsp;</span></div>
+    <div class="hud-cell"><span class="hud-label">分數</span><span id="score" class="hud-value">0</span></div>
+    <div class="hud-cell"><span class="hud-label">最高</span><span id="high" class="hud-value">0</span></div>
+    <div class="hud-cell"><span class="hud-label">關卡</span><span id="level" class="hud-value">1</span></div>
+    <div class="hud-cell"><span class="hud-label">生命</span><span id="lives" class="hud-value lives">&nbsp;</span></div>
   </header>
 
   <div class="stage">
     <canvas id="game" width="448" height="496" aria-label="Pac-Man game board"></canvas>
     <div id="overlay" class="overlay">
-      <h1 class="title">迷宮<span>小精靈</span></h1>
+      <h1 class="title"><img class="retro-cover" src="cover.svg" alt="迷宮小精靈"></h1>
       <p id="overlay-text" class="overlay-text">吃完所有豆子，避開幽靈！</p>
       <button id="start-btn" class="btn" type="button">開始遊戲</button>
-      <p class="hint">Arrow keys or WASD &middot; swipe on touch &middot; P to pause &middot; M to mute</p>
+      <p class="hint">方向鍵／滑動控制 · P 暫停 · M 靜音</p>
     </div>
   </div>
 
@@ -38,7 +38,7 @@
   <footer class="foot">
     <button id="mute-btn" class="chip" type="button" aria-pressed="false">&#128266; Sound</button>
     <button id="restart-btn" class="chip" type="button">&#8635; Restart</button>
-    <a class="chip" href="https://github.com/hammadshakeelai/pacman" target="_blank" rel="noopener">Source</a>
+    <a class="chip" href="https://github.com/hammadshakeelai/pacman" target="_blank" rel="noopener">授權來源</a>
   </footer>
 </main>
 <script src="game.js?v=4"></script>
