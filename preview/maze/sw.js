@@ -1,4 +1,4 @@
-const CACHE="retro-maze-54021c658ede0343";const FILES=["./", "LICENSE", "favicon.svg", "game.js", "icon.svg", "index.html", "manifest.webmanifest", "retro.css", "retro.js", "style.css"];
+const CACHE="retro-maze-261f6d164dcbbba8";const FILES=["./", "LICENSE", "favicon.svg", "game.js", "icon.svg", "index.html", "manifest.webmanifest", "retro.css", "retro.js", "style.css"];
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(CACHE.slice(0,-16))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
