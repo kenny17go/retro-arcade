@@ -434,3 +434,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### 共用美術素材開發原則（2026-12-16）
 所有新遊戲及美術重製必須先讀 ASSET_LIBRARY.md，優先搜尋、驗證、重用合法免費素材；無合適素材才自製或 AI 生成。保存授權與來源、只部署實際使用檔案、離線驗收、不改既有玩法。候選索引不等於已下載或已整合。新聊天室沿用此規則。
+
+### Ansimuz 實體素材第一批
+已檢查使用者提供 ZIP，抽取 8 張原始 PNG，對應 03/07/08/09/10，新增 sciFiBackground 渲染及 fallback。素材包需解壓至 repo 根目錄 alien/public/scifi；目前尚未上傳 PNG，未完成部署或實機驗收。角色及地形下一批。
