@@ -431,3 +431,6 @@ SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 C
 
 ### V2 美術方向修訂
 暫停 SpritePilot，移除未驗證的外部 ZIP 下載建置依賴。優先採用 https://bakudas.itch.io/generic-run-n-gun （CC0，440 kB，角色、敵人、地形）與 https://ansimuz.itch.io/sunnyland-jungle-ruins-environment （2.2 MB，需核實包內授權）。兩者需經 itch.io 免費下載流程，尚未取得 ZIP，不宣稱素材已整合。保留原有玩法及背景 fallback。
+
+### 共用美術素材開發原則（2026-12-16）
+所有新遊戲及美術重製必須先讀 ASSET_LIBRARY.md，優先搜尋、驗證、重用合法免費素材；無合適素材才自製或 AI 生成。保存授權與來源、只部署實際使用檔案、離線驗收、不改既有玩法。候選索引不等於已下載或已整合。新聊天室沿用此規則。
