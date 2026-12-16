@@ -16,12 +16,25 @@ jobs:
         with:
           node-version: 24
       - run: |
-          find maze block -name '*.js' -exec node --check {} \;
+          find maze block -name '*.js' -print0 | xargs -0 -r -n1 node --check
           python - <<'PY'
           import pathlib,json,hashlib
           for name in ('maze','block'):
               p=pathlib.Path(name)
               files=sorted(str(x.relative_to(p)) for x in p.rglob('*') if x.is_file() and x.name!='sw.js')
+              from html.parser import HTMLParser
+              from urllib.parse import urlsplit
+              class Check(HTMLParser):
+                  def handle_starttag(self,tag,attrs):
+                      a=dict(attrs)
+                      for key in ('src','href'):
+                          u=a.get(key,'')
+                          q=urlsplit(u)
+                          if not u or q.scheme or q.netloc or not q.path or q.path.startswith(('/', '../')): continue
+                          if not (p/q.path).exists(): raise ValueError(f'{name}: missing {u}')
+              Check().feed((p/'index.html').read_text())
+              for required in ('index.html','cover.svg','lobby.svg'):
+                  assert (p/required).is_file(), (name,required)
               version=hashlib.sha256(b''.join((p/f).read_bytes() for f in files)).hexdigest()[:16]
               code='const CACHE='+json.dumps('retro-'+name+'-'+version)+';const FILES='+json.dumps(['./']+files)+';\n'
               code+="""
