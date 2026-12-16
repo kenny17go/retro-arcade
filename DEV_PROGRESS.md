@@ -428,3 +428,6 @@ V1.1 CI #71/#423 success。新增十關各自動態景物（瀑布、前哨、�
 
 ### V2.1 背景素材整合
 SpritePilot 原頁 https://spritepilot.com/free-game-assets/backgrounds 確認 CC0。新增四關四層視差載入及程序背景fallback；CI下載官方zip並抽取PNG，下載失敗會警告。尚未核實ZIP實際結構、部署素材或實機；其餘六關未換圖。保留引擎與PWA。
+
+### V2 美術方向修訂
+暫停 SpritePilot，移除未驗證的外部 ZIP 下載建置依賴。優先採用 https://bakudas.itch.io/generic-run-n-gun （CC0，440 kB，角色、敵人、地形）與 https://ansimuz.itch.io/sunnyland-jungle-ruins-environment （2.2 MB，需核實包內授權）。兩者需經 itch.io 免費下載流程，尚未取得 ZIP，不宣稱素材已整合。保留原有玩法及背景 fallback。
