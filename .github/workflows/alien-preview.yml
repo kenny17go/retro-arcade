@@ -19,6 +19,16 @@ jobs:
       - run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler alien/main.ts
       - run: npx vite build alien --base=./ --outDir ../alien-dist --emptyOutDir
       - run: |
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('alien-dist')
+          files=sorted(str(x.relative_to(p)) for x in p.rglob('*') if x.is_file() and x.name!='sw-template.js')
+          version=hashlib.sha256(b''.join((p/f).read_bytes() for f in files)).hexdigest()[:16]
+          template=(p/'sw-template.js').read_text()
+          (p/'sw.js').write_text('const VERSION='+json.dumps(version)+';const ASSETS='+json.dumps(files)+';\n'+template)
+          (p/'sw-template.js').unlink()
+          PY
+      - run: |
           git fetch origin gh-pages
           git worktree add --detach /tmp/alien-pages origin/gh-pages
           mkdir -p /tmp/alien-pages/preview/alien
