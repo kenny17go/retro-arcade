@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#05050f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="retro.css?v=11"></head>
-<body>
-<main class="shell"><nav class="retro-nav"><a href="../../">← 遊戲大廳</a><b>08 · 迷宮小精靈 · V11</b></nav>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="retro.css?v=12"></head>
+<body class="home-open"><section id="arcadeHome" class="arcade-home"><header><b>▰ RETRO ARCADE</b><button id="homeHelp">遊戲說明</button><button id="homeSettings">⚙ 設定</button></header><p id="homeOffline">離線資源準備中</p><nav><a href="../../">‹ 返回遊戲大廳</a><a href="../block/">09 方塊物語 ↗</a></nav><article><div class="home-art"><img src="cover.svg" alt="迷宮小精靈"><span>V12</span></div><div class="home-prep"><h2>遊戲準備</h2><p>吃完豆子，避開幽靈，挑戰更高關卡。</p><button id="homePlay">▶ 開始遊戲</button><button id="homeContinue">繼續上一局</button></div></article></section>
+<main class="shell"><nav class="retro-nav"><a href="../../">← 遊戲大廳</a><b>08 · 迷宮小精靈 · V12</b></nav>
+<div class="foot"><button id="mute-btn" class="chip" type="button">音效</button><button id="restart-btn" class="chip" type="button">重新開始</button><a class="chip" href="https://github.com/hammadshakeelai/pacman" target="_blank" rel="noopener">授權來源</a></div>
   <header class="hud">
     <div class="hud-cell"><span class="hud-label">分數</span><span id="score" class="hud-value">0</span></div>
     <div class="hud-cell"><span class="hud-label">最高</span><span id="high" class="hud-value">0</span></div>
@@ -35,12 +36,8 @@
     <button class="pad-btn right" data-dir="right" type="button">&#9654;</button>
   </div>
 
-  <footer class="foot">
-    <button id="mute-btn" class="chip" type="button" aria-pressed="false">&#128266; Sound</button>
-    <button id="restart-btn" class="chip" type="button">&#8635; Restart</button>
-    <a class="chip" href="https://github.com/hammadshakeelai/pacman" target="_blank" rel="noopener">授權來源</a>
-  </footer>
+
 </main>
-<script src="game.js?v=11"></script>
-<script src="retro.js" defer></script></body>
+<script src="game.js?v=12"></script>
+<script src="retro.js" defer></script><script src="home.js" defer></script></body>
 </html>
