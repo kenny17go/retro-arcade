@@ -482,7 +482,7 @@ class TetrisGame {
 
     if (cleared > 0 && this.settings.effects) {
       this.flashRows = completedRows;
-      this.clearFlash = 170;
+      this.clearFlash = 320;
     } else {
       this.flashRows = [];
       this.clearFlash = 0;
@@ -873,16 +873,17 @@ class TetrisGame {
   }
 
   drawClearFlash() {
-    const alpha = Math.min(0.86, this.clearFlash / 170);
+    const alpha = Math.min(0.86, this.clearFlash / 320);
 
     for (const row of this.flashRows) {
-      this.ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      const g=this.ctx.createLinearGradient(0,0,this.canvas.width,0);g.addColorStop(0,`rgba(64,220,255,${alpha})`);g.addColorStop(.5,`rgba(255,255,255,${alpha})`);g.addColorStop(1,`rgba(180,90,255,${alpha})`);this.ctx.fillStyle=g;
       this.ctx.fillRect(
         0,
         row * this.cellSize,
         this.canvas.width,
         this.cellSize
       );
+      this.ctx.save();this.ctx.fillStyle=`rgba(180,240,255,${alpha})`;for(let i=0;i<16;i++){let x=(i*71+row*13)%this.canvas.width;let y=row*this.cellSize+(i%2?1:-1)*(1-alpha)*(12+i%5*6);this.ctx.fillRect(x,y,2+i%3,2+i%3);}this.ctx.restore();
     }
   }
 
