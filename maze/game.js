@@ -329,6 +329,7 @@
     if (nextLevel) { game.level++; game.fruitsShown = 0; resetGrid(); }
     resetActors();
     game.state = 'ready';
+    document.getElementById('arcadePause').hidden=true;
     game.timer = 2;
     syncHud();
   }
@@ -919,6 +920,7 @@
   function togglePause() {
     if (game.state === 'playing') { game.state = 'paused'; }
     else if (game.state === 'paused') { game.state = 'playing'; }
+    document.getElementById('arcadePause').hidden=game.state!=='paused';
   }
 
   function primaryAction() {
@@ -991,7 +993,7 @@
 
   // Expose a tiny handle so the page can be smoke-tested from the console.
   window.PACMAN = {
-    game: game, steer: steer, newGame: newGame,
+    game: game, steer: steer, newGame: newGame, togglePause:togglePause, saveSession:saveSession,
     grid: function () { return grid; },
     pellets: function () { return pelletsLeft; },
     fruitTile: function () { return FRUIT_TILE; }
