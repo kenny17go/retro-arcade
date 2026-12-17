@@ -512,3 +512,6 @@ V5 增加迷宮轉向容錯及降低速度15%，方塊手機取消桌面縮放�
 
 ### 08/09 上架候選
 CI #49917861056 success；gh-pages V11 HTML、lobby.svg、sw.js 均讀回。修正方塊 restore 順序，正式大廳加入08/09並更新根快取，保留原七款及各遊戲 scope。仍需 iOS 實機、局中續玩、完整中文化及 TypeScript 遷移；不宣稱已驗收。
+
+### 10 SkyFlow 大廳整合
+依使用者授權新增第10款入口，連結既有 SkyFlow 網站，使用其桃園全景圖；未搬移或修改 SkyFlow 程式與存檔。Horizon Drive 順延11。gh-pages 讀回10張卡片；公開網站及跨 scope 離線待驗。
