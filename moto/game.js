@@ -378,6 +378,33 @@ $('help').onclick=()=>panel('遊戲說明',intro+'\n\n錦標賽依序得 12、9�
 $('scores').onclick=()=>panel('最佳成績 · '+levels[Number($('level').value)],titles.map((t,i)=>{
  const v=read('time.'+i+'.'+$('level').value);return t+'　'+(Number.isFinite(v)?v.toFixed(2)+' 秒':'—')
 }).join('\n'));
+// A second finger may never generate a compatibility click.
+for(const id of ['sound','pause','full']){
+ const button=$(id),activate=button.onclick;
+ let finger=null,until=0;
+ button.onpointerdown=e=>{
+  if(!run||e.pointerType==='mouse'||finger!==null)return;
+  e.preventDefault();
+  finger=e.pointerId;
+  button.setPointerCapture?.(finger);
+  button.classList.add('active')
+ };
+ button.onpointercancel=button.onlostpointercapture=e=>{
+  if(finger===e.pointerId){finger=null;button.classList.remove('active')}
+ };
+ button.onpointerup=e=>{
+  if(finger!==e.pointerId)return;
+  e.preventDefault();
+  finger=null;button.classList.remove('active');
+  until=performance.now()+750;
+  const r=button.getBoundingClientRect();
+  if(run&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)activate()
+ };
+ button.onclick=e=>{
+  if(e&&e.detail!==0&&performance.now()<until)return;
+  activate()
+ };
+}
 const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'gas',x:'boost'};
 addEventListener('keydown',e=>{
  const k=map[e.key.toLowerCase()]||map[e.key];
