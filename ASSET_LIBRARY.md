@@ -33,3 +33,6 @@ https://tmhsdigital.github.io/Free-Game-Dev-Assets/
 
 ### 雙軌研究規範（2026-12-16）
 依使用者確認，每款新遊戲必須同步查閱 GAME_SOURCE_LIBRARY.md 與 ASSET_LIBRARY.md，優先研究完整可試玩的開源網頁遊戲及合法免費素材；核實授權、固定來源版本、測試與重用範圍後才整合。08 迷宮小精靈、09 方塊物語、10 極速公路。候選尚未完成授權及實測，不代表已採用。保留既有七款及存檔。
+
+### 10 Moto Cross Alpha 0.1
+原型採自製 Canvas 幾何車輛及視差背景，未引入第三方素材。正式車輛與背景素材待研究。
