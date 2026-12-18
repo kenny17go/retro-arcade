@@ -1,0 +1,4 @@
+const prefix='retro-moto-'+self.registration.scope,key=prefix+'v1';
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html','game.js','manifest.webmanifest','cover.webp','icon.webp'].map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting()));
+self.onactivate=e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
+self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))}
