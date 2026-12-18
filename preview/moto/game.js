@@ -194,20 +194,24 @@ function bike(p,x,y){g.save();g.translate(x,y);g.rotate(p.a+(p.crash>0?Math.min(
  g.fillStyle='#e6edf6';g.fillRect(-8,-6,10,3);g.fillRect(-22,-13,9,3);
  g.fillStyle='#ffbc42';g.fillRect(10,-20,4,8);g.fillRect(12,-12,3,6);
  g.restore();g.restore()}
-let W=960,edge=0;
+let W=960,edge=0,anchor=0;
 function fit(){
  const w=c.clientWidth,h=c.clientHeight;
  if(!w||!h)return;
  W=Math.max(630,Math.round(420*w/h));
- edge=Math.ceil(parseFloat(getComputedStyle($('controls')).paddingLeft)*W/w);
+ const bar=$('controls'),floating=getComputedStyle(bar).position==='absolute';
+ const pad=floating?bar.querySelector('.pad').getBoundingClientRect():null;
+ edge=Math.ceil((pad?pad.left:parseFloat(getComputedStyle(bar).paddingLeft))*W/w);
+ // Keep the bike beyond the left thumb, including when changing lanes.
+ anchor=pad?Math.ceil(pad.right*W/w)+56:0;
  if(c.width!==W)c.width=W;
 }
 addEventListener('resize',fit);
 if(globalThis.ResizeObserver)new ResizeObserver(fit).observe(c);
-function draw(){let cam=Math.max(-Math.max(142,edge+110),riders[0].x-Math.max(180,edge+110));const stage=(Math.floor(Math.min(14399,riders[0].x)/4800)+course+(course===4?1:0))%3;let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640','#36296e'][stage]);sky.addColorStop(1,['#c9f6fa','#ffe292','#ff9966'][stage]);g.fillStyle=sky;g.fillRect(0,0,W,420);g.fillStyle='#ffe5a0';g.beginPath();g.arc(W*.82,55,28,0,7);g.fill();for(let layer=0;layer<2;layer++){g.fillStyle=(layer?['#23756c','#974128','#402750']:['#7bbac9','#cc7951','#825078'])[stage];g.beginPath();g.moveTo(0,200);for(let x=0;x<=W+20;x+=20)g.lineTo(x,120+layer*28+Math.sin((x+cam*(.12+layer*.12))/85)*35+Math.sin((x+cam*.1)/33)*9);g.lineTo(W,220);g.lineTo(0,220);g.fill()}
+function draw(){let cam=anchor?riders[0].x-anchor:Math.max(-Math.max(142,edge+110),riders[0].x-Math.max(180,edge+110));const stage=(Math.floor(Math.min(14399,riders[0].x)/4800)+course+(course===4?1:0))%3;let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640','#36296e'][stage]);sky.addColorStop(1,['#c9f6fa','#ffe292','#ff9966'][stage]);g.fillStyle=sky;g.fillRect(0,0,W,420);g.fillStyle='#ffe5a0';g.beginPath();g.arc(W*.82,55,28,0,7);g.fill();for(let layer=0;layer<2;layer++){g.fillStyle=(layer?['#23756c','#974128','#402750']:['#7bbac9','#cc7951','#825078'])[stage];g.beginPath();g.moveTo(0,200);for(let x=0;x<=W+20;x+=20)g.lineTo(x,120+layer*28+Math.sin((x+cam*(.12+layer*.12))/85)*35+Math.sin((x+cam*.1)/33)*9);g.lineTo(W,220);g.lineTo(0,220);g.fill()}
  const box=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let n=0;n<W/152+2;n++){
-  const x=n*152-((cam*.58+152)%152);
+  const x=n*152-((cam*.58+1520)%152);
   if(stage===1){
    box('#743c32',x,98,48,68);box('#743c32',x-10,121,68,45);
    box('#d77d47',x,98,12,63);box('#f8af62',x,98,48,5)
@@ -220,7 +224,7 @@ function draw(){let cam=Math.max(-Math.max(142,edge+110),riders[0].x-Math.max(18
   }
  }
  for(let n=0;n<W/300+2;n++){
-  const x=n*300-(cam*.86+300)%300;
+  const x=n*300-(cam*.86+3000)%300;
   box('#26344c',x,130,207,37);box('#fff2c8',x-4,121,215,6);
   for(let k=0;k<48;k++){
    const u=x+6+k%16*12,v=130+Math.floor(k/16)*12+Math.round(Math.sin(time*6+k)*2);
