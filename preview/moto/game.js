@@ -293,6 +293,29 @@ function fit(){
 }
 addEventListener('resize',fit);
 if(globalThis.ResizeObserver)new ResizeObserver(fit).observe(c);
+// Follow the same height profile used by the wheels, with stepped pixel shading.
+function greenJumps(l,base,cam,box){
+ for(const r of tracks[l]){
+  const left=Math.round(r.x-cam);
+  if(r.h<58||left>W||left+r.w<0)continue;
+  const giant=r.h>=76;
+  box('#103c2b',left,base+6,r.w,6);
+  for(let dx=0;dx<r.w;dx+=3){
+   const w=Math.min(3,r.w-dx);
+   const h=Math.round(r.h*Math.sin(Math.PI*(dx+w/2)/r.w));
+   const top=base-h;
+   box('#073c29',left+dx,top-2,w,h+10);
+   box(giant?'#008638':'#069e45',left+dx,top+3,w,h+2);
+   box('#52e441',left+dx,top,w,6);
+   box('#deff7a',left+dx,top,w,2);
+   if(h>18&&dx%12<6)box('#046632',left+dx,base-8,w,12)
+  }
+  const center=left+r.w/2;
+  for(const offset of giant?[-10,4]:[-3]){
+   for(let j=-4;j<=4;j++)box('#ffffb2',center+j*4-2,base-31+offset+Math.abs(j)*3,4,6)
+  }
+ }
+}
 function draw(){let cam=anchor?riders[0].x-anchor:Math.max(-Math.max(142,edge+110),riders[0].x-Math.max(180,edge+110));const stage=(Math.floor(Math.min(14399,riders[0].x)/4800)+course+(course===4?1:0))%3;const paint=(color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
 if(retro)stadium(cam,paint);else{
 let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640','#36296e'][stage]);sky.addColorStop(1,['#c9f6fa','#ffe292','#ff9966'][stage]);g.fillStyle=sky;g.fillRect(0,0,W,420);g.fillStyle='#ffe5a0';g.beginPath();g.arc(W*.82,55,28,0,7);g.fill();for(let layer=0;layer<2;layer++){g.fillStyle=(layer?['#23756c','#974128','#402750']:['#7bbac9','#cc7951','#825078'])[stage];g.beginPath();g.moveTo(0,200);for(let x=0;x<=W+20;x+=20)g.lineTo(x,120+layer*28+Math.sin((x+cam*(.12+layer*.12))/85)*35+Math.sin((x+cam*.1)/33)*9);g.lineTo(W,220);g.lineTo(0,220);g.fill()}
@@ -334,6 +357,7 @@ let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640
  }
  g.strokeStyle='#ffd58c';g.lineWidth=3;g.beginPath();
  for(let x=0;x<=W;x+=3)g.lineTo(x,y+38-ground(x+cam,l));g.stroke();
+ if(retro)greenJumps(l,y+38,cam,box);
  }
  for(const [pos,l] of mud){
   const x=pos-cam,y=190+l*55;
@@ -521,7 +545,7 @@ for(const id of ['sound','pause','full']){
  };
 }
 
-const classicHelp='上下換道，左抬頭、右壓低。巨峰起跳後略壓車頭，順著落地坡度接地。藍色降溫，泥地減速。鍵盤方向鍵、Z 加速、X 強力。';
+const classicHelp='上下換道，左抬頭、右壓低。綠色大跳台起跳後略壓車頭，順著落地坡度接地。藍色降溫，泥地減速。鍵盤方向鍵、Z 加速、X 強力。';
 function chooseMode(){
  const m=$('mode').value;
  custom=m==='design'||m==='test';solo=m==='time'||m==='test';retro=custom||solo||m==='retro';
