@@ -515,3 +515,6 @@ CI #49917861056 success；gh-pages V11 HTML、lobby.svg、sw.js 均讀回。修�
 
 ### 10 SkyFlow 大廳整合
 依使用者授權新增第10款入口，連結既有 SkyFlow 網站，使用其桃園全景圖；未搬移或修改 SkyFlow 程式與存檔。Horizon Drive 順延11。gh-pages 讀回10張卡片；公開網站及跨 scope 離線待驗。
+
+### 2026-12-18 大廳恢復九款
+依使用者要求移除 SkyFlow 外部入口，原因為跨 PWA 範圍無法維持全螢幕體驗。SkyFlow 獨立專案不修改。第10款空出，Horizon Drive 可回到第10款候選。更新根快取並讀回大廳九個入口；公開部署待確認。
