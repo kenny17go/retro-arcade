@@ -36,3 +36,6 @@ https://tmhsdigital.github.io/Free-Game-Dev-Assets/
 
 ### 10 Moto Cross Alpha 0.1
 原型採自製 Canvas 幾何車輛及視差背景，未引入第三方素材。正式車輛與背景素材待研究。
+
+### 10 極限越野 V1.0
+本次生成原創無字封面，轉 WebP 700×490 共用於大廳和首頁，512×512 圖示。賽中沿用原創 Canvas 動態車手、場景與合成音效。無外部素材依賴。
