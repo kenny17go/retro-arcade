@@ -521,3 +521,8 @@ CI #49917861056 success；gh-pages V11 HTML、lobby.svg、sw.js 均讀回。修�
 
 ### 10 極限越野 Alpha 0.1
 使用者改選 Excitebike 類競速，Horizon Drive 延後。moto-alpha/moto 與 gh-pages/preview/moto 原型已寫入並比對 SHA。四線道、15坡道、三AI、過熱、簡化跳躍與摔車、觸控。先自製物理基準，未導入 Planck；尚未實機、CI、離線、存檔或正式上架。下一步驗證操控與物理、改善美術。
+
+### 2026-12-18｜10 極限越野 Alpha 0.2
+開發 34c0a21292745fe27c66e5fe240e0ce6ffe4a077，預覽 1838ce2276d5829cce38129250b2f0af5dac941d，兩分支 HTML、JS 回讀一致。公開 /retro-arcade/preview/moto/ 重載仍為 0.1，查無該次 workflow runs，待確認 Pages。未動大廳、其餘遊戲或存檔。
+沿用 120Hz 自製引擎及原創 Canvas。四線換道、坡道前段起飛、空中角速度與回正、落地獎懲、漸進減速、完賽時間插值、旋轉輪輻與揚塵。查閱 Planck.js、MotoRacer 候選，現階段無需剛體關節，未做效能比較或引入外部程式。Kenney 素材頁未能核實，未採用。
+Node 模擬 DOM/Canvas，第一線直跑四次跳躍。一般油門 22.82 秒、全強力過熱 28.86 秒、持續左傾摔四次 30.17 秒、每 720 步前 310 步強力其餘一般油門 19.35 秒第一。短按下換一線、暫停清鍵通過。未驗 iPhone 橫向與多點觸控。下一步驗證公開版本、手機操作，調整 AI 換道及坡道策略。離線、存檔、正式上架未完成。
