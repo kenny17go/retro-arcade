@@ -1,12 +1,12 @@
-const prefix='retro-moto-'+self.registration.scope,key=prefix+'v200';
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./?v=200','index.html?v=200','game.js?v=200','manifest.webmanifest','cover.webp','icon.webp'].map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting()));
+const prefix='retro-moto-'+self.registration.scope,key=prefix+'v201';
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./?v=201','index.html?v=201','game.js?v=201','manifest.webmanifest','cover.webp','icon.webp'].map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
 self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith((async()=>{
  const cache=await caches.open(key);
  if(e.request.mode==='navigate'){
   try{
    const response=await fetch(e.request,{cache:'no-store'});
-   if(response.ok&&(await response.clone().text()).includes('game.js?v=200'))return response
+   if(response.ok&&(await response.clone().text()).includes('game.js?v=201'))return response
   }catch{}
  }
  return await cache.match(e.request,{ignoreSearch:true})||fetch(e.request)

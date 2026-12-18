@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>極限越野 V2.0</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.webp"><style>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>極限越野 V2.0.1</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.webp"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:#0b111b;color:#e6eef8;font:600 16px system-ui;overflow:hidden}
@@ -100,7 +100,8 @@ header{gap:5px}header button{padding:6px 9px}
 #cells button{margin:0;padding:0;height:44px;border-radius:4px;background:#5c462f;color:#ffe194}
 #cells [data-kind="0"]{background:#293949}
 #cells [data-kind="5"]{background:#005d89;color:white}
-#cells [data-kind="6"],#tryMap{background:#ffc452;color:#141c32}
+#cells [data-kind="2"],#cells [data-kind="6"]{background:#087d38;color:#deff7a;border-color:#52e441}
+#tryMap{background:#ffc452;color:#141c32}
 #cells [data-kind="4"]{background:#472719}
 #undo:disabled{opacity:.42}
 #podium{display:flex;justify-content:center;align-items:end;gap:4px;margin:12px auto}
@@ -111,7 +112,7 @@ header{gap:5px}header button{padding:6px 9px}
 <div id="overlay" class="home"><div class="wrap">
 <div class="top"><b>▟ RETRO ARCADE</b><button id="help">遊戲說明</button><button id="options">⚙ 設定</button></div>
 <div id="offline">準備離線資料中</div><nav><a href="../../">‹　返回遊戲大廳</a><a href="../../tank.html">01　鋼鐵戰線 ↗</a></nav>
-<article><div class="hero"><span class="series">▰▰▰　ARCADE SERIES ／ 010</span><strong>MOTO<br>CROSS</strong><h1 id="heading">極限越野</h1><small>V2.0</small></div>
+<article><div class="hero"><span class="series">▰▰▰　ARCADE SERIES ／ 010</span><strong>MOTO<br>CROSS</strong><h1 id="heading">極限越野</h1><small>V2.0.1</small></div>
 <section><div id="setup"><div class="row">出賽準備<span id="best"></span></div>
 <label>比賽模式<select aria-label="模式" id="mode"><optgroup label="重返童年"><option value="retro">懷舊競速</option><option value="time">懷舊計時</option><option value="design">自製競速</option><option value="test">自製計時</option></optgroup><optgroup label="現代競速"><option value="solo">現代單站</option><option value="cup">現代錦標賽</option></optgroup></select></label><label id="levelRow">難度<select aria-label="難度" id="level"><option value="0">新手</option><option value="1" selected>一般</option><option value="2">高手</option></select></label><label id="retroRow">懷舊賽道<select id="retroTrack"><option value="0">1　晴空初賽</option><option value="1">2　跳台列車</option><option value="2">3　波浪看台</option><option value="3">4　泥地穿梭</option><option value="4">5　飛越終局</option></select></label>
 <label id="slotRow" hidden>存檔<select id="slot"><option value="0">自製 1</option><option value="1">自製 2</option><option value="2">自製 3</option></select></label><button hidden id="edit">▦　編輯賽道</button><label id="trackRow" hidden>賽道<select aria-label="賽道" id="track"><option value="0">海灣大獎賽</option><option value="1">紅岩飛躍</option><option value="2">霓虹快線</option><option value="3">浪峰海岸</option><option value="4">極限全能</option></select></label></div>
@@ -121,10 +122,10 @@ header{gap:5px}header button{padding:6px 9px}
 <dialog id="panel"><strong id="subject"></strong><p id="detail"></p><div id="prefs"><button id="musicPref"></button><button id="audioPref"></button><button id="autoPref"></button></div><form method="dialog"><button>返回</button></form></dialog>
 <dialog id="editor"><strong id="designTitle"></strong>　<span id="saveState"></span>
 <p>從左往右共 16 段，上下四車道。選好地形再點格子，橫滑可看後半段。</p>
-<div class="tools"><select id="brush" aria-label="地形"><option value="0" >· 平地</option><option value="1" >◢ 小坡</option><option value="2" selected>▲ 大跳台</option><option value="3" >〽 波浪坡</option><option value="4" >泥 泥地</option><option value="5" >涼 冷卻帶</option><option value="6" >峰 巨型跳台</option></select><button id="fill">填滿</button><button id="sample">套用範例</button><button id="undo">復原</button></div>
+<div class="tools"><select id="brush" aria-label="地形"><option value="0" >· 平地</option><option value="1" >◢ 小坡</option><option value="2" selected>▲ 綠色大跳台</option><option value="3" >〽 波浪坡</option><option value="4" >泥 泥地</option><option value="5" >涼 冷卻帶</option><option value="6" >峰 綠色巨型跳台</option></select><button id="fill">填滿</button><button id="sample">套用範例</button><button id="undo">復原</button></div>
 <div id="scrollGrid"><div id="numbers"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div><div id="cells"></div></div>
 <form method="dialog" class="tools"><button>取消</button><button type="button" id="saveMap">儲存</button><button type="button" id="tryMap">儲存並試跑</button></form></dialog>
-<script src="game.js?v=200"></script><script>
+<script src="game.js?v=201"></script><script>
 const statusLabel=document.getElementById('offline');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>statusLabel.textContent='● 已可離線遊玩').catch(()=>statusLabel.textContent='離線未就緒');
 else statusLabel.textContent='僅支援連線遊玩'
