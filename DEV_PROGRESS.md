@@ -518,3 +518,6 @@ CI #49917861056 success；gh-pages V11 HTML、lobby.svg、sw.js 均讀回。修�
 
 ### 2026-12-18 大廳恢復九款
 依使用者要求移除 SkyFlow 外部入口，原因為跨 PWA 範圍無法維持全螢幕體驗。SkyFlow 獨立專案不修改。第10款空出，Horizon Drive 可回到第10款候選。更新根快取並讀回大廳九個入口；公開部署待確認。
+
+### 10 極限越野 Alpha 0.1
+使用者改選 Excitebike 類競速，Horizon Drive 延後。moto-alpha/moto 與 gh-pages/preview/moto 原型已寫入並比對 SHA。四線道、15坡道、三AI、過熱、簡化跳躍與摔車、觸控。先自製物理基準，未導入 Planck；尚未實機、CI、離線、存檔或正式上架。下一步驗證操控與物理、改善美術。
