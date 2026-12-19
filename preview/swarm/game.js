@@ -42,10 +42,8 @@ function tone(f,d=.09){
  if(!audio||mute)return;const a=audio.createOscillator(),g=audio.createGain();a.type='square';a.frequency.value=f;g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);a.connect(g).connect(audio.destination);a.start();a.stop(audio.currentTime+d)
 }
 function burst(a,b,c){for(let i=0;i<12;i++)fx.push({x:a,y:b,u:Math.cos(i*2.4)*65,v:Math.sin(i*2.4)*65,l:.35,c})}
-function best(save=false){let k=key+$('level').selectedIndex,n=0;try{n=Number(localStorage.getItem(k))||0;if(save&&!practice&&score>n)localStorage.setItem(k,n=score)}catch{}$('best').textContent='BEST '+String(n).padStart(6,'0')}
-function progress(d=$('level').selectedIndex){try{return JSON.parse(localStorage.getItem(key+'progress.'+d))||{round:0,score:0,max:0}}catch{return {round:0,score:0,max:0}}}
-function saveProgress(){if(practice)return;try{let p=progress(diff);localStorage.setItem(key+'progress.'+diff,JSON.stringify({round,score:stageScore,max:Math.max(round,p.max||0)}))}catch{}}
-function refreshStages(){let p=progress(),practiceMode=!!$('mode').selectedIndex;let max=practiceMode?49:Math.min(49,p.max||0);$('stage').innerHTML=names.slice(0,max+1).map((n,i)=>'<option>'+(i+1)+'　'+n+'</option>').join('');$('stage').selectedIndex=practiceMode?0:Math.min(max,p.round||0);$('stage').disabled=false;best()}
+function best(save=false){let far=0;try{let k=key+'furthest.'+$('level').selectedIndex;far=Number(localStorage.getItem(k))||0;if(save&&!practice){far=Math.max(far,round+1);localStorage.setItem(k,far)}}catch{}$('far').textContent='最遠 '+(far||'—')+' 關';let k=key+$('level').selectedIndex,n=0;try{n=Number(localStorage.getItem(k))||0;if(save&&!practice&&score>n)localStorage.setItem(k,n=score)}catch{}$('best').textContent='BEST '+String(n).padStart(6,'0')}
+function refreshStages(){ $('stage').innerHTML=names.map((n,i)=>'<option>'+(i+1)+'　'+n+'</option>').join('');$('stage').selectedIndex=0;$('stage').disabled=!$('mode').selectedIndex;best()}
 $('level').onchange=refreshStages;$('mode').onchange=refreshStages;refreshStages();
 function release(){pressed.clear();buffer=0;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
 function popup(title,body,actions){
@@ -64,7 +62,7 @@ function popupFull(){if(state!='play')return;state='pause';popup('已填滿可�
 $('full').onclick=full;
 function start(){
  if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume();
- practice=!!$('mode').selectedIndex;round=Math.max(0,$('stage').selectedIndex);diff=$('level').selectedIndex;hp=[5,3,2,2][diff];let p=progress(diff);score=!practice&&round===p.round?p.score||0:0;
+ practice=!!$('mode').selectedIndex;round=practice?Math.max(0,$('stage').selectedIndex):0;diff=$('level').selectedIndex;hp=[5,3,2,2][diff];score=0;
  $('home').hidden=true;$('game').hidden=false;resize();init()
 }
 $('go').onclick=start;
@@ -75,7 +73,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 function init(){
- release();stageScore=score;saveProgress();state='play';seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
+ release();stageScore=score;state='play';best(true);seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
  let n=round%6;
  if(bee){
  let boss=round%10===9;
@@ -88,8 +86,8 @@ function init(){
  tone(523)
 }
 function end(win){
- state='end';best(true);if(win&&!practice&&round<49){try{let p=progress(diff);localStorage.setItem(key+'progress.'+diff,JSON.stringify({round:round+1,score,max:Math.max(round+1,p.max||0)}))}catch{}}tone(win?880:98,.4);
- popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%50],[[win&&!practice&&round<49?'下一關':win?'再玩一次':'重試第 '+(round+1)+' 關',win&&!practice&&round<49?()=>{round++;init()}:()=>{if(win){start();return}score=stageScore;hp=[5,3,2,2][diff];init()}],['回首頁',home]])
+ state='end';best(true);tone(win?880:98,.4);
+ popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%50],[[win&&!practice&&round<49?'下一關':'再玩一次',win&&!practice&&round<49?()=>{round++;init()}:()=>{if(!practice||win){start();return}score=stageScore;hp=[5,3,2,2][diff];init()}],['回首頁',home]])
 }
 function hit(){if(inv>0)return;inv=1.65;power=combo=0;tone(110,.3);burst(x,bee?y:175-y,pal.r);if(--hp<=0)end(false)}
 function circus(dt,speed){
