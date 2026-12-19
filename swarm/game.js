@@ -52,10 +52,10 @@ function popup(title,body,actions){
 }
 modal.oncancel=e=>e.preventDefault();
 function home(){refreshStages();state='home';$('game').hidden=true;$('home').hidden=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-function pause(){if(state!='play')return;state='pause';popup('遊戲暫停',names[round%50]+'　'+score,[['繼續',()=>state='play'],['回首頁',home]])}
+function pause(){if(state!='play')return;state='pause';popup('遊戲暫停',names[round%50]+'　'+score,[['繼續',()=>state='play'],['自訂手把',()=>openControls(true)],['回首頁',home]])}
 function sound(){mute=!mute;$('sound').textContent=mute?'聲關':'聲開'}
 $('help').onclick=()=>popup('遊戲說明',$('tips').textContent+' 經典模式共五十關，逐步提升難度，練習不計紀錄。',[['返回',home]]);
-$('settings').onclick=()=>popup('遊戲設定','音效與配樂　'+(mute?'關':'開'),[['切換音效',sound],['返回',home]]);
+$('settings').onclick=()=>popup('遊戲設定','音效與手把配置',[['自訂手把',()=>openControls(false)],['切換音效',sound],['返回',home]]);
 $('pause').onclick=pause;$('sound').onclick=sound;
 function full(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else popupFull()}
 function popupFull(){if(state!='play')return;state='pause';popup('已填滿可用畫面','若仍看到 Safari 工具列，可加入主畫面後開啟。',[['繼續',()=>state='play']])}
@@ -63,7 +63,7 @@ $('full').onclick=full;
 function start(){
  if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume();
  practice=!!$('mode').selectedIndex;round=practice?Math.max(0,$('stage').selectedIndex):0;diff=$('level').selectedIndex;hp=[5,3,2,2][diff];score=0;
- $('home').hidden=true;$('game').hidden=false;resize();init()
+ $('home').hidden=true;$('game').hidden=false;resize();applyControls();init()
 }
 $('go').onclick=start;
 function resize(){
@@ -72,6 +72,22 @@ function resize(){
  if(old&&state!='home'){x*=W/old;for(let a of [...objects,...shots])a.x*=W/old;if(state==='pause')paint()}
 }
 addEventListener('resize',resize);
+const controlKey=key+'controls.v1', orientation=()=>innerWidth>innerHeight?'landscape':'portrait';
+function defaults(o){return {size:64,alpha:35,L:[o==='portrait'?14:9,80],R:[o==='portrait'?36:22,80],A:[o==='portrait'?84:90,80]}}
+let configs={};try{configs=JSON.parse(localStorage.getItem(controlKey))||{}}catch{}
+function config(){let o=orientation();return configs[o]??=(defaults(o))}
+function persistControls(){try{localStorage.setItem(controlKey,JSON.stringify(configs))}catch{}}
+function place(b,k,area,c){let w=area.clientWidth||1,h=area.clientHeight||1,sz=Math.min(c.size,w*.28,h*.45);let px=clamp(c[k][0]*w/100,sz/2,w-sz/2),py=clamp(c[k][1]*h/100,sz/2,h-sz/2);b.style.left=px+'px';b.style.top=py+'px';b.style.width=sz+'px';b.style.height=sz+'px';b.style.background=k==='A'?'rgba(249,115,22,'+c.alpha/100+')':'rgba(100,116,139,'+c.alpha/100+')'}
+function applyControls(){let c=config();for(let b of document.querySelectorAll('#pad [data-k]'))place(b,b.dataset.k,$('pad'),c)}
+let editingFromGame=false;
+function drawControls(){let c=config();$('orientation').textContent=orientation()==='portrait'?'直向':'橫向';$('controlSize').value=c.size;$('controlAlpha').value=c.alpha;for(let b of document.querySelectorAll('[data-edit]'))place(b,b.dataset.edit,$('controlPreview'),c)}
+function openControls(fromGame){editingFromGame=fromGame;release();$('controlEditor').hidden=false;drawControls()}
+$('controlDone').onclick=()=>{persistControls();$('controlEditor').hidden=true;applyControls();if(editingFromGame)state='play'};
+$('controlReset').onclick=()=>{configs[orientation()]=defaults(orientation());drawControls();persistControls()};
+$('controlSize').oninput=()=>{config().size=Number($('controlSize').value);drawControls();persistControls()};
+$('controlAlpha').oninput=()=>{config().alpha=Number($('controlAlpha').value);drawControls();persistControls()};
+for(let b of document.querySelectorAll('[data-edit]')){let drag=null;b.onpointerdown=e=>{e.preventDefault();drag=e.pointerId;b.setPointerCapture(drag)};b.onpointermove=e=>{if(drag!==e.pointerId)return;let r=$('controlPreview').getBoundingClientRect();config()[b.dataset.edit]=[clamp((e.clientX-r.left)/r.width*100,0,100),clamp((e.clientY-r.top)/r.height*100,0,100)];drawControls()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{drag=null;persistControls()}}
+addEventListener('resize',()=>{applyControls();if(!$('controlEditor').hidden)drawControls()});
 function init(){
  release();stageScore=score;state='play';best(true);seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
  let n=round%6;
