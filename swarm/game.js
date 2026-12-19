@@ -186,6 +186,9 @@ for(let b of document.querySelectorAll('[data-k]')){
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{pressed.delete(e.pointerId);b.classList.remove('held')}
 }
 $('game').oncontextmenu=e=>e.preventDefault();
+for(const event of ['gesturestart','gesturechange','gestureend','dblclick']) document.addEventListener(event,e=>{if(!$('game').hidden&&e.cancelable)e.preventDefault()},{passive:false});
+$('game').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+$('game').addEventListener('touchend',e=>{if(e.cancelable&&e.target===canvas)e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{
  if(state!='play')return;
  let k=({ArrowLeft:'L',ArrowRight:'R',KeyZ:'A',Space:'A',ArrowUp:'A'})[e.code];
