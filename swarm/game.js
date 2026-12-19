@@ -5,7 +5,7 @@ const tip=bee?'左右移動，按住射擊。擊落俯衝蜂可取得三向火�
 $('tips').textContent=tip+'　鍵盤 ← →、空白鍵或 Z、P 暫停。';
 $('stage').innerHTML=names.map((n,i)=>'<option>'+(i+1)+'　'+n+'</option>').join('');
 const key='arcade.'+(bee?'swarm':'circus')+'.v1.';
-let audio,mute=false,W,H=300,t,x,y,v,score,hp,round,diff,practice,state='home',inv,objects,shots,fx,cd,power,dist,jumps,buffer,seed,combo;
+let stageScore=0;let audio,mute=false,W,H=300,t,x,y,v,score,hp,round,diff,practice,state='home',inv,objects,shots,fx,cd,power,dist,jumps,buffer,seed,combo;
 const pressed=new Map(),down=k=>[...pressed.values()].includes(k),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -14,7 +14,7 @@ function sprite(k,x,y,z=2,flip=false){
  const rows=art[k];rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(pal[r[i]])box(x+(i-r.length/2)*z,y+((flip?r.length-1-j:j)-rows.length/2)*z,z,z,pal[r[i]])})
 }
 function craft(a,player=false){
- const z=player?1:a.boss?2:1, k=a.kind||0, c=['#ed454c','#4be8db','#f8c24b','#a786ff','#64baff','#ff82bd'][k%6], dark='#19253f';
+ const z=player?1:a.boss?1.7:.72, k=a.kind||0, c=['#ed454c','#4be8db','#f8c24b','#a786ff','#64baff','#ff82bd'][k%6], dark='#19253f';
  ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));ctx.scale(z,z);
  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.closePath();ctx.fill()};
  if(player){
@@ -68,12 +68,12 @@ function start(){
 $('go').onclick=start;
 function resize(){
  if($('game').hidden)return;
- let old=W;W=Math.round(clamp(H*canvas.clientWidth/canvas.clientHeight,240,640));canvas.width=W;canvas.height=H;
+ let old=W;W=Math.round(clamp(H*canvas.clientWidth/canvas.clientHeight,240,640));const scale=Math.max(2,Math.min(4,Math.ceil((window.devicePixelRatio||1)*canvas.clientHeight/H)));canvas.width=W*scale;canvas.height=H*scale;ctx.setTransform(scale,0,0,scale,0,0);
  if(old&&state!='home'){x*=W/old;for(let a of [...objects,...shots])a.x*=W/old;if(state==='pause')paint()}
 }
 addEventListener('resize',resize);
 function init(){
- release();state='play';seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
+ release();stageScore=score;state='play';seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
  let n=round%6;
  if(bee){
  let boss=round%10===9;
@@ -87,7 +87,7 @@ function init(){
 }
 function end(win){
  state='end';best(true);tone(win?880:98,.4);
- popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%50],[[win&&!practice&&round<49?'下一關':'再玩一次',win&&!practice&&round<49?()=>{round++;init()}:start],['回首頁',home]])
+ popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%50],[[win&&!practice&&round<49?'下一關':'再玩一次',win&&!practice&&round<49?()=>{round++;init()}:()=>{if(win){start();return}score=stageScore;hp=[5,3,2,2][diff];init()}],['回首頁',home]])
 }
 function hit(){if(inv>0)return;inv=1.65;power=combo=0;tone(110,.3);burst(x,bee?y:175-y,pal.r);if(--hp<=0)end(false)}
 function circus(dt,speed){
@@ -106,7 +106,7 @@ function circus(dt,speed){
 function swarm(dt,speed){
  x=clamp(x+dt*185*(Number(down('R'))-Number(down('L'))),14,W-14);
  cd-=dt;power-=dt;
- if(down('A')&&cd<=0){cd=.14;tone(740,.04);for(let u of power>0?[-72,0,72]:[0])shots.push({x,y:y-10,u,v:-310})}
+ if(down('A')&&cd<=0){cd=.14;tone(740,.04);for(let u of power>0?[-72,0,72]:[0])shots.push({x,y:y-10,u,v:-310,damage:u===0?1:.5})}
  let firing=Math.floor(t*speed*1.65)!==Math.floor((t-dt)*speed*1.65);
  if(firing&&objects.length){
  let a=objects[Math.floor(random()*objects.length)];
@@ -117,14 +117,14 @@ function swarm(dt,speed){
  if(a.d){a.d+=dt*speed*.59;a.x=a.origin+(a.target-a.origin)*Math.sin(a.d*1.57)+24*Math.sin(a.d*6.28);a.y=a.base+220*a.d;if(a.y>310)a.d=0}
  else if(a.boss)a.x=W/2+Math.sin(t*1.6)*W*.31;
  else {let f=round%15, phase=t*(1.3+f*.045)+a.j*.6; a.x=W*(a.i+1)/8+Math.sin(phase+a.i*(f%5)*.12)*W*(.025+.008*(f%5));a.y=40+a.j*29+(round%10===9?35:0)+Math.sin(t*3+a.i*(1+f%3))* (3+f%5)*1.5+Math.cos((a.i-3)*.7)*(f%3)*5}
- if(Math.abs(a.x-x)<18&&Math.abs(a.y-y)<15)hit();
+ a.x=clamp(a.x,a.boss?28:13,W-(a.boss?28:13));if(Math.abs(a.x-x)<18&&Math.abs(a.y-y)<15)hit();
  if(state!='play')return
  }
  for(let b of shots){
  b.x+=dt*b.u;b.y+=dt*b.v;
  if(b.v>0){if(Math.abs(b.x-x)<10&&Math.abs(b.y-y)<11){b.dead=true;hit();if(state!='play')return}}
  else for(let a of objects)if(a.h>0&&Math.abs(a.x-b.x)<(a.boss?27:14)&&Math.abs(a.y-b.y)<(a.boss?22:12)){
- b.dead=true;if(--a.h===0){score+=a.boss?1000:a.d?300:100;if(a.d)power=6;burst(a.x,a.y,pal.y);tone(220)}else{score+=10;burst(a.x,a.y,pal.c)}break
+ b.dead=true;if((a.h-=b.damage||1)<=0){score+=a.boss?1000:a.d?300:100;if(a.d)power=4;burst(a.x,a.y,pal.y);tone(220)}else{score+=10;burst(a.x,a.y,pal.c)}break
  }
  }
  shots=shots.filter(b=>!b.dead&&b.y>0&&b.y<300);objects=objects.filter(a=>a.h>0);if(!objects.length)end(true)
@@ -165,7 +165,7 @@ function paint(){
  box(0,217,W*dist/(objects[9].x+70),3,pal.c)
  }
  for(let f of fx){box(f.x,f.y,3,3,f.c);if(f.l>.2)box(f.x+1,f.y+1,1,1,'#fff')}
- box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label((round+1)+' '+names[round%50],Math.max(110,W-110),14);
+ box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label((round+1)+' '+names[round%50],Math.max(110,W-110),14,'#fff',9);
 }
 function step(dt){
  let before=t;t+=dt;inv-=dt;buffer-=dt;
