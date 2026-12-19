@@ -37,3 +37,6 @@ maze-alpha 新增 maze/ 與 block/，來源 hammadshakeelai/pacman@eb338b520ff5d
 
 ### 10 Moto Cross 候選
 Planck.js https://github.com/piqnt/planck.js 車輪關節候選；Excitebike https://joshbrading.com/excitebike 玩法參考；Moto Racer https://github.com/lrusso/MotoRacer 物理參考。未導入第三方程式；Alpha 0.1 自製簡化物理基準。授權與固定版本待導入前核實。
+
+### 2026-12-19｜11 星光馬戲團、12 星際大蜜蜂
+檢索 dannam83/Wall_E_Ball（反彈移動）、ChristianOellers/Silent-Space（實驗射擊）。玩法不完全符合，未核實完整再發布權，無移植。沿用靜態原生 Canvas JS，觸控和鍵盤共用輸入，兩個資料夾各自部署至 preview/ 下，game.js 以 bee 常數切換，同步修改兩份。無第三方依賴。
