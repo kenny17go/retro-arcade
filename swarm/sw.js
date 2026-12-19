@@ -1,4 +1,4 @@
-const prefix='ra-swarm-',key=prefix+'211-refresh';
+const prefix='ra-swarm-',key=prefix+'211-release';
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html','game.js','cover.svg','manifest.webmanifest'])).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
 self.onfetch=e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(key);try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok){await c.put(e.request,r.clone());return r}return await c.match(e.request,{ignoreSearch:true})||r}catch{return await c.match(e.request,{ignoreSearch:true})||(e.request.mode==='navigate'?await c.match('index.html'):null)||Response.error()}})())}
