@@ -25,8 +25,8 @@ function craft(a,player=false){
  let wing=3+Math.sin(t*14+k)*2, shape=k%3;
  for(let side of [-1,1]){
  ctx.save();ctx.scale(side,1);
- poly([[3,-6],[9,-11-wing],[15,-7],[13,1],[8,5],[4,3]],dark);
- poly([[4,-5],[9,-9-wing],[13,-6],[11,0],[7,3]],c);
+ poly(shape===0?[[3,-6],[9,-11-wing],[15,-7],[13,1],[8,5],[4,3]]:shape===1?[[3,-6],[14,-10],[16,-2],[12,6],[7,10],[4,3]]:[[3,-6],[8,-15],[15,-12],[11,-2],[16,5],[5,5]],dark);
+ poly(shape===0?[[4,-5],[9,-9-wing],[13,-6],[11,0],[7,3]]:shape===1?[[4,-5],[13,-8],[14,-2],[10,5],[7,8]]:[[4,-5],[8,-13],[13,-11],[9,-2],[13,3],[6,3]],c);
  poly([[6,-5],[9,-7-wing],[11,-5],[8,-1]],'#e7f9ff');
  if(shape===1)poly([[5,3],[13,5],[9,9],[4,6]],c);
  if(shape===2)poly([[4,-6],[7,-14],[10,-12],[8,-5]],c);
@@ -34,7 +34,7 @@ function craft(a,player=false){
  }
  poly([[-5,-8],[0,-11],[5,-8],[7,0],[4,8],[0,11],[-4,8],[-7,0]],dark);
  poly([[-4,-7],[0,-9],[4,-7],[5,0],[3,6],[0,8],[-3,6],[-5,0]],c);
- box(-3,-3,2,3,'#fff');box(1,-3,2,3,'#fff');box(-3,2,6,2,dark);box(-2,6,4,2,'#ffde73');
+ poly([[-4,-4],[-1,-2],[-1,0],[-4,-1]],'#eaffff');poly([[4,-4],[1,-2],[1,0],[4,-1]],'#eaffff');box(-3,2,6,1,dark);box(-2,5,4,2,'#ffde73');if(a.boss){box(-7,-12,14,2,'#ffde73');box(-2,-14,4,3,'#fff');}
  }
  ctx.restore();
 }
@@ -149,7 +149,7 @@ function paint(){
  let n=round%6;
  box(0,0,W,H,bee?'#030713':['#61234d','#262452','#793348','#413279','#2a244c','#702052'][n]);
  if(bee){
- for(let i=0;i<99;i++)box(i*137%W,(i*i+30*t*(i%3+1))%300,1,1+i%3,i%3?'#6165aa':'#e1e4ff');
+ for(let i=0;i<99;i++)box(i*137%W,(i*i+30*t*(i%3+1))%300,i%9===0?1.5:.65,i%9===0?2:1,i%3?'#414d78':'#d7e6ff');
  for(let a of objects){craft(a);if(a.boss)box(a.x-20,a.y-25,40*a.h/(16+round*2),2,pal.r)}
  for(let b of shots){box(b.x-2,b.y,4,8,b.v<0?'#278bd1':'#e63f52');box(b.x-1,b.y,2,5,'#fff6c4')}
  if(inv<=0||Math.floor(t*10)%2)craft({x,y},true);
@@ -181,7 +181,7 @@ function paint(){
  box(0,217,W*dist/(objects[9].x+70),3,pal.c)
  }
  for(let f of fx){box(f.x,f.y,3,3,f.c);if(f.l>.2)box(f.x+1,f.y+1,1,1,'#fff')}
- box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label((round+1)+' '+names[round%50],Math.max(110,W-110),14,'#fff',9);
+ box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label('STAGE '+String(round+1).padStart(2,'0'),Math.max(110,W-66),14,'#fff',9);
 }
 function step(dt){
  let before=t;t+=dt;inv-=dt;buffer-=dt;
