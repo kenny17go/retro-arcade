@@ -1,7 +1,7 @@
 'use strict';
 const bee=true, art={"bee":["..cc.......cc..",".cwwc.....cwwc.","cwwwwc.y.cwwwwc","cwwwoyyyyyowwwc",".ccoyyyyyyyocc.","..oynccnnccnyo.","..oynwwnnwwnyo.","...onnnnnnnno..","..ooyyyyyyyoo..",".o..onnnnno..o.",".....oyyyo.....",".......o......."],"ship":["......w......",".....cwc.....",".....cwc.....","....cwwwc....",".r..wwnww..r.",".r.wwcncww.r.","rrwwcnnncwwrr","rwcwwwwwwwcwr","cc..rr.rr..cc","....oy.yo....",".....y.y....."],"acro":[".....yyy......","....rrrrr.....","...rrrwwrr....","...ooooooo....","...oppnpnp....","...opppppr....","....pprrp.....","p..cwwwwwc..p.",".cccrryrrccc..","....rrrrr.....","....yywyy.....","....cc.cc.....","...cc...cc....","..www...www..."],"lion":["..........ooo...",".........oyyyo..","o.......oynyyno.",".y......oyyyyyy.","..yyyyyyoywwnw..","..yyrryyyoooo...","..yyyyyyyyy.....","..yy.....yy.....",".www.....www...."]}, pal={"c":"#40daf6","w":"#fff9dd","y":"#ffcf44","o":"#eb7626","n":"#161431","r":"#f53e51","p":"#ffbf91"}, $=id=>document.getElementById(id), canvas=$('screen'),ctx=canvas.getContext('2d'),modal=$('modal');
-const names=bee?['星塵前哨','雙翼突襲','蜂后要塞','赤色星環','流星蜂群','極光母艦']:['火圈飛獅','高空走索','彩球巡遊','木馬飛越','雲端鞦韆','彈床派對'];
-const tip=bee?'左右移動，按住射擊。擊落俯衝蜂可取得三向火力，每三波迎戰蜂后。':'左右控制速度，按跳躍越過障礙。穿過火圈中心、收集星星加分。鞦韆可二段跳，彈床自動彈起，空中可再跳一次。';
+const names=Array.from({length:50},(_,i)=>['星塵前哨','雙翼突襲','赤色星環','流星蜂群','極光戰區'][Math.floor(i/10)]+' '+(i%10+1));
+const tip=bee?'左右移動，按住射擊。擊落俯衝蜂可取得三向火力，每十關迎戰首領。':'左右控制速度，按跳躍越過障礙。穿過火圈中心、收集星星加分。鞦韆可二段跳，彈床自動彈起，空中可再跳一次。';
 $('tips').textContent=tip+'　鍵盤 ← →、空白鍵或 Z、P 暫停。';
 $('stage').innerHTML=names.map((n,i)=>'<option>'+(i+1)+'　'+n+'</option>').join('');
 const key='arcade.'+(bee?'swarm':'circus')+'.v1.';
@@ -12,6 +12,31 @@ function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y)
 function label(s,x,y,c='#fff',size=11){ctx.font='bold '+size+'px monospace';ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function sprite(k,x,y,z=2,flip=false){
  const rows=art[k];rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(pal[r[i]])box(x+(i-r.length/2)*z,y+((flip?r.length-1-j:j)-rows.length/2)*z,z,z,pal[r[i]])})
+}
+function craft(a,player=false){
+ const z=player?1:a.boss?2:1, k=a.kind||0, c=['#ed454c','#4be8db','#f8c24b','#a786ff','#64baff','#ff82bd'][k%6], dark='#19253f';
+ ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));ctx.scale(z,z);
+ const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.closePath();ctx.fill()};
+ if(player){
+ poly([[-15,9],[-13,-2],[-7,1],[-5,-7],[0,-15],[5,-7],[7,1],[13,-2],[15,9],[6,7],[0,10],[-6,7]],'#4165a0');
+ poly([[-13,7],[-11,0],[-6,3],[-3,-8],[0,-13],[3,-8],[6,3],[11,0],[13,7],[5,5],[0,8],[-5,5]],'#e5f4ff');
+ poly([[-3,-4],[0,-8],[3,-4],[2,3],[-2,3]],'#30b9ef');box(-12,4,4,3,'#ef5263');box(8,4,4,3,'#ef5263');box(-5,9,3,3+Math.floor(t*20)%4,'#ffb13e');box(2,9,3,3+Math.floor(t*20)%4,'#ffb13e');
+ }else{
+ let wing=3+Math.sin(t*14+k)*2, shape=k%3;
+ for(let side of [-1,1]){
+ ctx.save();ctx.scale(side,1);
+ poly([[3,-6],[9,-11-wing],[15,-7],[13,1],[8,5],[4,3]],dark);
+ poly([[4,-5],[9,-9-wing],[13,-6],[11,0],[7,3]],c);
+ poly([[6,-5],[9,-7-wing],[11,-5],[8,-1]],'#e7f9ff');
+ if(shape===1)poly([[5,3],[13,5],[9,9],[4,6]],c);
+ if(shape===2)poly([[4,-6],[7,-14],[10,-12],[8,-5]],c);
+ ctx.restore();
+ }
+ poly([[-5,-8],[0,-11],[5,-8],[7,0],[4,8],[0,11],[-4,8],[-7,0]],dark);
+ poly([[-4,-7],[0,-9],[4,-7],[5,0],[3,6],[0,8],[-3,6],[-5,0]],c);
+ box(-3,-3,2,3,'#fff');box(1,-3,2,3,'#fff');box(-3,2,6,2,dark);box(-2,6,4,2,'#ffde73');
+ }
+ ctx.restore();
 }
 function tone(f,d=.09){
  if(!audio||mute)return;const a=audio.createOscillator(),g=audio.createGain();a.type='square';a.frequency.value=f;g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);a.connect(g).connect(audio.destination);a.start();a.stop(audio.currentTime+d)
@@ -27,9 +52,9 @@ function popup(title,body,actions){
 }
 modal.oncancel=e=>e.preventDefault();
 function home(){state='home';$('game').hidden=true;$('home').hidden=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-function pause(){if(state!='play')return;state='pause';popup('遊戲暫停',names[round%6]+'　'+score,[['繼續',()=>state='play'],['回首頁',home]])}
+function pause(){if(state!='play')return;state='pause';popup('遊戲暫停',names[round%50]+'　'+score,[['繼續',()=>state='play'],['回首頁',home]])}
 function sound(){mute=!mute;$('sound').textContent=mute?'聲關':'聲開'}
-$('help').onclick=()=>popup('遊戲說明',$('tips').textContent+' 經典模式每六關加速一輪，練習不計紀錄。',[['返回',home]]);
+$('help').onclick=()=>popup('遊戲說明',$('tips').textContent+' 經典模式共五十關，逐步提升難度，練習不計紀錄。',[['返回',home]]);
 $('settings').onclick=()=>popup('遊戲設定','音效與配樂　'+(mute?'關':'開'),[['切換音效',sound],['返回',home]]);
 $('pause').onclick=pause;$('sound').onclick=sound;
 function full(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else popupFull()}
@@ -37,7 +62,7 @@ function popupFull(){if(state!='play')return;state='pause';popup('已填滿可�
 $('full').onclick=full;
 function start(){
  if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume();
- practice=!!$('mode').selectedIndex;round=practice?$('stage').selectedIndex:0;diff=$('level').selectedIndex;hp=[5,3,2][diff];score=0;
+ practice=!!$('mode').selectedIndex;round=practice?$('stage').selectedIndex:0;diff=$('level').selectedIndex;hp=[5,3,2,2][diff];score=0;
  $('home').hidden=true;$('game').hidden=false;resize();init()
 }
 $('go').onclick=start;
@@ -48,12 +73,12 @@ function resize(){
 }
 addEventListener('resize',resize);
 function init(){
- release();state='play';seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?207:0;objects=[];shots=[];fx=[];
+ release();state='play';seed=round+17;t=dist=v=cd=power=jumps=combo=0;inv=1;x=bee?W/2:W*.19;y=bee?273:0;objects=[];shots=[];fx=[];
  let n=round%6;
  if(bee){
- let boss=n%3===2;
- for(let j=0;j<(boss?2:3);j++)for(let i=0;i<7;i++)objects.push({x:W*(i+1)/8,y:40+j*29+(boss?35:0),i,j,h:1,d:0});
- if(boss)objects.push({x:W/2,y:45,boss:true,h:16+round*2,d:0})
+ let boss=round%10===9;
+ for(let j=0;j<(boss?2:3);j++)for(let i=0;i<7;i++)objects.push({x:W*(i+1)/8,y:40+j*29+(boss?35:0),i,j,h:1+(round>=20&&j===0?1:0),d:0,kind:(i+j*3+round)%12});
+ if(boss)objects.push({x:W/2,y:45,boss:true,h:16+round*2,d:0,kind:12+Math.floor(round/10)})
  }else{
  let a=190;
  for(let i=0;i<10;i++){objects.push({x:a,high:n===1&&i%3===2,star:i%2===0});a+=157+random()*65}
@@ -62,7 +87,7 @@ function init(){
 }
 function end(win){
  state='end';best(true);tone(win?880:98,.4);
- popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%6],[[win&&!practice?'下一關':'再玩一次',win&&!practice?()=>{round++;init()}:start],['回首頁',home]])
+ popup(win?'第 '+(round+1)+' 關完成':'挑戰結束','得分 '+score+'　'+names[round%50],[[win&&!practice&&round<49?'下一關':'再玩一次',win&&!practice&&round<49?()=>{round++;init()}:start],['回首頁',home]])
 }
 function hit(){if(inv>0)return;inv=1.65;power=combo=0;tone(110,.3);burst(x,bee?y:175-y,pal.r);if(--hp<=0)end(false)}
 function circus(dt,speed){
@@ -89,9 +114,9 @@ function swarm(dt,speed){
  if(!a.boss&&!a.d&&random()<.52){a.d=.001;a.origin=a.x;a.target=x;a.base=a.y}
  }
  for(let a of objects){
- if(a.d){a.d+=dt*speed*.59;a.x=a.origin+(a.target-a.origin)*Math.sin(a.d*1.57)+24*Math.sin(a.d*6.28);a.y=a.base+220*a.d;if(a.y>260)a.d=0}
+ if(a.d){a.d+=dt*speed*.59;a.x=a.origin+(a.target-a.origin)*Math.sin(a.d*1.57)+24*Math.sin(a.d*6.28);a.y=a.base+220*a.d;if(a.y>310)a.d=0}
  else if(a.boss)a.x=W/2+Math.sin(t*1.6)*W*.31;
- else {a.x=W*(a.i+1)/8+Math.sin(t*2+a.j*.6)*W*.064;a.y=40+a.j*29+(round%3===2?35:0)+Math.sin(t*3+a.i)*5}
+ else {let f=round%15, phase=t*(1.3+f*.045)+a.j*.6; a.x=W*(a.i+1)/8+Math.sin(phase+a.i*(f%5)*.12)*W*(.025+.008*(f%5));a.y=40+a.j*29+(round%10===9?35:0)+Math.sin(t*3+a.i*(1+f%3))* (3+f%5)*1.5+Math.cos((a.i-3)*.7)*(f%3)*5}
  if(Math.abs(a.x-x)<18&&Math.abs(a.y-y)<15)hit();
  if(state!='play')return
  }
@@ -102,17 +127,17 @@ function swarm(dt,speed){
  b.dead=true;if(--a.h===0){score+=a.boss?1000:a.d?300:100;if(a.d)power=6;burst(a.x,a.y,pal.y);tone(220)}else{score+=10;burst(a.x,a.y,pal.c)}break
  }
  }
- shots=shots.filter(b=>!b.dead&&b.y>0&&b.y<290);objects=objects.filter(a=>a.h>0);if(!objects.length)end(true)
+ shots=shots.filter(b=>!b.dead&&b.y>0&&b.y<300);objects=objects.filter(a=>a.h>0);if(!objects.length)end(true)
 }
 function paint(){
  let n=round%6;
- box(0,0,W,H,bee?'#101132':['#61234d','#262452','#793348','#413279','#2a244c','#702052'][n]);
+ box(0,0,W,H,bee?'#030713':['#61234d','#262452','#793348','#413279','#2a244c','#702052'][n]);
  if(bee){
  for(let i=0;i<99;i++)box(i*137%W,(i*i+30*t*(i%3+1))%300,1,1+i%3,i%3?'#6165aa':'#e1e4ff');
- for(let a of objects){sprite('bee',a.x,a.y,a.boss?4:2,false);if(a.boss)box(a.x-20,a.y-25,40*a.h/(16+round*2),2,pal.r)}
- for(let b of shots)box(b.x-2,b.y,4,8,b.v<0?pal.c:pal.r);
- if(inv<=0||Math.floor(t*10)%2)sprite('ship',x,y);
- if(power>0)label('×3 '+Math.ceil(power)+'s',x-15,y+24,pal.c)
+ for(let a of objects){craft(a);if(a.boss)box(a.x-20,a.y-25,40*a.h/(16+round*2),2,pal.r)}
+ for(let b of shots){box(b.x-2,b.y,4,8,b.v<0?'#278bd1':'#e63f52');box(b.x-1,b.y,2,5,'#fff6c4')}
+ if(inv<=0||Math.floor(t*10)%2)craft({x,y},true);
+ if(power>0)label('×3 '+Math.ceil(power)+'s',x-15,y-22,pal.c)
  }else{
  for(let i=0;i<W;i+=20){box(i,19,20,18+Math.round(7*Math.cos(i*.15)),i%40?pal.r:pal.w);box(i,45,4,4,pal.y)}
  for(let i=0;i<W+40;i+=40){let a=i-dist*.22%40;box(a,52,3,153,'#281839');for(let j=0;j<4;j++){box(a+j*10,174+4*Math.sin(t*6+i+j),6,7,pal.p);box(a+j*10,182,7,12,[pal.c,pal.r,pal.y,pal.w][j])}}
@@ -139,13 +164,13 @@ function paint(){
  }
  box(0,217,W*dist/(objects[9].x+70),3,pal.c)
  }
- for(let f of fx)box(f.x,f.y,3,3,f.c);
- box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label((round+1)+' '+names[n],W-108,14);
+ for(let f of fx){box(f.x,f.y,3,3,f.c);if(f.l>.2)box(f.x+1,f.y+1,1,1,'#fff')}
+ box(0,0,W,19,'#081121');label('♥ '+hp+'   '+String(score).padStart(6,'0'),7,14,pal.y);label((round+1)+' '+names[round%50],Math.max(110,W-110),14);
 }
 function step(dt){
  let before=t;t+=dt;inv-=dt;buffer-=dt;
  if(Math.floor(t*4)!==Math.floor(before*4))tone([262,330,392,523,440,392,330,294][Math.floor(t*4)%8]*(bee?.5:1),.045);
- let speed=Math.min(1.55,.84+.16*diff+.045*round);
+ let speed=Math.min(1.85,.84+.16*diff+.018*round);
  if(bee)swarm(dt,speed);else circus(dt,speed);
  for(let f of fx){f.x+=f.u*dt;f.y+=f.v*dt;f.l-=dt}fx=fx.filter(f=>f.l>0)
 }
