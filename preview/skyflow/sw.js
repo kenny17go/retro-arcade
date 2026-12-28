@@ -1,6 +1,6 @@
 const prefix='retro-arcade-skyflow-'+self.registration.scope;
-const CACHE=prefix+'alpha8-carrier';
-const FILES=['./','./index.html','./engine.js?v=alpha8','./game.js?v=alpha8','./home.css?v=alpha8','./cover.webp','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE=prefix+'alpha9-desert-snow';
+const FILES=['./','./index.html','./engine.js?v=alpha9','./game.js?v=alpha9','./home.css?v=alpha9','./cover.webp','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(prefix)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
