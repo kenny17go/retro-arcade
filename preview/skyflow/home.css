@@ -1,3 +1,36 @@
 [hidden]{display:none!important}body:has(#home:not([hidden])){display:block;background:radial-gradient(ellipse at 30% 25%,#283646,transparent 65%),#0c121c;color:#e8eff5;overflow:auto}#home{display:block;max-width:1080px;width:94%;height:auto;margin:auto;padding:5vh 0;font:16px system-ui}#home .arcade-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}#home .arcade-head b,#home .arcade-head small,#home article small,#home article em,#high{font:700 14px monospace;letter-spacing:1px;color:#ffc55a}#home .arcade-head b{font-size:20px}#offline{margin-left:auto;color:#aebdcf;font-size:12px}#offline.ready{color:#95e4ad}#home .games{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}#home .games a{background:#123449;color:#96f1f0;border:1px solid #397b93;border-radius:8px;display:inline-block;padding:9px 12px;text-decoration:none;font-size:14px}#home .home-grid{display:grid;grid-template-columns:59% 41%;border:1px solid #415061;border-radius:16px;background:#17212f;overflow:hidden}#art{min-height:430px;position:relative;overflow:hidden;background:#102331}#art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}#art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08131eca 0%,#08131e2b 52%,transparent 72%);pointer-events:none}#art article{position:absolute;z-index:1;inset:8%;pointer-events:none}#art h1{font:1000 clamp(40px,6vw,76px)/.98 Arial Black,Arial,sans-serif;letter-spacing:-.045em;color:#fff4ce;text-shadow:2px 4px #a45b2a,0 6px 16px #08131e;margin:14px 0 8px}#art strong{color:#fff4ce;letter-spacing:2px;text-shadow:0 2px 5px #000}#home aside{display:grid;gap:15px;align-content:center;padding:8%;min-width:0}#home h2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:22px;margin:0 0 5px}#home label{display:grid;gap:6px;font-size:14px;color:#aebdcf}#home select,#home button,#homeDialog button{font:700 15px system-ui;color:#e8eff5;background:#222f40;border:1px solid #405064;min-height:42px;border-radius:7px;padding:9px 12px}#home select{width:100%}#home .gold{background:#ffc14f;color:#201b17;box-shadow:0 4px #b66b27;border-color:#ffd47f;font-size:19px;min-height:52px}#home aside footer{display:flex;gap:8px}#home aside footer button{flex:1}#airportInfo,.home-hint{color:#aebdcf;font-size:13px;margin:0;line-height:1.5}.home-hint{margin-top:13px}#homeDialog{width:min(460px,92vw);border:1px solid #415061;border-radius:12px;background:#17212f;color:#e8eff5;padding:22px;max-height:85dvh;overflow:auto}#homeDialog::backdrop{background:#080f18b0}#homeDialog h2{margin-top:0}#homeDialog button{width:100%;margin-top:12px}#homeDialog table{width:100%;border-collapse:collapse;font-size:13px}#homeDialog td,#homeDialog th{padding:8px 4px;border-bottom:1px solid #415061;text-align:center}#homeDialog p{line-height:1.6}#homeDialog label{display:flex;gap:10px;align-items:center}#game .meta a{cursor:pointer}
 @media(max-width:800px){#home{padding:2.5vh 0}#home .home-grid{display:block}#art{min-height:0;aspect-ratio:10/7}#home aside{padding:5%;gap:12px}#home .arcade-head b{font-size:17px}#home .arcade-head small{font-size:12px}#offline{order:3;margin-left:0;flex-basis:100%}#home .arcade-head button{font-size:12px;min-height:36px;padding:6px 9px}#art h1{font-size:clamp(38px,10vw,65px)}}
 @media(orientation:landscape) and (max-height:500px){#home{padding:8px 0}#home .home-grid{display:grid;grid-template-columns:56% 44%}#art{min-height:0;aspect-ratio:auto}#home aside{padding:12px;gap:7px}#home .arcade-head{gap:5px;margin-bottom:5px}#home .games{margin-bottom:6px}#home .arcade-head b{font-size:16px}#home .arcade-head button,#home select,#home aside button{min-height:32px;padding:5px 8px}#home .gold{font-size:16px}#offline{order:0;flex-basis:auto;margin-left:auto}#home h2{font-size:16px}#home label{gap:2px;font-size:12px}#home .home-hint{margin-top:5px}}
+
+/* Alpha.6.1: shared arcade layout; retain SkyFlow artwork and palette. */
+#home .arcade-head{justify-content:space-between;flex-wrap:nowrap;margin-bottom:12px}
+#home .arcade-head small{margin-right:auto}
+#home .arcade-head button{white-space:nowrap}
+#home .games{flex-wrap:nowrap;text-align:center;font-weight:700}
+#home .games a{flex:1;min-width:0;padding:11px 0}
+#home label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#home select{width:65%;min-width:0}
+#home aside footer button{min-width:0}
+#home #airports{order:-1}
+#home .gold{margin:8px 0}
+@media(orientation:portrait) and (max-width:800px){
+#home{padding:16px 0}
+#home .arcade-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px}
+#home .arcade-head small{display:none}
+#home .arcade-head b{font-size:15px;white-space:nowrap;letter-spacing:0}
+#home .arcade-head button{font-size:14px;padding:7px;min-height:36px}
+#home #offline{grid-column:1/-1;grid-row:2;margin:0;font-size:14px}
+#home #help{grid-column:2;grid-row:1}
+#home #settings{grid-column:3;grid-row:1}
+#home .games a{font-size:13px}
+#art{aspect-ratio:auto;min-height:64vw}
+#home aside{padding:18px;gap:9px}
+}
+@media(orientation:landscape) and (max-height:530px){
+#home{width:90%;padding:8px 0}
+#home .arcade-head small{display:none}
+#home .arcade-head,.games{margin-bottom:5px}
+#home .games a{padding:6px 12px;font-size:13px}
+#home aside{padding:12px;gap:5px}
+#home .gold{margin:4px 0}
+}
