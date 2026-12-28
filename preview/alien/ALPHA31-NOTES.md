@@ -1,0 +1,8 @@
+# Alien Strike V3.1 Alpha.1 + Alpha.2
+Preview only. Baseline: gh-pages ab73e55a80476427c0e593b8dafbf1567c93e46f, V3.0.1. Previous bundle retained for rollback.
+- Enemy firing limited to visible enemies, one/two telegraphs at once, fixed aim, difficulty-dependent hostile projectile cap and speed (58/75/110/145), minimum firing distance; enemy movement pauses during telegraph.
+- Ground movement 185 px/s, air 190 px/s, prone 72 px/s. 12px prone body, separate inset hurt box, 1.8s damage immunity, jump buffer, eight sectors on the touch direction pad. Ground down aims horizontally while prone; airborne down aims downward.
+- Original procedurally drawn combat sprites: hero, rifle/runner/heavy troops, alien runner, drone and turret; original existing boss geometry reused; existing stage backgrounds and explosion art retained with the existing LICENSE-8.txt. No commercial game assets added.
+- Existing six weapons, ten stages, four difficulty settings, save key, menu, offline architecture and audio unchanged except combat tuning. New SW version and bundle URL; old game bundle kept.
+- Verification: Node syntax check and engine assertions for stance, jump, air steering, diagonal aim, warning before fire, offscreen suppression, projectile speed, crouch dodge, immunity and 40 stage/difficulty smoke simulations (not evidence of all stages being completed). Browser and iOS hands-on testing remain separate.
+- The preview bundle is patched directly on gh-pages as requested; alien-alpha source branch is not modified. A future source build must incorporate these changes before replacing the preview.
