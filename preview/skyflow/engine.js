@@ -2,8 +2,20 @@
 (function(root){
 'use strict';
 const W=1000,H=620,TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const RUNWAYS=[{id:'A',entry:{x:325,y:220},end:{x:785,y:220},approach:{x:215,y:220},heading:0,color:'#f9c875'},{id:'B',entry:{x:675,y:425},end:{x:215,y:425},approach:{x:785,y:425},heading:Math.PI,color:'#e9a5cb'}];
-const TYPES=[{name:'JET',speed:53,turn:1.7,radius:11,color:'#f9c875',runways:[0]},{name:'REG',speed:43,turn:2.15,radius:10,color:'#85d9e8',runways:[0,1]},{name:'PROP',speed:32,turn:2.6,radius:9,color:'#e9a5cb',runways:[1]}];
+const BAY=[{id:'A',entry:{x:325,y:220},end:{x:785,y:220},approach:{x:215,y:220},heading:0,color:'#f9c875'},{id:'B',entry:{x:675,y:425},end:{x:215,y:425},approach:{x:785,y:425},heading:Math.PI,color:'#e9a5cb'}];
+const RUNWAYS=BAY.slice();
+const TYPES=[{name:'JET',speed:53,turn:1.7,radius:11,color:'#f9c875',runways:[0]},{name:'REG',speed:43,turn:2.15,radius:10,color:'#85d9e8',runways:[0,1]},{name:'PROP',speed:32,turn:2.6,radius:9,color:'#e9a5cb',runways:[1]},{name:'HELI',speed:25,turn:3.4,radius:10,color:'#9be7a2',runways:[2]}];
+const lane=(id,x,y,heading,color)=>({id,entry:{x,y},end:{x:x+Math.cos(heading)*460,y:y+Math.sin(heading)*460},heading,color});
+const pad=(x,y)=>({id:'H',entry:{x,y},end:{x,y},heading:0,color:'#9be7a2',helipad:true});
+const AIRPORTS={
+ bay:{name:'海灣機場',english:'BAY AIRFIELD',lanes:[...BAY,pad(815,105)],permissions:[[0],[0,1],[1],[2]],terrain:'coast'},
+ island:{name:'珊瑚島機場',english:'CORAL ISLAND',lanes:[lane('A',265,310,0,'#f9c875'),pad(750,160)],permissions:[[0],[0],[0],[1]],terrain:'island'},
+ ridge:{name:'山脊機場',english:'RIDGE AIRFIELD',lanes:[lane('A',280,165,.30,'#f9c875'),lane('B',750,485,Math.PI+.27,'#e9a5cb'),pad(180,460)],permissions:[[0],[0,1],[1],[2]],terrain:'ridge'}
+};
+const DIFFICULTIES={easy:{name:'休閒',factor:1.30},standard:{name:'經典',factor:1},hard:{name:'專家',factor:.76}};
+let airportId='bay';
+function configureAirport(id){airportId=AIRPORTS[id]?id:'bay';const a=AIRPORTS[airportId];RUNWAYS.splice(0,RUNWAYS.length,...a.lanes);TYPES.forEach((t,i)=>t.runways=a.permissions[i].slice());return a}
+configureAirport('bay');
 // Pixel-based magnet with separate acquire/release thresholds. The caller
 // freezes hand-drawn waypoints while locked so small finger motion cannot
 // create extra loops. Invalid runways never capture a compatible plane.
@@ -33,6 +45,7 @@ function routeFor(p,points,lane=null){
 }
 const captureRadius=p=>Math.max(15,p.speed/p.type.turn*1.28+4);
 function landingCurve(p,r){
+ if(r.helipad)return [{...r.entry}];
  // An arcade capture uses the aircraft's current tangent and local turn-radius
  // scale. The runway alignment occurs within the landing zone, not in the air.
  const d={x:Math.cos(r.heading),y:Math.sin(r.heading)},a={x:p.x,y:p.y},
@@ -42,8 +55,8 @@ function landingCurve(p,r){
  const bez=(a,b,c,e,n)=>{for(let i=1;i<=n;i++){const t=i/n,u=1-t;pts.push({x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*e.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*e.y})}};
  if(Math.abs(wrap(p.a-r.heading))>2.25){
   // Avoid a collinear cusp when arriving head-on against the runway direction.
-  const side=Math.sign(p.y-r.entry.y)||Math.sign(h.y)||1;
-  const m={x:r.entry.x+d.x*24,y:r.entry.y+side*Math.max(21,R)};
+  const nx=-d.y,ny=d.x,side=Math.sign((p.x-r.entry.x)*nx+(p.y-r.entry.y)*ny)||Math.sign(h.x*nx+h.y*ny)||1;
+  const m={x:r.entry.x+d.x*24+nx*side*Math.max(21,R),y:r.entry.y+d.y*24+ny*side*Math.max(21,R)};
   bez(a,{x:a.x+h.x*grip,y:a.y+h.y*grip},{x:m.x-d.x*grip,y:m.y},m,20);
   bez(m,{x:m.x+d.x*grip,y:m.y},{x:e.x-d.x*34,y:e.y},e,20);
  }else bez(a,{x:a.x+h.x*grip,y:a.y+h.y*grip},{x:e.x-d.x*34,y:e.y},e,40);
@@ -103,27 +116,27 @@ function labelBox(x,y,w,h,portrait,pad=3){
  const cx=clamp(x,w/2+pad,sw-w/2-pad),cy=clamp(y,h/2+pad,sh-h/2-pad);
  return {x:cx,y:cy,left:cx-w/2-pad,right:cx+w/2+pad,top:cy-h/2-pad,bottom:cy+h/2+pad};
 }
-function forecast(planes,seconds=4,runways=[0,0]){
+function forecast(planes,seconds=4,runways=RUNWAYS.map(()=>0)){
  const busy=runways.slice(),sim=planes.filter(p=>p.state==='air').map(copy),risks=new Map(),dt=1/60;
  for(let n=0;n<=Math.ceil(seconds/dt);n++){
   const t=n*dt,airborne=sim.filter(p=>!p.predLanded);
   if(n%6===0)for(let i=0;i<airborne.length;i++)for(let j=i+1;j<airborne.length;j++){const a=airborne[i],b=airborne[j];if(dist(a,b)<a.type.radius+b.type.radius+11){const level=t<=1.2?3:t<=2.6?2:1;risks.set(a.id,Math.max(risks.get(a.id)||0,level));risks.set(b.id,Math.max(risks.get(b.id)||0,level));}}
-  for(let i=0;i<2;i++)busy[i]=Math.max(0,busy[i]-dt);
-  for(const p of airborne){advance(p,dt);if(arrival(p)){if(busy[p.lane]>0){p.route=[];p.lane=null}else{busy[p.lane]=5;p.predLanded=true}}}
+  for(let i=0;i<busy.length;i++)busy[i]=Math.max(0,busy[i]-dt);
+  for(const p of airborne){advance(p,dt);if(arrival(p)){if(busy[p.lane]>0){p.route=[];p.lane=null}else{busy[p.lane]=RUNWAYS[p.lane].helipad?3:5;p.predLanded=true}}}
  }return risks
 }
 class Game{
- constructor(random=Math.random){this.random=random;this.reset()}
- reset(){this.planes=[];this.time=0;this.score=0;this.next=0;this.id=0;this.runway=[0,0];this.ended=false;this.events=[];this.level=1}
- interval(){const base=Math.max(2.9,8.2-this.time*.037);const wave=1+.15*Math.sin(this.time/12);return base*wave}
- spawn(){const type=TYPES[this.id===0?0:this.id===1?2:this.id===2?1:Math.floor(this.random()*3)];for(let k=0;k<16;k++){const edge=this.id===0?0:Math.floor(this.random()*4),s=.17+this.random()*.66;const pos=this.id===0?{x:48,y:220}:edge===0?{x:38,y:H*s}:edge===1?{x:W-38,y:H*s}:edge===2?{x:W*s,y:38}:{x:W*s,y:H-38};if(this.planes.some(p=>dist(p,pos)<105))continue;const a=this.id===0?0:angle(pos,{x:W*(.36+.28*this.random()),y:H*(.32+.36*this.random())});this.planes.push({...pos,a,speed:type.speed,type,id:++this.id,route:[],lane:null,state:'air'});this.events.push('spawn');return true}return false}
+ constructor(random=Math.random){this.random=random;this.difficulty='standard';this.reset()}
+ reset(){this.planes=[];this.time=0;this.score=0;this.next=0;this.id=0;this.runway=RUNWAYS.map(()=>0);this.ended=false;this.events=[];this.level=1}
+ interval(){const base=Math.max(2.9,8.2-this.time*.037);const wave=1+.15*Math.sin(this.time/12);return base*wave*(DIFFICULTIES[this.difficulty]||DIFFICULTIES.standard).factor}
+ spawn(){const type=TYPES[this.id===0?0:this.id===1?2:this.id===2?3:this.id===3?1:Math.floor(this.random()*TYPES.length)];for(let k=0;k<16;k++){const edge=this.id===0?0:Math.floor(this.random()*4),s=.17+this.random()*.66;const pos=this.id===0?{x:48,y:RUNWAYS[0].entry.y}:edge===0?{x:38,y:H*s}:edge===1?{x:W-38,y:H*s}:edge===2?{x:W*s,y:38}:{x:W*s,y:H-38};if(this.planes.some(p=>dist(p,pos)<105))continue;const a=this.id===0?angle(pos,RUNWAYS[0].entry):angle(pos,{x:W*(.36+.28*this.random()),y:H*(.32+.36*this.random())});this.planes.push({...pos,a,speed:type.speed,type,id:++this.id,route:[],lane:null,state:'air'});this.events.push('spawn');return true}return false}
  assign(id,points,lane=null){const p=this.planes.find(p=>p.id===id&&p.state==='air');if(!p||points.length<1||points.length>400||lane!==null&&!RUNWAYS[lane])return false;const route=routeFor(p,points,lane);if(!route||route.length<1)return false;p.route=route;p.lane=lane;this.events.push('route');return true}
- step(dt){if(this.ended)return;this.time+=dt;this.level=Math.min(9,1+Math.floor(this.time/30));for(let i=0;i<2;i++)this.runway[i]=Math.max(0,this.runway[i]-dt);
+ step(dt){if(this.ended)return;this.time+=dt;this.level=Math.min(9,1+Math.floor(this.time/30));for(let i=0;i<this.runway.length;i++)this.runway[i]=Math.max(0,this.runway[i]-dt);
  if(this.time>=this.next){if(this.spawn())this.next=this.time+this.interval();else this.next=this.time+.8}
- for(const p of this.planes){advance(p,dt);if(p.state==='air'&&arrival(p)){const r=RUNWAYS[p.lane];if(this.runway[p.lane]>0){p.route=[];p.lane=null;this.events.push('goaround')}else{this.runway[p.lane]=5;p.state='landing';p.remaining=1;p.route=landingCurve(p,r);p.speed=88;this.events.push('touchdown')}}}
+ for(const p of this.planes){advance(p,dt);if(p.state==='air'&&arrival(p)){const r=RUNWAYS[p.lane];if(this.runway[p.lane]>0){p.route=[];p.lane=null;this.events.push('goaround')}else{this.runway[p.lane]=r.helipad?3:5;p.state='landing';p.remaining=1;p.route=landingCurve(p,r);p.speed=r.helipad?28:88;this.events.push('touchdown')}}}
  const air=this.planes.filter(p=>p.state==='air');for(let i=0;i<air.length;i++)for(let j=i+1;j<air.length;j++)if(dist(air[i],air[j])<air[i].type.radius+air[j].type.radius){this.ended=true;this.crash=[air[i].id,air[j].id];this.events.push('crash');return}
  this.planes=this.planes.filter(p=>{if(p.state==='landing'&&p.remaining<=0){this.score++;this.events.push('landed');return false}return true});
  }
 }
-const API={W,H,RUNWAYS,TYPES,Game,dist,angle,wrap,clamp,smooth,magnetState,touchPoint,updateGesture,routeFor,previewPath,visibleTrace,labelBox,landingCurve,captureRadius,forecast,advance,arrival};if(typeof module!=='undefined')module.exports=API;else root.Sky=API;
+const API={W,H,RUNWAYS,TYPES,AIRPORTS,DIFFICULTIES,configureAirport,Game,dist,angle,wrap,clamp,smooth,magnetState,touchPoint,updateGesture,routeFor,previewPath,visibleTrace,labelBox,landingCurve,captureRadius,forecast,advance,arrival};if(typeof module!=='undefined')module.exports=API;else root.Sky=API;
 })(typeof window!=='undefined'?window:globalThis);
