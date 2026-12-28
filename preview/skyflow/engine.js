@@ -4,17 +4,18 @@
 const W=1000,H=620,TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const BAY=[{id:'A',entry:{x:325,y:220},end:{x:785,y:220},approach:{x:215,y:220},heading:0,color:'#f9c875'},{id:'B',entry:{x:675,y:425},end:{x:215,y:425},approach:{x:785,y:425},heading:Math.PI,color:'#e9a5cb'}];
 const RUNWAYS=BAY.slice();
-const TYPES=[{name:'JET',speed:53,turn:1.7,radius:11,color:'#f9c875',runways:[0]},{name:'REG',speed:43,turn:2.15,radius:10,color:'#85d9e8',runways:[0,1]},{name:'PROP',speed:32,turn:2.6,radius:9,color:'#e9a5cb',runways:[1]},{name:'HELI',speed:25,turn:3.4,radius:10,color:'#9be7a2',runways:[2]}];
+const TYPES=[{name:'JET',speed:53,turn:1.7,radius:11,color:'#f9c875',runways:[0]},{name:'REG',speed:43,turn:2.15,radius:10,color:'#85d9e8',runways:[0,1]},{name:'PROP',speed:32,turn:2.6,radius:9,color:'#e9a5cb',runways:[1]},{name:'HELI',speed:25,turn:3.4,radius:10,color:'#9be7a2',runways:[2]},{name:'FLOAT',speed:29,turn:2.4,radius:10,color:'#79d8ff',runways:[]}];
 const lane=(id,x,y,heading,color)=>({id,entry:{x,y},end:{x:x+Math.cos(heading)*460,y:y+Math.sin(heading)*460},heading,color});
-const pad=(x,y)=>({id:'H',entry:{x,y},end:{x,y},heading:0,color:'#9be7a2',helipad:true});
+const pad=(x,y,id='H')=>({id,entry:{x,y},end:{x,y},heading:0,color:'#9be7a2',helipad:true});
 const AIRPORTS={
  bay:{name:'海灣機場',english:'BAY AIRFIELD',lanes:[...BAY,pad(815,105)],permissions:[[0],[0,1],[1],[2]],terrain:'coast'},
  island:{name:'珊瑚島機場',english:'CORAL ISLAND',lanes:[lane('A',265,310,0,'#f9c875'),pad(750,160)],permissions:[[0],[0],[0],[1]],terrain:'island'},
- ridge:{name:'山脊機場',english:'RIDGE AIRFIELD',lanes:[lane('A',280,165,.30,'#f9c875'),lane('B',750,485,Math.PI+.27,'#e9a5cb'),pad(180,460)],permissions:[[0],[0,1],[1],[2]],terrain:'ridge'}
+ ridge:{name:'山脊機場',english:'RIDGE AIRFIELD',lanes:[lane('A',280,165,.30,'#f9c875'),lane('B',750,485,Math.PI+.27,'#e9a5cb'),pad(180,460)],permissions:[[0],[0,1],[1],[2]],terrain:'ridge'},
+ beach:{name:'海濱度假機場',english:'BEACH RESORT',lanes:[lane('A',260,185,0,'#f9c875'),pad(155,340,'H1'),pad(835,320,'H2'),{...lane('W',730,505,Math.PI,'#79d8ff'),water:true}],permissions:[[0],[0],[0],[1,2],[3]],terrain:'beach'}
 };
 const DIFFICULTIES={easy:{name:'休閒',factor:1.30},standard:{name:'經典',factor:1},hard:{name:'專家',factor:.76}};
 let airportId='bay';
-function configureAirport(id){airportId=AIRPORTS[id]?id:'bay';const a=AIRPORTS[airportId];RUNWAYS.splice(0,RUNWAYS.length,...a.lanes);TYPES.forEach((t,i)=>t.runways=a.permissions[i].slice());return a}
+function configureAirport(id){airportId=AIRPORTS[id]?id:'bay';const a=AIRPORTS[airportId];RUNWAYS.splice(0,RUNWAYS.length,...a.lanes);TYPES.forEach((t,i)=>t.runways=(a.permissions[i]||[]).slice());return a}
 configureAirport('bay');
 // Pixel-based magnet with separate acquire/release thresholds. The caller
 // freezes hand-drawn waypoints while locked so small finger motion cannot
@@ -129,7 +130,7 @@ class Game{
  constructor(random=Math.random){this.random=random;this.difficulty='standard';this.reset()}
  reset(){this.planes=[];this.time=0;this.score=0;this.next=0;this.id=0;this.runway=RUNWAYS.map(()=>0);this.ended=false;this.events=[];this.level=1}
  interval(){const base=Math.max(2.9,8.2-this.time*.037);const wave=1+.15*Math.sin(this.time/12);return base*wave*(DIFFICULTIES[this.difficulty]||DIFFICULTIES.standard).factor}
- spawn(){const type=TYPES[this.id===0?0:this.id===1?2:this.id===2?3:this.id===3?1:Math.floor(this.random()*TYPES.length)];for(let k=0;k<16;k++){const edge=this.id===0?0:Math.floor(this.random()*4),s=.17+this.random()*.66;const pos=this.id===0?{x:48,y:RUNWAYS[0].entry.y}:edge===0?{x:38,y:H*s}:edge===1?{x:W-38,y:H*s}:edge===2?{x:W*s,y:38}:{x:W*s,y:H-38};if(this.planes.some(p=>dist(p,pos)<105))continue;const a=this.id===0?angle(pos,RUNWAYS[0].entry):angle(pos,{x:W*(.36+.28*this.random()),y:H*(.32+.36*this.random())});this.planes.push({...pos,a,speed:type.speed,type,id:++this.id,route:[],lane:null,state:'air'});this.events.push('spawn');return true}return false}
+ spawn(){const available=TYPES.filter(t=>t.runways.length);const type=TYPES[this.id===0?0:this.id===1?2:this.id===2?3:this.id===3?1:this.id===4&&airportId==='beach'?4:TYPES.indexOf(available[Math.floor(this.random()*available.length)])];for(let k=0;k<16;k++){const edge=this.id===0?0:Math.floor(this.random()*4),s=.17+this.random()*.66;const pos=this.id===0?{x:48,y:RUNWAYS[0].entry.y}:edge===0?{x:38,y:H*s}:edge===1?{x:W-38,y:H*s}:edge===2?{x:W*s,y:38}:{x:W*s,y:H-38};if(this.planes.some(p=>dist(p,pos)<105))continue;const a=this.id===0?angle(pos,RUNWAYS[0].entry):angle(pos,{x:W*(.36+.28*this.random()),y:H*(.32+.36*this.random())});this.planes.push({...pos,a,speed:type.speed,type,id:++this.id,route:[],lane:null,state:'air'});this.events.push('spawn');return true}return false}
  assign(id,points,lane=null){const p=this.planes.find(p=>p.id===id&&p.state==='air');if(!p||points.length<1||points.length>400||lane!==null&&!RUNWAYS[lane])return false;const route=routeFor(p,points,lane);if(!route||route.length<1)return false;p.route=route;p.lane=lane;this.events.push('route');return true}
  step(dt){if(this.ended)return;this.time+=dt;this.level=Math.min(9,1+Math.floor(this.time/30));for(let i=0;i<this.runway.length;i++)this.runway[i]=Math.max(0,this.runway[i]-dt);
  if(this.time>=this.next){if(this.spawn())this.next=this.time+this.interval();else this.next=this.time+.8}
