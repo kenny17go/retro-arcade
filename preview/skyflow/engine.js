@@ -16,7 +16,7 @@ const AIRPORTS={
  desert:{name:'沙漠機場',english:'DESERT FIELD',lanes:[lane('A',190,190,0,'#f9c875'),{...lane('B',780,425,Math.PI,'#e9a5cb'),end:{x:430,y:425}},pad(175,460)],permissions:[[0],[0,1],[1],[2],[],[],[0],[]],terrain:'desert'},
  snow:{name:'雪國機場',english:'SNOW FIELD',lanes:[lane('A',285,140,.65,'#f9c875'),lane('B',705,155,2.25,'#e9a5cb'),pad(820,475)],permissions:[[0],[0,1],[1],[2],[],[],[],[1]],terrain:'snow'},
  metro:{name:'都會機場',english:'METRO AIRFIELD',lanes:[lane('A',220,145,0,'#f9c875'),lane('B',780,310,Math.PI,'#e9a5cb'),lane('C',260,470,0,'#e9b08d'),pad(850,110)],permissions:[[0],[0,1,2],[1],[3],[],[],[],[],[2],[]],terrain:'metro'},
- monsoon:{name:'季風機場',english:'MONSOON FIELD',lanes:[lane('A',240,200,0,'#f9c875'),lane('B',760,390,Math.PI,'#e9a5cb'),pad(820,490),pad(160,110,'H2')],permissions:[[0],[0,1],[1],[2,3],[],[],[],[],[],[3]],terrain:'monsoon'}
+ monsoon:{name:'季風機場',english:'MONSOON FIELD',lanes:[lane('A',240,200,0,'#f9c875'),lane('B',760,390,Math.PI,'#e9a5cb'),pad(820,490),pad(160,110,'H2')],permissions:[[0],[0],[1],[2,3],[],[],[],[],[],[3]],terrain:'monsoon'}
 };
 const DIFFICULTIES={easy:{name:'休閒',factor:1.30},standard:{name:'經典',factor:1},hard:{name:'專家',factor:.76}};
 let airportId='bay';
