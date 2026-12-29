@@ -79,6 +79,14 @@ const Renderer = (() => {
         ctx.fillRect(x, y, CELL_W, CELL_H);
       }
     }
+    for(let r=0;r<ROWS;r++)if(game.level?.activeRows&&!game.level.activeRows.includes(r)){
+      ctx.fillStyle='#354840';ctx.fillRect(HUD_W,lawnY+r*CELL_H,COLS*CELL_W,CELL_H);
+      ctx.fillStyle='#aab8a5';ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('封閉區域',HUD_W+COLS*CELL_W/2,lawnY+r*CELL_H+55);
+    }
+    for(const [c,r] of game.level?.blocked||[]){
+      const x=HUD_W+c*CELL_W,y=lawnY+r*CELL_H;ctx.fillStyle='#605c4c';ctx.fillRect(x+4,y+4,CELL_W-8,CELL_H-8);
+      ctx.fillStyle='#b7b19b';ctx.beginPath();ctx.moveTo(x+14,y+70);ctx.lineTo(x+24,y+32);ctx.lineTo(x+63,y+18);ctx.lineTo(x+83,y+63);ctx.closePath();ctx.fill();
+    }
     // 右侧延伸（殭屍出场区）
     for (let r = 0; r < ROWS; r++) {
       ctx.fillStyle = r % 2 === 0 ? pal[1] : pal[0];
@@ -263,6 +271,7 @@ const Renderer = (() => {
 
       Sprites.plant(ctx, p.defId, t, o);
       ctx.filter = 'none';
+      if(z.enraged&&!z.dead){ctx.fillStyle='#ffb74d';ctx.font='bold 20px sans-serif';ctx.fillText('!',-5,-75);}
 
       // 血条
       if (p.hp < p.maxHp && !p.isInstant) {
@@ -297,6 +306,7 @@ const Renderer = (() => {
     for (const z of list) {
       ctx.save();
       ctx.translate(z.x, z.y - 6 + zombieCenter(z.defId));
+      if(game.level.fog && z.x>CFG.W*.58)ctx.globalAlpha=1-game.level.fog*Math.min(1,(z.x-CFG.W*.58)/(CFG.W*.35));
 
       // 地面阴影
       ctx.save();
@@ -326,6 +336,7 @@ const Renderer = (() => {
       if (z.dead) ZombieArt.drawDying(ctx, z.defId, t, o);
       else ZombieArt.draw(ctx, z.defId, t, o);
       ctx.filter = 'none';
+      if(z.enraged&&!z.dead){ctx.fillStyle='#ffb74d';ctx.font='bold 20px sans-serif';ctx.fillText('!',-5,-75);}
 
       // 血条
       if (!z.dead && z.hp < z.maxHp) {

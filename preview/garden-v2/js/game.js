@@ -80,7 +80,7 @@ class Game {
     this.texts = [];
     this.explosions = [];
     this.mowers = Array.from({ length: CFG.ROWS }, (_, row) => ({
-      row, x: CFG.HUD_W - 26, used: false, active: false, spin: 0,
+      row, x: CFG.HUD_W - 26, used: !!this.level.activeRows && !this.level.activeRows.includes(row), active: false, spin: 0,
     }));
 
     this.sun = (this.level.sunStart ?? CFG.SUN_START) + this.diff.sun;
@@ -236,7 +236,7 @@ class Game {
     const wave = waves[this.waveIndex];
     if (now >= this.nextWaveAt) {
       if (wave.big) this.warnWave();
-      this.spawnWave(wave.types);
+      this.spawnWave(wave.types, wave.spawns);
       this.stats.waves++;
       this.waveIndex++;
       if (this.waveIndex < waves.length) {
@@ -253,16 +253,26 @@ class Game {
     Sound.waveWarn();
   }
 
-  spawnWave(typesExpr) {
-    const types = parseTypes(typesExpr);
-    types.forEach((id, i) => {
-      const row = Math.floor(Math.random() * CFG.ROWS);
-      const z = new Zombie(id, row, i * 26 + Math.random() * 30);
-      z.maxHp = z.hp = Math.round(z.maxHp * this.diff.hp);
-      z.helmetHp *= this.diff.hp;
-      z.speed *= this.diff.speed;
-      this.zombies.push(z);
-    });
+  spawnEnemy(id,row,offset=0,x=null) {
+    const z = new Zombie(id,row,offset);
+    z.maxHp = z.hp = Math.round(z.maxHp * this.diff.hp);
+    z.helmetHp *= this.diff.hp;
+    z.speed *= this.diff.speed;
+    if(x!==null)z.x=x;
+    this.zombies.push(z);
+    return z;
+  }
+  spawnWave(typesExpr,spawns) {
+    const rows=this.level.activeRows||[0,1,2,3,4];
+    const plan=spawns||parseTypes(typesExpr).map(id=>({id,row:rows[Math.floor(Math.random()*rows.length)]}));
+    plan.forEach((z,i)=>this.spawnEnemy(z.id,z.row,i*26+Math.random()*30));
+  }
+  summonBackup(z) {
+    const rows=this.level.activeRows||[0,1,2,3,4];
+    for(const row of [z.row-1,z.row+1])if(rows.includes(row))this.spawnEnemy('basic',row,0,Math.min(CFG.W+15,z.x+55));
+  }
+  isPlantable(col,row){
+    return (!this.level.activeRows||this.level.activeRows.includes(row))&&!(this.level.blocked||[]).some(([c,r])=>c===col&&r===row);
   }
 
   checkWin() {
@@ -302,7 +312,8 @@ class Game {
   updateSkySun(now) {
     if (!this.level.skySun) return;
     if (now < this.skySunTimer) return;
-    this.skySunTimer = now + CFG.SKY_SUN_MIN + Math.random() * (CFG.SKY_SUN_MAX - CFG.SKY_SUN_MIN);
+    const [min,max]=this.level.skyRange||[CFG.SKY_SUN_MIN,CFG.SKY_SUN_MAX];
+    this.skySunTimer = now + min + Math.random() * (max-min);
 
     const x = CFG.HUD_W + 40 + Math.random() * (CFG.COLS * CFG.CELL_W - 80);
     const targetY = CFG.TOP_OFFSET + 20 + Math.random() * (CFG.ROWS * CFG.CELL_H - 60);
@@ -351,6 +362,7 @@ class Game {
   plantStatus(id,col,row) {
     const def=PLANTS[id];
     if(!def || !this.level?.plants.includes(id) || !this.grid[row] || col<0 || col>=CFG.COLS) return "invalid";
+    if(!this.isPlantable(col,row)) return "invalid";
     if(this.grid[row][col]) return "occupied";
     if(this.sun<def.cost) return "sun";
     if((this.cooldowns[id]||0)>GameClock.now()) return "cooldown";
@@ -362,6 +374,7 @@ class Game {
     const def = PLANTS[id];
     if (!def || !this.level?.plants.includes(id) || !this.grid[row] || col<0 || col>=CFG.COLS) return false;
 
+    if (!this.isPlantable(col,row)) { this.toast('此格無法種植'); return false; }
     if (this.grid[row][col]) { this.toast('這裡已經有植物了'); Sound.error(); return; }
     if (this.sun < def.cost) { this.toast('陽光不足'); Sound.error(); return; }
     const cdLeft = (this.cooldowns[def.id] || 0) - GameClock.now();
@@ -525,7 +538,7 @@ class Game {
 
     const score = this.stats.score + (win ? 200 + this.level.id * 100 : 0);
     this.stats.score = score;
-    this.saveProgress(win, score);
+    if(!this.practice)this.saveProgress(win, score);
 
     if (win) Sound.win(this.level.id); else Sound.lose();
 

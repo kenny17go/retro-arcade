@@ -162,6 +162,7 @@ class Zombie {
     this.helmetHp = this.def.helmet ? this.maxHp * 0.5 : 0;
     this.dying = 0;                  // 死亡动画进度
     this.smashCooldown = 0;
+    this.summoned=false; this.enraged=false;
   }
 
   get isSlowed() { return GameClock.now() < this.slowUntil; }
@@ -178,6 +179,7 @@ class Zombie {
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * 4);
     this.frozen = this.isSlowed ? Math.min(1, this.frozen + dt * 4) : Math.max(0, this.frozen - dt * 2);
 
+    if(this.def.summon && !this.summoned && this.x<CFG.W-145){this.summoned=true;game.summonBackup(this);}
     // 撑杆跳
     if (this.vaulting) {
       this.vaultT += dt;
@@ -240,6 +242,7 @@ class Zombie {
   damage(amount) {
     if (this.dead) return;
     this.hp -= amount;
+    if(this.def.enrage && !this.enraged && this.hp>0 && this.hp<=this.maxHp*.5){this.enraged=true;this.speed*=this.def.enrage;this.armLost=true;}
     this.hurtFlash = 1;
     if (this.helmetHp > 0) {
       this.helmetHp -= amount;

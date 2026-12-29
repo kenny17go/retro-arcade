@@ -1,0 +1,1408 @@
+{
+  "scenarios": 50,
+  "seedsPerCombination": 3,
+  "runs": 600,
+  "wins": 600,
+  "results": [
+    {
+      "level": 1,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 122
+    },
+    {
+      "level": 1,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 126
+    },
+    {
+      "level": 1,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 129
+    },
+    {
+      "level": 1,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 132
+    },
+    {
+      "level": 2,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 154
+    },
+    {
+      "level": 2,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 141
+    },
+    {
+      "level": 2,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 147
+    },
+    {
+      "level": 2,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 149
+    },
+    {
+      "level": 3,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 154
+    },
+    {
+      "level": 3,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 144
+    },
+    {
+      "level": 3,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 148
+    },
+    {
+      "level": 3,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 159
+    },
+    {
+      "level": 4,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 144
+    },
+    {
+      "level": 4,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 152
+    },
+    {
+      "level": 4,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 200
+    },
+    {
+      "level": 4,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 213
+    },
+    {
+      "level": 5,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 190
+    },
+    {
+      "level": 5,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 183
+    },
+    {
+      "level": 5,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 180
+    },
+    {
+      "level": 5,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 184
+    },
+    {
+      "level": 6,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 175
+    },
+    {
+      "level": 6,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 158
+    },
+    {
+      "level": 6,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 160
+    },
+    {
+      "level": 6,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 161
+    },
+    {
+      "level": 7,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 170
+    },
+    {
+      "level": 7,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 188
+    },
+    {
+      "level": 7,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 155
+    },
+    {
+      "level": 7,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 205
+    },
+    {
+      "level": 8,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 182
+    },
+    {
+      "level": 8,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 187
+    },
+    {
+      "level": 8,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 175
+    },
+    {
+      "level": 8,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 188
+    },
+    {
+      "level": 9,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 177
+    },
+    {
+      "level": 9,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 9,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 183
+    },
+    {
+      "level": 9,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 222
+    },
+    {
+      "level": 10,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 200
+    },
+    {
+      "level": 10,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 199
+    },
+    {
+      "level": 10,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 228
+    },
+    {
+      "level": 10,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 241
+    },
+    {
+      "level": 11,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 162
+    },
+    {
+      "level": 11,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 168
+    },
+    {
+      "level": 11,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 160
+    },
+    {
+      "level": 11,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 166
+    },
+    {
+      "level": 12,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 163
+    },
+    {
+      "level": 12,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 160
+    },
+    {
+      "level": 12,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 156
+    },
+    {
+      "level": 12,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 160
+    },
+    {
+      "level": 13,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 197
+    },
+    {
+      "level": 13,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 190
+    },
+    {
+      "level": 13,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 180
+    },
+    {
+      "level": 13,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 181
+    },
+    {
+      "level": 14,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 184
+    },
+    {
+      "level": 14,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 178
+    },
+    {
+      "level": 14,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 177
+    },
+    {
+      "level": 14,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 203
+    },
+    {
+      "level": 15,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 173
+    },
+    {
+      "level": 15,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 15,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 175
+    },
+    {
+      "level": 15,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 181
+    },
+    {
+      "level": 16,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 183
+    },
+    {
+      "level": 16,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 188
+    },
+    {
+      "level": 16,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 191
+    },
+    {
+      "level": 16,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 190
+    },
+    {
+      "level": 17,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 17,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 173
+    },
+    {
+      "level": 17,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 177
+    },
+    {
+      "level": 17,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 176
+    },
+    {
+      "level": 18,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 185
+    },
+    {
+      "level": 18,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 194
+    },
+    {
+      "level": 18,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 194
+    },
+    {
+      "level": 18,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 202
+    },
+    {
+      "level": 19,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 190
+    },
+    {
+      "level": 19,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 188
+    },
+    {
+      "level": 19,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 180
+    },
+    {
+      "level": 19,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 183
+    },
+    {
+      "level": 20,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 189
+    },
+    {
+      "level": 20,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 198
+    },
+    {
+      "level": 20,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 248
+    },
+    {
+      "level": 20,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 204
+    },
+    {
+      "level": 21,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 171
+    },
+    {
+      "level": 21,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 176
+    },
+    {
+      "level": 21,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 21,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 178
+    },
+    {
+      "level": 22,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 214
+    },
+    {
+      "level": 22,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 201
+    },
+    {
+      "level": 22,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 224
+    },
+    {
+      "level": 22,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 224
+    },
+    {
+      "level": 23,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 170
+    },
+    {
+      "level": 23,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 159
+    },
+    {
+      "level": 23,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 174
+    },
+    {
+      "level": 23,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 212
+    },
+    {
+      "level": 24,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 187
+    },
+    {
+      "level": 24,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 187
+    },
+    {
+      "level": 24,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 200
+    },
+    {
+      "level": 24,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 194
+    },
+    {
+      "level": 25,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 196
+    },
+    {
+      "level": 25,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 214
+    },
+    {
+      "level": 25,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 175
+    },
+    {
+      "level": 25,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 205
+    },
+    {
+      "level": 26,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 214
+    },
+    {
+      "level": 26,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 199
+    },
+    {
+      "level": 26,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 237
+    },
+    {
+      "level": 26,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 252
+    },
+    {
+      "level": 27,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 214
+    },
+    {
+      "level": 27,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 211
+    },
+    {
+      "level": 27,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 221
+    },
+    {
+      "level": 27,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 220
+    },
+    {
+      "level": 28,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 201
+    },
+    {
+      "level": 28,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 208
+    },
+    {
+      "level": 28,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 197
+    },
+    {
+      "level": 28,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 207
+    },
+    {
+      "level": 29,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 211
+    },
+    {
+      "level": 29,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 258
+    },
+    {
+      "level": 29,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 208
+    },
+    {
+      "level": 29,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 250
+    },
+    {
+      "level": 30,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 224
+    },
+    {
+      "level": 30,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 232
+    },
+    {
+      "level": 30,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 230
+    },
+    {
+      "level": 30,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 270
+    },
+    {
+      "level": 31,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 186
+    },
+    {
+      "level": 31,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 173
+    },
+    {
+      "level": 31,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 175
+    },
+    {
+      "level": 31,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 182
+    },
+    {
+      "level": 32,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 172
+    },
+    {
+      "level": 32,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 171
+    },
+    {
+      "level": 32,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 177
+    },
+    {
+      "level": 32,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 33,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 192
+    },
+    {
+      "level": 33,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 225
+    },
+    {
+      "level": 33,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 207
+    },
+    {
+      "level": 33,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 214
+    },
+    {
+      "level": 34,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 209
+    },
+    {
+      "level": 34,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 208
+    },
+    {
+      "level": 34,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 217
+    },
+    {
+      "level": 34,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 238
+    },
+    {
+      "level": 35,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 231
+    },
+    {
+      "level": 35,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 195
+    },
+    {
+      "level": 35,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 192
+    },
+    {
+      "level": 35,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 223
+    },
+    {
+      "level": 36,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 169
+    },
+    {
+      "level": 36,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 211
+    },
+    {
+      "level": 36,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 166
+    },
+    {
+      "level": 36,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 179
+    },
+    {
+      "level": 37,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 187
+    },
+    {
+      "level": 37,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 240
+    },
+    {
+      "level": 37,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 196
+    },
+    {
+      "level": 37,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 234
+    },
+    {
+      "level": 38,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 194
+    },
+    {
+      "level": 38,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 202
+    },
+    {
+      "level": 38,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 252
+    },
+    {
+      "level": 38,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 210
+    },
+    {
+      "level": 39,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 196
+    },
+    {
+      "level": 39,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 241
+    },
+    {
+      "level": 39,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 247
+    },
+    {
+      "level": 39,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 247
+    },
+    {
+      "level": 40,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 242
+    },
+    {
+      "level": 40,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 258
+    },
+    {
+      "level": 40,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 216
+    },
+    {
+      "level": 40,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 257
+    },
+    {
+      "level": 41,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 189
+    },
+    {
+      "level": 41,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 199
+    },
+    {
+      "level": 41,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 248
+    },
+    {
+      "level": 41,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 205
+    },
+    {
+      "level": 42,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 232
+    },
+    {
+      "level": 42,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 232
+    },
+    {
+      "level": 42,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 246
+    },
+    {
+      "level": 42,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 243
+    },
+    {
+      "level": 43,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 205
+    },
+    {
+      "level": 43,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 248
+    },
+    {
+      "level": 43,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 207
+    },
+    {
+      "level": 43,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 217
+    },
+    {
+      "level": 44,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 206
+    },
+    {
+      "level": 44,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 211
+    },
+    {
+      "level": 44,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 229
+    },
+    {
+      "level": 44,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 228
+    },
+    {
+      "level": 45,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 243
+    },
+    {
+      "level": 45,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 240
+    },
+    {
+      "level": 45,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 253
+    },
+    {
+      "level": 45,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 240
+    },
+    {
+      "level": 46,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 201
+    },
+    {
+      "level": 46,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 199
+    },
+    {
+      "level": 46,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 244
+    },
+    {
+      "level": 46,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 242
+    },
+    {
+      "level": 47,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 221
+    },
+    {
+      "level": 47,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 231
+    },
+    {
+      "level": 47,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 251
+    },
+    {
+      "level": 47,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 271
+    },
+    {
+      "level": 48,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 207
+    },
+    {
+      "level": 48,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 220
+    },
+    {
+      "level": 48,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 253
+    },
+    {
+      "level": 48,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 248
+    },
+    {
+      "level": 49,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 213
+    },
+    {
+      "level": 49,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 277
+    },
+    {
+      "level": 49,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 272
+    },
+    {
+      "level": 49,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 270
+    },
+    {
+      "level": 50,
+      "difficulty": "easy",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 263
+    },
+    {
+      "level": 50,
+      "difficulty": "normal",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 303
+    },
+    {
+      "level": 50,
+      "difficulty": "hard",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 267
+    },
+    {
+      "level": 50,
+      "difficulty": "expert",
+      "wins": 3,
+      "total": 3,
+      "maxSeconds": 292
+    }
+  ]
+}
