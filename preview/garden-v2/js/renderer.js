@@ -271,7 +271,6 @@ const Renderer = (() => {
 
       Sprites.plant(ctx, p.defId, t, o);
       ctx.filter = 'none';
-      if(z.enraged&&!z.dead){ctx.fillStyle='#ffb74d';ctx.font='bold 20px sans-serif';ctx.fillText('!',-5,-75);}
 
       // 血条
       if (p.hp < p.maxHp && !p.isInstant) {
