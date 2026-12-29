@@ -200,9 +200,11 @@
   toolButton('shovel-tool',()=>{if(game.state===STATE.PLAYING)game.toggleShovel()});
   toolButton('pause-tool',togglePause);
   $('stage').addEventListener('contextmenu',e=>{e.preventDefault();game.selected=null;game.shovelMode=false;input.reset()});
-  // Only disable gesture zoom inside the action surface; menus remain scrollable.
-  for(const name of ['gesturestart','gesturechange','gestureend'])$('stage').addEventListener(name,e=>{if(game.state===STATE.PLAYING)e.preventDefault()},{passive:false});
-  if('ResizeObserver'in window)new ResizeObserver(()=>{input.reset();Renderer.resize()}).observe($('field'));
+  let resizePending=false;
+  function queueResize(){if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;input.reset();Renderer.resize()})}
+  if('ResizeObserver'in window)new ResizeObserver(queueResize).observe($('field'));
+  window.visualViewport?.addEventListener('resize',queueResize);
+  window.addEventListener('orientationchange',queueResize);
 
   /* ---------------- 鍵盤 ---------------- */
   window.addEventListener('keydown', e => {
@@ -243,6 +245,6 @@
   showMenu();
   game.lastFrame = performance.now();
   game.rafId = requestAnimationFrame(t => game.loop(t));
-  window.addEventListener('resize', () => {input.reset();Renderer.resize()});
+  window.addEventListener('resize',queueResize);
 })();
 

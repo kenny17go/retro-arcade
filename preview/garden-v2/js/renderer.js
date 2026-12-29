@@ -11,7 +11,7 @@ const Renderer = (() => {
     canvas = cv;
     ctx = canvas.getContext('2d');
     resize();
-    window.addEventListener('resize', resize);
+    // Resize events are coalesced by main.js so active pointers reset once.
   }
 
   function resize() {
@@ -22,7 +22,10 @@ const Renderer = (() => {
     const availH = Math.max(1, stage.clientHeight - 8);
     const scale = Math.min(availW / CFG.W, availH / fieldH);
     const wide = availW > availH * 1.6;
-    const scaleX = wide ? Math.min(availW / CFG.W, scale * 1.65) : scale;
+    // Short landscape phones may use slightly wider lanes; vertical dimensions
+    // and logical hit coordinates stay identical. Desktop cap is unchanged.
+    const shortLandscape = typeof window.matchMedia === "function" && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches;
+    const scaleX = wide ? Math.min(availW / CFG.W, scale * (shortLandscape ? 1.9 : 1.65)) : scale;
 
     const cssW = Math.floor(CFG.W * scaleX);
     const cssH = Math.floor(fieldH * scale);
@@ -584,7 +587,7 @@ const Renderer = (() => {
 
       drawWaveWarning(game);
       drawIntro(game);
-      Hud.drawField(ctx, game, t);
+      Hud.drawField(ctx, game, t, Renderer.scale);
     }
   }
 

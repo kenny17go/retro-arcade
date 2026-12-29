@@ -316,3 +316,33 @@ kbd {
 /* Alpha.4: keep practice selection accessible and separate from the career selector. */
 .setup .practice-option{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:32px;font-size:14px;color:#dce6ee;cursor:pointer}
 .setup .practice-option input{width:20px;height:20px;accent-color:#eeb859;flex:none}
+
+
+/* Alpha.4.1: scope the viewport lock to the game. Modal controls and guides
+   retain native taps and scrolling; the play surface never scrolls. */
+html.garden-playing,html.garden-playing body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:auto}
+html.garden-playing #app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:100%;max-height:100%;overflow:hidden}
+html.garden-playing #stage,html.garden-playing #stage *:not(.overlay):not(.overlay *){touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html.garden-playing.garden-modal #stage{touch-action:auto}
+html.garden-playing .overlay{touch-action:pan-y;overscroll-behavior:contain}
+#stage{width:100%;min-width:0}
+#play-hud{margin:0 auto;min-width:0}
+#sun-count{flex:none;white-space:nowrap;line-height:1.2}
+#hud-top button{flex:none}
+#seed-bank{min-width:0}
+@media (orientation:portrait){
+  #field{place-items:start center}
+  #stage{gap:4px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #stage{padding:2px;gap:2px}
+  #play-hud{padding:2px;gap:4px;max-width:none}
+  #hud-top{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));grid-template-rows:minmax(20px,1fr) 44px;width:106px;min-width:106px;flex:0 0 106px;min-height:66px;height:auto;gap:2px}
+  #sun-count{grid-column:1/-1;width:auto;min-width:0;font-size:16px;text-align:center;align-self:center}
+  #hud-top button{width:100%;min-width:44px;height:44px;padding:0 1px}
+  #seed-bank{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px}
+  .seed-key{min-height:46px;min-width:44px;padding:1px;align-content:center}
+  .seed-key canvas{width:23px;height:23px}
+  .seed-key span,.seed-key small{font-size:10px}
+  #field{place-items:center}
+}
