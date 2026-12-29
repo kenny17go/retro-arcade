@@ -10,6 +10,7 @@ for(const lv of LEVELS.filter(l=>!l.endless)){
   check(lv.waves.length>2,lv.id+' waves');
   const sig=JSON.stringify(lv.waves.map(w=>w.spawns));check(!signatures.has(sig),'duplicate '+lv.id);signatures.add(sig);
   lv.waves.forEach((w,i)=>{check(i===0||w.at>lv.waves[i-1].at,'time');w.spawns.forEach(z=>check(ZOMBIES[z.id]&&lv.activeRows.includes(z.row),'bad enemy/lane '+lv.id))});
+  lv.blocked.forEach(([c,r])=>check(c>=0&&c<CFG.COLS&&r>=0&&r<CFG.ROWS,'out of bounds terrain '+lv.id));
   lv.activeRows.forEach(r=>check(lv.blocked.filter(x=>x[1]===r).length<6,'no planting space'));
 }
 let g=new Game();g.startLevel(29);g.sun=999;check(g.plantStatus('sunflower',2,1)==='invalid','rock status');check(g.tryPlant(2,1,'sunflower')===false,'rock plant');
