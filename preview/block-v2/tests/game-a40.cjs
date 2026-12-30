@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const store=new Map();const ctx=vm.createContext({console,performance:{now:()=>0},requestAnimationFrame(){},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}});
+for(const f of ['pieces','board','storage','game-a40'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8'),ctx);
+vm.runInContext('this.engine={TetrisGame,SevenBag,createPiece,rotateMatrix,getSRSKickTests,PIECE_NAMES,Board}',ctx);
+const {TetrisGame,SevenBag,createPiece,rotateMatrix,getSRSKickTests,PIECE_NAMES,Board}=ctx.engine;
+const bag=new SevenBag();for(let i=0;i<1000;i++)assert.equal(new Set(Array.from({length:7},()=>bag.nextName())).size,7);
+for(const n of PIECE_NAMES){const p=createPiece(n);let a=p.matrix;for(let i=0;i<4;i++)a=rotateMatrix(a);assert.equal(JSON.stringify(a),JSON.stringify(p.matrix));}
+const canvas={width:300,height:600,getContext:()=>({})};const g=new TetrisGame(canvas,canvas,canvas);g.draw=g.drawAll=g.drawPreviews=()=>{};g.isRunning=true;
+for(const n of ['I','T','J','L','S','Z'])for(let r=0;r<4;r++)for(const d of [-1,1]){g.board.reset();g.currentPiece=createPiece(n);g.currentPiece.rotation=r;for(let j=0;j<r;j++)g.currentPiece.matrix=rotateMatrix(g.currentPiece.matrix);g.currentPiece.x=3;g.currentPiece.y=4;g.rotate(d);assert.equal(g.currentPiece.rotation,(r+d+4)%4);assert(!g.board.collides(g.currentPiece));assert.equal(getSRSKickTests(n,r,(r+d+4)%4).length,5);}
+g.board.reset();g.currentPiece=createPiece('T');g.currentPiece.x=3;g.currentPiece.y=18;g.rotate(1);assert(!g.board.collides(g.currentPiece));assert.equal(g.currentPiece.rotation,1);
+g.board.reset();g.currentPiece=createPiece('T');g.currentPiece.x=3;g.currentPiece.y=8;g.lastActionWasRotation=true;g.lastRotationKickIndex=0;for(const [x,y] of [[3,8],[5,8],[3,10]])g.board.grid[y][x]='x';assert.equal(g.detectTSpin(),'full');g.currentPiece.rotation=2;assert.equal(g.detectTSpin(),'mini');g.lastRotationKickIndex=4;assert.equal(g.detectTSpin(),'full');
+g.score=0;g.level=1;g.lines=0;g.combo=-1;g.backToBack=false;assert.equal(g.applyScoring(4,false).points,800);let s=g.applyScoring(4,false);assert.equal(s.points,1250);assert(s.b2bBonus);g.applyScoring(0,false);assert(g.backToBack);assert.equal(g.applyScoring(1,'mini').points,300);assert.equal(g.applyScoring(1,false).points,150);assert(!g.backToBack);
+g.board.reset();g.currentPiece=createPiece('O');g.currentPiece.x=3;g.currentPiece.y=18;g.lockResetCount=15;g.grounded=true;g.lockTimer=0;let locks=0;g.lockPiece=()=>locks++;g.updateLockDelay(499);assert.equal(locks,0);g.updateLockDelay(1);assert.equal(locks,1);g.move(1);assert.equal(g.lockTimer,500);
+g.mode='ultra';g.modeElapsedMs=119900;g.modeFinished=false;let finished;g.finishMode=x=>finished=x;g.updateModeClock(100);assert.equal(finished,'TIME UP');g.mode='sprint';g.lines=40;g.checkModeGoal();assert.equal(finished,'SPRINT COMPLETE');
+let last=Infinity;for(let i=1;i<=40;i++){g.level=i;assert(g.dropInterval<=last&&g.dropInterval>=70);last=g.dropInterval;}
+console.log('PASS: 1000 seven-bags, 48 bidirectional SRS rotations, floor kick, full/mini T-spin, scoring/combo/B2B, lock budget, mode goals, 40 speed levels');
