@@ -6,7 +6,7 @@ body:not(.home-open) .shell{box-sizing:border-box}
 body[data-pad-size=large] .pad{--pad-w:72px;--pad-h:52px}
 body[data-pad-size=xl] .pad{--pad-w:82px;--pad-h:60px}
 .pad-btn.pressed{background:#405f86!important;border-color:#d2e8ff!important}
-@media (pointer:coarse), (max-width:700px), (max-height:520px) {
+@media (pointer:coarse), (max-width:1000px), (max-height:520px) {
  body:not(.home-open){padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
  body:not(.home-open) .shell{height:calc(100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)));width:100%;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px;align-items:center}
  .retro-nav{justify-content:center;font-size:12px}.foot{gap:4px;flex-wrap:nowrap}.foot .chip{padding:6px 7px;min-height:36px;font-size:12px}
