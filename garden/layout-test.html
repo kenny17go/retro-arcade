@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden V2.0 layout verification</title>
+<style>body{font:14px system-ui;background:#152338;color:#eef;padding:12px}iframe{display:block;border:0;max-width:none}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>Garden V2.0 layout verification</h1><p>Same-origin iframe viewport and synthetic pointer/touch regression; not physical iOS Safari.</p><button id="run">Run browser regression</button><pre id="report">Ready</pre><iframe title="Test viewport" id="frame"></iframe>
+<script>
+'use strict';
+const sizes=[[320,568],[390,700],[430,820],[568,280],[667,320],[844,320],[932,380],[768,1024],[1024,768],[1366,768]];
+const frame=document.getElementById('frame'), output=document.getElementById('report');
+const assert=(v,m)=>{if(!v)throw Error(m)};
+const settle=async(w)=>{await new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,100))};
+function fire(win,el,type,props={}){const ev=new win.Event(type,{bubbles:true,cancelable:true});Object.defineProperty(ev,'touches',{value:props.touches||[]});el.dispatchEvent(ev);return ev.defaultPrevented;}
+function pointer(w,el,type,x,y,id){el.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',button:0,clientX:x,clientY:y}));}
+function inspect(w,d,W,H){
+ const rect=e=>e.getBoundingClientRect(), hud=rect(d.querySelector('#play-hud')), b=rect(d.querySelector('#game')), f=rect(d.querySelector('#field'));
+ const sun=rect(d.querySelector('#sun-count')), tools=[...d.querySelectorAll('#hud-top button')].map(rect), cards=[...d.querySelectorAll('.seed-key')].map(rect);
+ const overlap=(a,b)=>a.left<b.right-.3&&a.right>b.left+.3&&a.top<b.bottom-.3&&a.bottom>b.top+.3;
+ const buttons=[...tools,...cards];
+ assert(cards.length===9,'9 cards expected');
+ for(const r of buttons){assert(r.width>=43.5&&r.height>=43.5,'small target '+JSON.stringify(r));assert(r.left>=-.5&&r.right<=W+.5&&r.top>=-.5&&r.bottom<=H+.5,'clipped target')}
+ assert(buttons.every((r,i)=>buttons.every((q,j)=>i===j||!overlap(r,q))),'button overlap');
+ assert(tools.every(r=>!overlap(sun,r)),'sun/tool overlap');
+ assert(b.width>200&&b.height>100&&b.left>=0&&b.right<=W+.5&&b.top>=hud.bottom-.5&&b.bottom<=H+.5,'board clipped '+JSON.stringify(b));
+ if(H>W){assert(b.top-hud.bottom<=12,'portrait excess gap '+(b.top-hud.bottom));assert(Math.abs(b.width/b.height-972/564)<.04,'portrait proportion');assert(b.width>=W-24,'portrait width')}
+ assert(d.documentElement.scrollWidth<=W+1&&d.documentElement.scrollHeight<=H+1,'document overflows');
+ return {viewport:[W,H],board:[Math.round(b.width),Math.round(b.height)],topGap:Math.round(b.top-hud.bottom),minTarget:Math.round(Math.min(...buttons.map(r=>Math.min(r.width,r.height)))),sunSeparated:true};
+}
+async function run(){
+ const results=[];output.textContent='Running…';document.getElementById('run').disabled=true;
+ try{
+  for(const [W,H] of sizes){
+   frame.width=W;frame.height=H;
+   await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src='./index.html?layout-test='+W+'x'+H});
+   const w=frame.contentWindow,d=w.document;await settle(w);
+   const hud=d.querySelector('#play-hud'),stage=d.querySelector('#stage'),field=d.querySelector('#field'),canvas=d.querySelector('#game');
+   assert(!fire(w,stage,'dblclick'),'menu zoom handler should not consume event');
+   d.querySelector('#practice-mode').click();const sel=d.querySelector('#level-select');sel.value='20';sel.dispatchEvent(new w.Event('change',{bubbles:true}));d.querySelector('#start-game').click();await settle(w);
+   const g=w.__game,rect=()=>canvas.getBoundingClientRect();
+   const result=inspect(w,d,W,H);
+   assert(d.documentElement.classList.contains('garden-playing'),'viewport lock missing');
+   assert(fire(w,field,'touchstart',{touches:[{}]}),'empty area touchstart not cancelled');assert(fire(w,field,'touchend'),'empty area touchend not cancelled');
+   assert(fire(w,canvas,'touchstart',{touches:[{},{}]}),'multi-touch zoom not cancelled');assert(fire(w,stage,'touchmove',{touches:[{}]}),'scroll not blocked');assert(fire(w,stage,'gesturestart'),'gesture not blocked');assert(fire(w,stage,'dblclick'),'double click not blocked');
+   assert(!fire(w,canvas,'touchstart',{touches:[{}]}),'single canvas start wrongly cancelled');
+   const at=(x,y)=>{const b=rect();return [b.x+x*b.width/972,b.y+(y-96)*b.height/564]};
+   const cell=(c,r)=>at(108+(c+.5)*96,96+(r+.5)*100);
+   const card=d.querySelector('[data-plant=sunflower]'),cb=card.getBoundingClientRect(),x=cb.x+cb.width/2,y=cb.y+cb.height/2;
+   pointer(w,card,'pointerdown',x,y,1);pointer(w,card,'pointerup',x,y,1);pointer(w,canvas,'pointerdown',...cell(0,0),2);pointer(w,canvas,'pointerup',...cell(0,0),2);
+   assert(g.grid[0][0]?.defId==='sunflower','coordinate placement');
+   const pea=d.querySelector('[data-plant=peashooter]'),pr=pea.getBoundingClientRect();pointer(w,pea,'pointerdown',pr.x+pr.width/2,pr.y+pr.height/2,3);pointer(w,canvas,'pointermove',...cell(1,0),3);pointer(w,canvas,'pointerup',...cell(1,0),3);
+   assert(g.grid[0][1]?.defId==='peashooter','drag placement');
+   g.spawnSun(300,246,'plant');g.spawnSun(700,246,'plant');
+   const a=at(300,246),b=at(700,246);pointer(w,canvas,'pointerdown',...a,4);pointer(w,canvas,'pointerdown',...b,5);pointer(w,canvas,'pointerup',...a,4);pointer(w,canvas,'pointerup',...b,5);
+   assert(g.stats.sunCollected===50,'multi-point collection '+g.stats.sunCollected);
+   w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));g.spawnSun(300,346,'plant');g.spawnSun(700,346,'plant');pointer(w,canvas,'pointerdown',...at(170,346),6);pointer(w,canvas,'pointermove',...at(800,346),6);pointer(w,canvas,'pointerup',...at(800,346),6);assert(g.stats.sunCollected===100,'sweep');
+   d.querySelector('#pause-tool').click();await settle(w);assert(g.state==='paused','pause');assert(!fire(w,d.querySelector('[data-act=resume]'),'touchend'),'native modal tap intercepted');d.querySelector('[data-act=resume]').click();
+   if(W===390){frame.width=844;frame.height=320;await settle(w);inspect(w,d,844,320);assert(g.grid[0][0]?.defId==='sunflower','rotation lost plant');g.spawnSun(500,346,'plant');pointer(w,canvas,'pointerdown',...at(500,346),7);pointer(w,canvas,'pointerup',...at(500,346),7);assert(g.stats.sunCollected===125,'rotation hit mapping');frame.width=W;frame.height=H;await settle(w);inspect(w,d,W,H);result.rotation='portrait→landscape→portrait';}
+   results.push({...result,input:'tap, drag, multi-touch, sweep, pause, zoom guard passed'});output.textContent=JSON.stringify(results,null,2);
+  }
+  output.textContent='PASS '+results.length+'/'+sizes.length+'\n'+JSON.stringify(results,null,2);
+ }catch(e){output.textContent='FAIL '+results.length+'/'+sizes.length+' '+e.message+'\n'+JSON.stringify(results,null,2);}
+ finally{document.getElementById('run').disabled=false;}
+}
+document.getElementById('run').addEventListener('click',run);
+</script></html>

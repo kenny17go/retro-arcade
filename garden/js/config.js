@@ -2,6 +2,7 @@
    config.js — 全局配置：網格、UI 布局、植物、殭屍、關卡
    =========================================================== */
 
+const GameClock = { ms: 0, reset(){this.ms=0}, advance(dt){this.ms+=dt*1000}, now(){return this.ms} };
 const CFG = {
   COLS: 9,
   ROWS: 5,
@@ -156,95 +157,69 @@ const ZOMBIES = {
 };
 
 /* ---------------- 關卡定义 ---------------- */
+/* Original authored scenarios: each wave explicitly specifies enemy type and lane (1–5). */
 const ALL_PLANTS = ['sunflower','peashooter','wallnut','snowpea','repeater','cherrybomb','jalapeno','potatomine','chomper'];
-
-const LEVELS = [
-  {
-    id: 1, code: '1-1', name: '白天 · 前院',
-    desc: '教學關：用向日葵累積陽光，豌豆射手清理殭屍',
-    plants: ['sunflower','peashooter','wallnut','potatomine'],
-    sunStart: 75, skySun: true,
-    waves: [
-      { at: 22000, types: 'basic*1' },
-      { at: 44000, types: 'basic*2' },
-      { at: 66000, types: 'basic*2,cone*1' },
-      { at: 90000, types: 'basic*2,cone*1', big: true },
-      { at: 116000, types: 'basic*3,cone*1' },
-    ],
-  },
-  {
-    id: 2, code: '1-2', name: '白天 · 強化',
-    desc: '路障殭屍登場，用寒冰射手減速牠們',
-    plants: ['sunflower','peashooter','wallnut','snowpea','potatomine','cherrybomb'],
-    sunStart: 100, skySun: true,
-    waves: [
-      { at: 20000, types: 'basic*2' },
-      { at: 40000, types: 'cone*2,basic*1' },
-      { at: 60000, types: 'cone*2,basic*2' },
-      { at: 82000, types: 'cone*2,basic*2', big: true },
-      { at: 106000, types: 'cone*3,basic*2' },
-      { at: 132000, types: 'cone*2,pole*2,basic*2', big: true },
-    ],
-  },
-  {
-    id: 3, code: '1-3', name: '白天 · 鐵桶來襲',
-    desc: '鐵桶殭屍血量極高，需要雙重火力',
-    plants: ['sunflower','peashooter','wallnut','snowpea','repeater','cherrybomb','jalapeno','potatomine'],
-    sunStart: 125, skySun: true,
-    waves: [
-      { at: 20000, types: 'basic*2,cone*1' },
-      { at: 40000, types: 'cone*3' },
-      { at: 60000, types: 'bucket*1,cone*2' },
-      { at: 82000, types: 'bucket*1,cone*2,basic*2', big: true },
-      { at: 106000, types: 'bucket*1,pole*2,cone*2' },
-      { at: 130000, types: 'bucket*2,cone*2', big: true },
-      { at: 156000, types: 'bucket*2,pole*2,cone*2,basic*2', big: true },
-    ],
-  },
-  {
-    id: 4, code: '1-4', name: '濃霧 · 高難度',
-    desc: '報紙殭屍與鐵門殭屍登場，注意牠們的護具',
-    plants: ALL_PLANTS,
-    sunStart: 200, skySun: true, fog: 0.2,
-    waves: [
-      { at: 20000, types: 'basic*3,cone*1' },
-      { at: 42000, types: 'cone*3,newspaper*1' },
-      { at: 64000, types: 'bucket*1,cone*2,screen*1', big: true },
-      { at: 88000, types: 'football*1,cone*2,basic*1' },
-      { at: 112000, types: 'bucket*2,pole*2,newspaper*2', big: true },
-      { at: 136000, types: 'football*1,bucket*1,dancer*1' },
-      { at: 162000, types: 'screen*2,football*1,pole*1', big: true },
-      { at: 188000, types: 'gargantuar*1,bucket*1', big: true },
-    ],
-  },
-  {
-    id: 51, code: '∞', name: '無盡 · 生存挑戰',
-    desc: '波次無限，難度持續攀升，挑戰最高分',
-    plants: ALL_PLANTS,
-    sunStart: 200, skySun: true,
-    endless: true, waves: [],
-  },
-];
-
-/* Garden career expansion: deterministic wave composition */
-const survivalLevel = LEVELS.pop();
 const worlds = ['陽光庭院','月光花園','荒野防線','迷霧森林','終極花園'];
-const themes = ['前線警戒','快速突襲','重裝部隊','雙重防線','集結攻勢','資源考驗','混合軍團','持久防守','精銳來襲','最終防線'];
-for(let id=5;id<=50;id++){
-  const world=Math.floor((id-1)/10), step=(id-1)%10;
-  const count=8+world+Math.floor(step/4);
-  const waves=Array.from({length:count},(_,i)=>{
-    const n=i+1, types={basic:Math.min(5,2+Math.floor(n/3)),cone:1+Math.floor(n/3)};
-    if(n>=3)types.bucket=1+Math.floor((n+world)/5);
-    if(n>=4)types[step%2?'pole':'newspaper']=1+Math.floor(world/2);
-    if(n>=5)types[step%3?'screen':'dancer']=1+Math.floor(world/3);
-    if(n>=6)types.football=1+Math.floor(world/2);
-    if(n===count)types.gargantuar=1+Math.floor(world/2);
-    return {at:20000+i*(24000-world*1000),types:Object.entries(types).map(([k,v])=>k+'*'+v).join(','),big:n%3===0||n===count};
-  });
-  LEVELS.push({id,code:(world+1)+'-'+(step+1),name:worlds[world]+' · '+themes[step],desc:'第 '+id+' 關：'+themes[step]+'，共 '+count+' 波敵人',plants:ALL_PLANTS,sunStart:200+world*25,skySun:true,fog:world===3?.2+step*.025:0,waves});
-}
-LEVELS.push(survivalLevel);
+const enemyCodes={b:'basic',c:'cone',k:'bucket',p:'pole',n:'newspaper',s:'screen',f:'football',d:'dancer',g:'gargantuar'};
+const authored = [
+// name, tactical advice, starting sun, first wave seconds, spacing seconds, explicit waves, options
+['初芽','先種向日葵，再在來敵路線種射手。',150,28,27,'b2 / b1 / b3 / b2 b3',{rows:[0,1,2],cards:[0,1,2,7]}],
+['三路交會','輪流照顧三條戰線，地雷需要預先埋設。',150,25,24,'b1 / b3 b2 / c1 / b2 c3 / c2 b1 b3',{rows:[0,1,2],cards:[0,1,2,7]}],
+['寒流','寒冰射手能延長攻擊時間。',175,25,24,'b2 b4 / c2 / c4 b3 / c3 c2 / c4 c3 b2',{rows:[1,2,3],cards:[0,1,2,3,7]}],
+['爆裂防線','累積陽光，炸彈可一次清除相鄰路線。',200,26,23,'b1 b4 / c2 b5 / c3 c4 / c2 c3 c4 / k3 b1 b5',{cards:[0,1,2,3,5,7]}],
+['雙發試煉','在重裝敵人路線疊加火力。',200,27,25,'b1 b5 / c3 b2 / k3 / c2 c4 / k1 c5 / k3 c2 c4',{cards:[0,1,2,3,4,5,7]}],
+['跨欄來客','撐竿敵人會跳過第一株，留第二層防守。',225,25,23,'p2 / b1 c4 / p4 p5 / c3 p2 / k2 p1 p4 / p3 c5',{cards:[0,1,2,3,4,5,7]}],
+['怒氣測試','報紙破損後敵人會加速，減速或爆炸較有效。',225,25,22,'b3 n2 / n4 / c1 n5 / n2 n3 / k4 n4 / n1 n5 c3',{cards:[0,1,2,3,4,5,7]}],
+['吞食守衛','大嘴花適合單體重裝敵人，咀嚼時需支援。',275,30,25,'c2 / c4 / p1 c5 / k2 c3 / k4 c5 / k3 p1 c2',{cards:[0,1,2,3,4,5,7,8]}],
+['火線清掃','火爆辣椒可處理集中在同一行的敵群。',300,30,25,'b1 b2 / c3 c3 / p5 / k2 c2 b2 / c4 c4 c4 / k3 c3 p5',{cards:[0,1,2,3,4,5,6,7,8]}],
+['晨光決戰','五路混合攻勢，保留一張緊急清場卡。',275,27,23,'c1 c5 / p2 n4 / k3 c2 / s1 c5 / d4 b2 / f2 k5 / k3 n3 p1'],
+['月下農場','無天空陽光，先建立自己的生產線。',250,36,25,'b2 / b4 / c3 / c2 c4 / k3 b2',{rows:[1,2,3],sky:false}],
+['星光節約','無天空陽光，用地雷節省前期成本。',250,33,24,'b1 b4 / c2 / p5 / c3 p2 / k4 c1',{sky:false}],
+['暗夜快攻','快速敵人由外側突入，優先防守兩翼。',350,35,25,'p1 / b3 p5 / n1 n5 / c2 c4 / k3 p5 / p1 c4',{sky:false}],
+['微光護衛','天空陽光較少，把向日葵藏在防線後。',225,27,24,'c3 / c1 b5 / k2 / n4 p3 / c5 k3 / k1 c4',{sky: [12000,17000]}],
+['夜半集結','舞王會呼叫鄰路援軍，別忽略兩側。',300,30,23,'b1 b5 / d3 / c2 c4 / d2 d4 / k3 n5 / d3 k1',{sky:false}],
+['月影鐵盾','多層火力及一次性植物對付鐵門。',300,32,25,'c1 c3 / s5 / k2 / s3 p4 / k5 s1 / s2 s4',{sky:false}],
+['靜夜伏擊','少量資源下，提前安排地雷及攔截。',275,30,23,'p3 / n2 n4 / c1 c5 / p2 p4 / k3 n3 / s1 c5',{sky:false}],
+['午夜雙線','密集攻擊集中於兩條路線，節省其他路線支出。',250,28,22,'c2 c4 / k2 / p4 p4 / s2 c4 / k4 k4 / f2 n4',{rows:[1,3],sky:[10000,15000]}],
+['流星時刻','稀疏陽光與短波間隔，預留應急資源。',300,30,17,'b3 / c1 c5 / p2 / n4 / k3 / d3 / f5 c1 / s2 p4',{sky:[10000,15000]}],
+['月蝕防守','無天降陽光，最後一波重裝敵人。',350,35,24,'c2 c4 / n1 p5 / s3 / d2 k4 / f5 s1 / g3 c2 c4',{sky:false}],
+['碎石小徑','碎石格不能種植，改在鄰近空格設防。',250,28,24,'b1 b5 / c2 / k3 / p4 c1 / k2 c5 / s4 c3',{rocks:'34 72'}],
+['乾涸水渠','前方石塊限制種植位置，保留後方火力。',275,27,23,'c1 c4 / p2 p5 / n3 / k1 k5 / s2 c4 / f3',{rocks:'51 52 53 54 55'}],
+['折線陣地','錯開防線缺口，不要只依賴同一列植物。',275,27,23,'b2 n4 / k1 / p5 c3 / s4 / k2 k5 / d3 p1',{rocks:'21 32 43 54 65'}],
+['窄口衝鋒','快速敵人沿中央突擊，前後各設一道防線。',325,30,21,'p3 / p3 p2 / n3 / c4 c3 / f3 / p2 p4 / f3 c3',{rocks:'63 73 83'}],
+['偏鋒','上方空地較少，下方部署可救援相鄰敵群。',350,30,25,'c1 p2 / k1 / s2 / n3 c4 / k1 k2 / f1 d3',{rocks:'41 51 61 42 62'}],
+['流沙補給','補給較慢，善用低價地雷、堅果。',300,31,25,'c5 / n1 p4 / k2 / d3 / s5 k4 / f1 k3',{rocks:'33 53 73',sky:[12000,17000]}],
+['鐵甲走廊','重裝敵人由交錯路線出現，集中雙發火力。',300,29,24,'k2 / s4 / k1 c5 / k3 s2 / s4 k5 / f3 k2 s4',{rocks:'62 64 75'}],
+['群舞沙丘','舞王援軍可能由兩側進場，中央防線需多層。',300,28,22,'d2 / d4 / n3 c5 / d3 d3 / k1 d4 / f5 d2',{rocks:'33 43 63'}],
+['巨影初現','巨人會一擊摧毀植物，遠程輸出較重要。',325,30,25,'c1 c5 / k3 / s2 s4 / f1 / g3 / k5 p2 g4',{rocks:'73 74 75'}],
+['荒原合圍','石陣搭配連續混合重裝波次。',400,32,25,'c1 c5 / p2 n4 / s3 / k1 k5 / d2 d4 / f2 c4 / g3 s1 p5',{rocks:'32 43 54 75 71'}],
+['薄霧邊界','遠處敵人較模糊，仍可辨認輪廓。',325,32,25,'b2 c4 / n3 / p1 p5 / c2 / d4 c3 / s3 p5',{fog:.24}],
+['霧中突襲','高速敵人進場時先減速，避免貼近防線。',300,26,19,'p1 p5 / n2 / c3 / f4 / p2 p4 / n1 n5 / k3 f2',{fog:.32}],
+['樹根障礙','樹根阻止種植，留出路線火力空間。',350,32,25,'c2 c4 / k3 / d2 / s5 / p1 k4 / g3 c2',{fog:.3,rocks:'33 43 52 64'}],
+['隱約鼓聲','舞王援軍出現前，先把中央三路佈好。',300,30,23,'d3 / c1 c5 / d2 d4 / k3 / d3 n3 / f2 d4',{fog:.4}],
+['迷霧節約','天空陽光較少，厚霧下更需要穩定經濟。',375,35,26,'c2 / n4 / p1 p5 / k3 / s2 d4 / f5 c1',{fog:.38,sky:[12000,17000]}],
+['雙翼陰影','重裝從上下兩翼來，中央也有報紙突擊。',325,28,22,'k1 k5 / n3 / p1 p5 / s1 s5 / d3 / f1 f5 n3',{fog:.4}],
+['隱林重甲','先判斷哪條路需要額外火力，保持機動。',325,30,23,'s2 / k4 / f1 / k3 s5 / f4 s2 / g3 k1',{fog:.45,rocks:'61 63 65'}],
+['霧夜','沒有天空陽光，保護生產植物。',350,35,25,'c1 c5 / p2 / d3 / s4 / k2 f5 / g3 n1',{fog:.35,sky:false}],
+['森林裂隙','多處障礙加上密集波次，善用整行攻擊。',350,29,19,'c3 c3 / p2 / s4 / n5 n1 / d3 / f2 / k4 k4 / g3 p5',{fog:.42,rocks:'42 53 64 75'}],
+['深林守門','混合敵人與巨人從多路推進。',375,30,22,'c1 c5 / d3 / s2 k4 / f1 p5 / k3 d4 / g2 / g4 f3',{fog:.46,rocks:'52 54 73'}],
+['終章序曲','五路均需火力，依敵人類型調整配置。',375,32,25,'c1 c5 / p2 n4 / k3 s1 / d4 / f2 k5 / g3 p1'],
+['鐵壁連陣','多組重裝接續出現，避免把炸彈同時用光。',350,30,22,'s1 k5 / k2 s4 / f3 / k1 k5 / s2 s4 / g3 k3 / f1 f5'],
+['裂地三線','障礙壓縮種植空間，中央三路最危險。',400,32,23,'p2 p4 / k3 / d3 / s2 s4 / f3 / g2 g4 / k3 p1 p5',{rocks:'42 43 44 62 64 73'}],
+['急襲接力','短間隔的快攻，冷卻管理比單次爆發更重要。',400,30,18,'p1 p5 / n3 / p2 p4 / f1 / n5 / f4 / d3 / f2 p5 / g3'],
+['暗星能源','無天空陽光的終章考驗，先建立經濟再升級。',400,35,24,'c1 c5 / k3 / d2 / s4 / f1 k5 / g3 / f2 s4',{sky:false}],
+['狂舞軍團','舞王相互呼應，援軍威脅鄰路。',350,30,21,'d2 d4 / n3 / d1 d5 / k3 / d3 d3 / f2 f4 / g3 d1'],
+['巨人走廊','巨人輪番登場，爆炸可削弱但不一定秒殺。',375,32,25,'k1 k5 / f2 f4 / g3 / s1 s5 / g2 / g4 k3 / g1 g5'],
+['斷裂終線','石陣與高壓重裝波次，保留種植空間。',400,31,22,'c1 c5 / d3 / s2 k4 / f1 f5 / g3 / g2 k4 / g4 p2',{rocks:'31 42 53 64 75 71'}],
+['黎明前夕','薄霧、低補給、快速與重裝交替。',400,32,21,'p1 p5 / n2 n4 / d3 / s1 s5 / f2 / g4 / g2 k3 / f5 g3',{fog:.32,sky:[10000,15000]}],
+['最後花園','五路綜合決戰，逐波調整火力、經濟與清場。',475,35,24,'c1 c5 / p2 n4 / k3 s5 / d2 d4 / f1 f5 / g3 k2 / g1 g5 / f2 g3 f4',{rocks:'42 64 73'}],
+];
+const LEVELS = authored.map(([name,desc,sunStart,first,spacing,script,o={}],i)=>{
+  const rows=o.rows||[0,1,2,3,4];
+  const waves=script.split(' / ').map((group,n,all)=>({at:(first+n*spacing)*1000,big:n===all.length-1||n%4===3,spawns:group.split(' ').map(token=>({id:enemyCodes[token[0]],row:Number(token[1])-1}))}));
+  return {id:i+1,code:(Math.floor(i/10)+1)+'-'+(i%10+1),name:worlds[Math.floor(i/10)]+' · '+name,desc:desc+'（'+waves.length+' 波'+(i<3?'，首波第 '+(waves[0].spawns[0].row+1)+' 路':'')+'）',sunStart,plants:o.cards?o.cards.map(n=>ALL_PLANTS[n]):ALL_PLANTS,activeRows:rows,blocked:(o.rocks||'').split(' ').filter(Boolean).map(t=>[Number(t[0])-1,Number(t[1])-1]),skySun:o.sky!==false,skyRange:Array.isArray(o.sky)?o.sky:null,fog:o.fog||0,waves};
+});
+LEVELS.push({id:51,code:'∞',name:'無盡 · 生存挑戰',desc:'波次無限，難度持續攀升，挑戰最高分',plants:ALL_PLANTS,sunStart:200,skySun:true,endless:true,waves:[]});
 
 /* 無盡模式波次生成器 */
 function endlessWave(n) {
@@ -290,3 +265,4 @@ function parseTypes(expr) {
   });
   return out;
 }
+

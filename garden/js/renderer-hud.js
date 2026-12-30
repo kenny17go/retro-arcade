@@ -75,7 +75,7 @@ const Hud = (() => {
 
   /* ---------------- 种子卡 ---------------- */
   function seedPacket(ctx, game, r, def, t) {
-    const now = performance.now();
+    const now = GameClock.now();
     const cdLeft = Math.max(0, (game.cooldowns[def.id] || 0) - now);
     const cdRatio = def.cd > 0 ? Math.min(1, cdLeft / def.cd) : 0;
     const afford = game.sun >= def.cost;
@@ -217,7 +217,7 @@ const Hud = (() => {
   }
 
   /* ---------------- 底部进度条 ---------------- */
-  function progress(ctx, game, t) {
+  function progress(ctx, game, t, fontSize=13) {
     const b = UI.progress;
     const L = game.level;
     if (!L) return;
@@ -299,27 +299,27 @@ const Hud = (() => {
 
     // 文字
     ctx.save();
-    ctx.font = 'bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.font = 'bold '+fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,12,4,.9)';
     const label = L.endless ? `第 ${game.endlessN} 波` : `波次 ${cur}/${total}`;
-    ctx.strokeText(label, b.x - 14, b.y + b.h / 2);
+    ctx.strokeText(label, b.x - 14, b.y + b.h / 2, b.x - 24);
     ctx.fillStyle = '#ffe082';
-    ctx.fillText(label, b.x - 14, b.y + b.h / 2);
+    ctx.fillText(label, b.x - 14, b.y + b.h / 2, b.x - 24);
     ctx.restore();
   }
 
   /* ---------------- 關卡名 ---------------- */
-  function levelTag(ctx, game) {
+  function levelTag(ctx, game, fontSize=14, y=UI.progress.y-14) {
     if (!game.level) return;
     ctx.save();
-    ctx.font = 'bold 14px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.font = 'bold '+fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,12,4,.9)';
     const txt = `${game.level.code}  ${game.level.name}`;
-    ctx.strokeText(txt, UI.progress.x, UI.progress.y - 14);
+    ctx.strokeText(txt, UI.progress.x, y, CFG.W-UI.progress.x-12);
     ctx.fillStyle = '#ffe082';
-    ctx.fillText(txt, UI.progress.x, UI.progress.y - 14);
+    ctx.fillText(txt, UI.progress.x, y, CFG.W-UI.progress.x-12);
     ctx.restore();
   }
 
@@ -339,5 +339,6 @@ const Hud = (() => {
     levelTag(ctx, game);
   }
 
-  return { draw, woodPanel };
+  return { draw, woodPanel, drawField(ctx,game,t,scale=1){const size=Math.min(28,Math.max(14,12/Math.max(.1,scale)));progress(ctx,game,t,size);levelTag(ctx,game,size,size>18?CFG.H-13:UI.progress.y-14);} };
 })();
+

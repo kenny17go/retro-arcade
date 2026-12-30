@@ -40,7 +40,7 @@ class Plant {
     this.hp = this.def.hp;
     this.dead = false;
 
-    const now = performance.now();
+    const now = GameClock.now();
     this.plantedAt = now;
 
     // 攻击计时
@@ -74,7 +74,7 @@ class Plant {
   get isChomper()  { return this.def.tags.includes('chomper'); }
 
   update(dt, game) {
-    const now = performance.now();
+    const now = GameClock.now();
     this.scale = Math.min(1, this.scale + dt * 5);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * 4);
 
@@ -162,22 +162,24 @@ class Zombie {
     this.helmetHp = this.def.helmet ? this.maxHp * 0.5 : 0;
     this.dying = 0;                  // 死亡动画进度
     this.smashCooldown = 0;
+    this.summoned=false; this.enraged=false;
   }
 
-  get isSlowed() { return performance.now() < this.slowUntil; }
+  get isSlowed() { return GameClock.now() < this.slowUntil; }
 
   applySlow(ms = 4000) {
-    this.slowUntil = Math.max(this.slowUntil, performance.now() + ms);
+    this.slowUntil = Math.max(this.slowUntil, GameClock.now() + ms);
   }
 
   update(dt, game) {
-    const now = performance.now();
+    const now = GameClock.now();
 
     if (this.dead) { this.dying = Math.min(1, this.dying + dt * 2.6); return; }
 
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * 4);
     this.frozen = this.isSlowed ? Math.min(1, this.frozen + dt * 4) : Math.max(0, this.frozen - dt * 2);
 
+    if(this.def.summon && !this.summoned && this.x<CFG.W-145){this.summoned=true;game.summonBackup(this);}
     // 撑杆跳
     if (this.vaulting) {
       this.vaultT += dt;
@@ -240,6 +242,7 @@ class Zombie {
   damage(amount) {
     if (this.dead) return;
     this.hp -= amount;
+    if(this.def.enrage && !this.enraged && this.hp>0 && this.hp<=this.maxHp*.5){this.enraged=true;this.speed*=this.def.enrage;this.armLost=true;}
     this.hurtFlash = 1;
     if (this.helmetHp > 0) {
       this.helmetHp -= amount;
@@ -315,7 +318,7 @@ class Sun {
   }
 
   update(dt, game) {
-    const now = performance.now();
+    const now = GameClock.now();
     this.age += dt;
 
     if (this.collected) {
@@ -384,3 +387,4 @@ class FloatText {
     if (this.life <= 0) this.dead = true;
   }
 }
+

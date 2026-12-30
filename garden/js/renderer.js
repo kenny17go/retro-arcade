@@ -4,34 +4,40 @@
 
 const Renderer = (() => {
   let canvas, ctx;
-  let dpr = 1;
+  let dpr = 1, background=null, backgroundKey="", dirty=true;
+  const top=CFG.TOP_OFFSET, fieldH=CFG.H-top;
 
   function init(cv) {
     canvas = cv;
     ctx = canvas.getContext('2d');
     resize();
-    window.addEventListener('resize', resize);
+    // Resize events are coalesced by main.js so active pointers reset once.
   }
 
   function resize() {
     if (!canvas) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const stage = document.getElementById('stage');
+    const stage = document.getElementById('field');
     const availW = Math.max(1, stage.clientWidth - 8);
     const availH = Math.max(1, stage.clientHeight - 8);
-    const scale = Math.min(availW / CFG.W, availH / CFG.H);
+    const scale = Math.min(availW / CFG.W, availH / fieldH);
     const wide = availW > availH * 1.6;
-    const scaleX = wide ? Math.min(availW / CFG.W, scale * 1.65) : scale;
+    // Short landscape phones may use slightly wider lanes; vertical dimensions
+    // and logical hit coordinates stay identical. Desktop cap is unchanged.
+    const shortLandscape = typeof window.matchMedia === "function" && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches;
+    const scaleX = wide ? Math.min(availW / CFG.W, scale * (shortLandscape ? 1.9 : 1.65)) : scale;
 
     const cssW = Math.floor(CFG.W * scaleX);
-    const cssH = Math.floor(CFG.H * scale);
+    const cssH = Math.floor(fieldH * scale);
     canvas.style.width = cssW + 'px';
     canvas.style.height = cssH + 'px';
     canvas.width = Math.floor(cssW * dpr);
     canvas.height = Math.floor(cssH * dpr);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(canvas.width / CFG.W, canvas.height / CFG.H);
+    ctx.scale(canvas.width / CFG.W, canvas.height / fieldH);
+    ctx.translate(0,-top);
+    dirty=true;
     Renderer.scale = scale;
   }
 
@@ -75,6 +81,14 @@ const Renderer = (() => {
         ctx.fillStyle = (r + c) % 2 === 0 ? pal[0] : pal[1];
         ctx.fillRect(x, y, CELL_W, CELL_H);
       }
+    }
+    for(let r=0;r<ROWS;r++)if(game.level?.activeRows&&!game.level.activeRows.includes(r)){
+      ctx.fillStyle='#354840';ctx.fillRect(HUD_W,lawnY+r*CELL_H,COLS*CELL_W,CELL_H);
+      ctx.fillStyle='#aab8a5';ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('封閉區域',HUD_W+COLS*CELL_W/2,lawnY+r*CELL_H+55);
+    }
+    for(const [c,r] of game.level?.blocked||[]){
+      const x=HUD_W+c*CELL_W,y=lawnY+r*CELL_H;ctx.fillStyle='#605c4c';ctx.fillRect(x+4,y+4,CELL_W-8,CELL_H-8);
+      ctx.fillStyle='#b7b19b';ctx.beginPath();ctx.moveTo(x+14,y+70);ctx.lineTo(x+24,y+32);ctx.lineTo(x+63,y+18);ctx.lineTo(x+83,y+63);ctx.closePath();ctx.fill();
     }
     // 右侧延伸（殭屍出场区）
     for (let r = 0; r < ROWS; r++) {
@@ -187,7 +201,7 @@ const Renderer = (() => {
     let ok = true;
     if (game.shovelMode) ok = !!occupied;
     else if (!game.selected) return;
-    else ok = !occupied && game.sun >= PLANTS[game.selected].cost;
+    else ok = game.plantStatus(game.selected,col,row)==="ready";
 
     ctx.save();
     ctx.globalAlpha = .42;
@@ -203,7 +217,7 @@ const Renderer = (() => {
       ctx.save();
       const center=plantOffset(game.selected);
       ctx.translate(x + CFG.CELL_W / 2 + center.x, y + CFG.CELL_H / 2 + center.y);
-      Sprites.plant(ctx, game.selected, performance.now() / 1000, {});
+      Sprites.plant(ctx, game.selected, GameClock.now() / 1000, {});
       ctx.restore();
     }
     ctx.restore();
@@ -223,7 +237,7 @@ const Renderer = (() => {
     return plantCenters[id];
   }
   function drawPlants(game) {
-    const t = performance.now() / 1000;
+    const t = GameClock.now() / 1000;
     for (const p of game.plants) {
       const s = easeOutBack(p.scale);
       const bob = Math.sin(t * 2.4 + p.bob) * (p.isProducer ? 1.6 : .9);
@@ -248,10 +262,10 @@ const Renderer = (() => {
       }
 
       const o = { seed: p.bob, damage: p.isBlocker ? 1 - p.hp / p.maxHp : 0 };
-      if (p.isMine) { o.armed = p.armed; o.armRatio = 1 - Math.max(0, p.armedAt - performance.now()) / (p.def.armTime || 1); }
-      if (p.isChomper) o.chewing = p.chewingUntil > performance.now();
+      if (p.isMine) { o.armed = p.armed; o.armRatio = 1 - Math.max(0, p.armedAt - GameClock.now()) / (p.def.armTime || 1); }
+      if (p.isChomper) o.chewing = p.chewingUntil > GameClock.now();
       if (p.isShooter) {
-        const since = performance.now() - p.lastShot;
+        const since = GameClock.now() - p.lastShot;
         o.recoil = since < 140 ? 1 - since / 140 : 0;
       }
       if (p.isInstant) {
@@ -289,11 +303,12 @@ const Renderer = (() => {
     return zombieCenters[id];
   }
   function drawZombies(game) {
-    const t = performance.now() / 1000;
+    const t = GameClock.now() / 1000;
     const list = [...game.zombies].sort((a, b) => a.y - b.y);
     for (const z of list) {
       ctx.save();
       ctx.translate(z.x, z.y - 6 + zombieCenter(z.defId));
+      if(game.level.fog && z.x>CFG.W*.58)ctx.globalAlpha=1-game.level.fog*Math.min(1,(z.x-CFG.W*.58)/(CFG.W*.35));
 
       // 地面阴影
       ctx.save();
@@ -323,6 +338,7 @@ const Renderer = (() => {
       if (z.dead) ZombieArt.drawDying(ctx, z.defId, t, o);
       else ZombieArt.draw(ctx, z.defId, t, o);
       ctx.filter = 'none';
+      if(z.enraged&&!z.dead){ctx.fillStyle='#ffb74d';ctx.font='bold 20px sans-serif';ctx.fillText('!',-5,-75);}
 
       // 血条
       if (!z.dead && z.hp < z.maxHp) {
@@ -387,7 +403,7 @@ const Renderer = (() => {
 
   /* ---------------- 陽光 ---------------- */
   function drawSuns(game) {
-    const t = performance.now() / 1000;
+    const t = GameClock.now() / 1000;
     for (const s of game.suns) {
       ctx.save();
       ctx.translate(s.x, s.y);
@@ -405,7 +421,7 @@ const Renderer = (() => {
 
   /* ---------------- 小推车 ---------------- */
   function drawMowers(game) {
-    const t = performance.now() / 1000;
+    const t = GameClock.now() / 1000;
     for (const m of game.mowers) {
       if (m.used && !m.active) continue;
       const y = Grid.cellCY(m.row) + 22;
@@ -457,7 +473,7 @@ const Renderer = (() => {
 
   /* ---------------- 爆炸 ---------------- */
   function drawExplosions(game) {
-    const now = performance.now();
+    const now = GameClock.now();
     for (const e of game.explosions) {
       const t = (now - e.start) / e.duration;
       if (t < 0 || t > 1) continue;
@@ -489,9 +505,9 @@ const Renderer = (() => {
 
   /* ---------------- 波次预警 ---------------- */
   function drawWaveWarning(game) {
-    if (!game.waveWarnUntil || performance.now() > game.waveWarnUntil) return;
-    const left = game.waveWarnUntil - performance.now();
-    const alpha = Math.min(1, left / 400) * Math.abs(Math.sin(performance.now() / 190)) * .9;
+    if (!game.waveWarnUntil || GameClock.now() > game.waveWarnUntil) return;
+    const left = game.waveWarnUntil - GameClock.now();
+    const alpha = Math.min(1, left / 400) * Math.abs(Math.sin(GameClock.now() / 190)) * .9;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.font = 'bold 42px "PingFang SC","Microsoft YaHei",sans-serif';
@@ -512,7 +528,7 @@ const Renderer = (() => {
 
   /* ---------------- 關卡開场 ---------------- */
   function drawIntro(game) {
-    const el = game.introUntil - performance.now();
+    const el = game.introUntil - GameClock.now();
     if (!game.introUntil || el <= 0) return;
     const total = game.introDuration || 2600;
     const k = 1 - el / total;
@@ -544,9 +560,16 @@ const Renderer = (() => {
 
   /* ---------------- 主绘制 ---------------- */
   function draw(game) {
-    const t = performance.now() / 1000;
+    const t = GameClock.now() / 1000;
     ctx.clearRect(0, 0, CFG.W, CFG.H);
-    drawBackground(game);
+    const key=[game.level?.id||0,canvas.width,canvas.height].join(':');
+    if(!background||key!==backgroundKey){
+      background=document.createElement('canvas');background.width=canvas.width;background.height=canvas.height;
+      const saved=ctx;ctx=background.getContext('2d');
+      ctx.scale(canvas.width/CFG.W,canvas.height/fieldH);ctx.translate(0,-top);
+      drawBackground(game);ctx=saved;backgroundKey=key;
+    }
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(background,0,0);ctx.restore();dirty=false;
     if (game.level && game.state !== 'menu') {
       // 震屏只作用于游戏世界，HUD 保持稳定
       const off = game.shakeOffset || { x: 0, y: 0 };
@@ -564,7 +587,7 @@ const Renderer = (() => {
 
       drawWaveWarning(game);
       drawIntro(game);
-      Hud.draw(ctx, game, t);
+      Hud.drawField(ctx, game, t, Renderer.scale);
     }
   }
 
@@ -575,5 +598,6 @@ const Renderer = (() => {
   }
   function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
 
-  return { init, resize, draw, get ctx() { return ctx; }, get canvas() { return canvas; } };
+  return { init, resize, draw, get dirty(){return dirty}, get ctx() { return ctx; }, get canvas() { return canvas; } };
 })();
+

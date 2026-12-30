@@ -64,7 +64,10 @@ class Game {
 
   /* ================= 關卡启动 ================= */
   startLevel(idx) {
+    GameClock.reset();
     this.levelIndex = idx;
+    this.hover = null;
+    this.pendingRemovals = [];
     this.level = LEVELS[idx];
     this.diff = ({easy:{sun:50,hp:.8,speed:.9},normal:{sun:0,hp:1,speed:1},hard:{sun:0,hp:1.2,speed:1.05},expert:{sun:0,hp:1.45,speed:1.1}})[this.difficulty] || {sun:0,hp:1,speed:1};
 
@@ -77,7 +80,7 @@ class Game {
     this.texts = [];
     this.explosions = [];
     this.mowers = Array.from({ length: CFG.ROWS }, (_, row) => ({
-      row, x: CFG.HUD_W - 26, used: false, active: false, spin: 0,
+      row, x: CFG.HUD_W - 26, used: !!this.level.activeRows && !this.level.activeRows.includes(row), active: false, spin: 0,
     }));
 
     this.sun = (this.level.sunStart ?? CFG.SUN_START) + this.diff.sun;
@@ -90,19 +93,19 @@ class Game {
     this.gameTime = 0;
     this.stats = { killed: 0, planted: 0, sunCollected: 0, score: 0, waves: 0, leaked: 0 };
     this.waveWarnUntil = 0;
-    this.skySunTimer = performance.now() + 3500;
+    this.skySunTimer = GameClock.now() + 3500;
     this.shakeUntil = 0;
 
     // 首個波次時間
     if (this.level.endless) {
-      this.nextWaveAt = performance.now() + 10000;
+      this.nextWaveAt = GameClock.now() + 10000;
     } else {
-      this.nextWaveAt = performance.now() + (this.level.waves[0]?.at ?? 12000);
+      this.nextWaveAt = GameClock.now() + (this.level.waves[0]?.at ?? 12000);
     }
 
     this.state = STATE.PLAYING;
     this.lastFrame = performance.now();
-    this.introUntil = this.lastFrame + this.introDuration;
+    this.introUntil = GameClock.now() + this.introDuration;
     this.sunBump = 0;
     this.onStateChange();
   }
@@ -117,16 +120,22 @@ class Game {
     if (dt <= 0) return;
 
     if (this.state === STATE.PLAYING) {
-      this.update(dt, now);
+      GameClock.advance(dt);
+      this.update(dt, GameClock.now());
     } else if (this.state === STATE.PAUSED) {
       // 暫停時只更新粒子淡出
     }
     Sound.music(this.state === STATE.PLAYING);
-    Renderer.draw(this);
+    if(this.state === STATE.PLAYING || this._drawState !== this.state || Renderer.dirty){
+      Renderer.draw(this); this._drawState=this.state;
+    }
+    if(this.onFrame) this.onFrame();
   }
 
   update(dt, now) {
     this.gameTime += dt;
+    for(const r of this.pendingRemovals ?? []) if(now >= r.at && !r.p.dead) this.removePlant(r.p);
+    this.pendingRemovals = (this.pendingRemovals ?? []).filter(r=>now < r.at && !r.p.dead);
 
     this.updateWaves(now);
     this.updateMowers(dt);
@@ -227,7 +236,7 @@ class Game {
     const wave = waves[this.waveIndex];
     if (now >= this.nextWaveAt) {
       if (wave.big) this.warnWave();
-      this.spawnWave(wave.types);
+      this.spawnWave(wave.types, wave.spawns);
       this.stats.waves++;
       this.waveIndex++;
       if (this.waveIndex < waves.length) {
@@ -240,20 +249,30 @@ class Game {
   }
 
   warnWave() {
-    this.waveWarnUntil = performance.now() + 2600;
+    this.waveWarnUntil = GameClock.now() + 2600;
     Sound.waveWarn();
   }
 
-  spawnWave(typesExpr) {
-    const types = parseTypes(typesExpr);
-    types.forEach((id, i) => {
-      const row = Math.floor(Math.random() * CFG.ROWS);
-      const z = new Zombie(id, row, i * 26 + Math.random() * 30);
-      z.maxHp = z.hp = Math.round(z.maxHp * this.diff.hp);
-      z.helmetHp *= this.diff.hp;
-      z.speed *= this.diff.speed;
-      this.zombies.push(z);
-    });
+  spawnEnemy(id,row,offset=0,x=null) {
+    const z = new Zombie(id,row,offset);
+    z.maxHp = z.hp = Math.round(z.maxHp * this.diff.hp);
+    z.helmetHp *= this.diff.hp;
+    z.speed *= this.diff.speed;
+    if(x!==null)z.x=x;
+    this.zombies.push(z);
+    return z;
+  }
+  spawnWave(typesExpr,spawns) {
+    const rows=this.level.activeRows||[0,1,2,3,4];
+    const plan=spawns||parseTypes(typesExpr).map(id=>({id,row:rows[Math.floor(Math.random()*rows.length)]}));
+    plan.forEach((z,i)=>this.spawnEnemy(z.id,z.row,i*26+Math.random()*30));
+  }
+  summonBackup(z) {
+    const rows=this.level.activeRows||[0,1,2,3,4];
+    for(const row of [z.row-1,z.row+1])if(rows.includes(row))this.spawnEnemy('basic',row,0,Math.min(CFG.W+15,z.x+55));
+  }
+  isPlantable(col,row){
+    return (!this.level.activeRows||this.level.activeRows.includes(row))&&!(this.level.blocked||[]).some(([c,r])=>c===col&&r===row);
   }
 
   checkWin() {
@@ -268,13 +287,13 @@ class Game {
   /* ---------------- 自動收集陽光 ---------------- */
   setAutoCollect(on) {
     this.autoCollect = !!on;
-    try { localStorage.setItem('pvz-web-autocollect', this.autoCollect ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('garden-v2-release-autocollect', this.autoCollect ? '1' : '0'); } catch (e) {}
     return this.autoCollect;
   }
 
   static loadAutoCollect() {
     try {
-      const v = localStorage.getItem('pvz-web-autocollect');
+      const v = localStorage.getItem('garden-v2-release-autocollect') ?? localStorage.getItem('garden-v2-preview-autocollect') ?? localStorage.getItem('pvz-web-autocollect');
       return v === null ? false : v === '1';   // 預設關閉
     } catch (e) { return false; }
   }
@@ -293,7 +312,8 @@ class Game {
   updateSkySun(now) {
     if (!this.level.skySun) return;
     if (now < this.skySunTimer) return;
-    this.skySunTimer = now + CFG.SKY_SUN_MIN + Math.random() * (CFG.SKY_SUN_MAX - CFG.SKY_SUN_MIN);
+    const [min,max]=this.level.skyRange||[CFG.SKY_SUN_MIN,CFG.SKY_SUN_MAX];
+    this.skySunTimer = now + min + Math.random() * (max-min);
 
     const x = CFG.HUD_W + 40 + Math.random() * (CFG.COLS * CFG.CELL_W - 80);
     const targetY = CFG.TOP_OFFSET + 20 + Math.random() * (CFG.ROWS * CFG.CELL_H - 60);
@@ -312,16 +332,18 @@ class Game {
   }
 
   collectSun(s) {
+    if(s.collected || s.dead || this.state !== STATE.PLAYING) return false;
     s.collected = true;
     this.sun = Math.min(CFG.SUNBANK_MAX, this.sun + s.value);
     this.stats.sunCollected += s.value;
     this.stats.score += 2;
     Sound.sunCollect();
     this.bumpSunBox();
+    return true;
   }
 
   bumpSunBox() {
-    this.sunBump = performance.now();   // 由畫布 HUD 读取做缩放动畫
+    this.sunBump = GameClock.now();   // 由畫布 HUD 读取做缩放动畫
   }
 
   /* ================= 種植 / 铲除 ================= */
@@ -337,21 +359,32 @@ class Game {
     return best;
   }
 
-  tryPlant(col, row) {
-    if (this.state !== STATE.PLAYING) return;
-    const def = PLANTS[this.selected];
-    if (!def) return;
+  plantStatus(id,col,row) {
+    const def=PLANTS[id];
+    if(!def || !this.level?.plants.includes(id) || !this.grid[row] || col<0 || col>=CFG.COLS) return "invalid";
+    if(!this.isPlantable(col,row)) return "invalid";
+    if(this.grid[row][col]) return "occupied";
+    if(this.sun<def.cost) return "sun";
+    if((this.cooldowns[id]||0)>GameClock.now()) return "cooldown";
+    return "ready";
+  }
 
+  tryPlant(col, row, id=this.selected) {
+    if (this.state !== STATE.PLAYING) return;
+    const def = PLANTS[id];
+    if (!def || !this.level?.plants.includes(id) || !this.grid[row] || col<0 || col>=CFG.COLS) return false;
+
+    if (!this.isPlantable(col,row)) { this.toast('此格無法種植'); return false; }
     if (this.grid[row][col]) { this.toast('這裡已經有植物了'); Sound.error(); return; }
     if (this.sun < def.cost) { this.toast('陽光不足'); Sound.error(); return; }
-    const cdLeft = (this.cooldowns[def.id] || 0) - performance.now();
+    const cdLeft = (this.cooldowns[def.id] || 0) - GameClock.now();
     if (cdLeft > 0) { this.toast('此植物冷卻中'); Sound.error(); return; }
 
     const p = new Plant(def.id, col, row);
     this.plants.push(p);
     this.grid[row][col] = p;
     this.sun -= def.cost;
-    this.cooldowns[def.id] = performance.now() + def.cd;
+    this.cooldowns[def.id] = GameClock.now() + def.cd;
     this.stats.planted++;
     Sound.plant();
     this.puff(p.x, p.y + 24, '#8d6e63', 6);
@@ -360,17 +393,20 @@ class Game {
     if (p.isInstant) this.triggerInstant(p);
 
     // 選中态保留（方便连续種植），但若陽光不够则取消
-    if (this.sun < def.cost) this.selected = null;
+    if (this.selected===id && this.sun < def.cost) this.selected = null;
     this.syncUI();
+    return true;
   }
 
   tryShovel(col, row) {
+    if(this.state!==STATE.PLAYING || !this.grid[row] || col<0 || col>=CFG.COLS) return false;
     const p = this.grid[row][col];
     if (!p) { this.toast('這裡沒有植物'); Sound.error(); return; }
     this.removePlant(p);
     this.shovelMode = false;
     this.toast('已移除植物');
     Sound.shovel();
+    return true;
   }
 
   removePlant(p) {
@@ -382,7 +418,7 @@ class Game {
 
   /* ================= 一次性植物 ================= */
   triggerInstant(p) {
-    const now = performance.now();
+    const now = GameClock.now();
     if (p.def.tags.includes('explode')) {
       const r = p.def.blastRadius * CFG.CELL_W;
       this.explosions.push({ type: 'circle', x: p.x, y: p.y, radius: r, start: now, duration: 620 });
@@ -395,7 +431,7 @@ class Game {
       });
       this.shake(500, 12);
       Sound.explode();
-      setTimeout(() => this.removePlant(p), 60);
+      this.pendingRemovals.push({p, at:GameClock.now()+60});
     } else if (p.def.tags.includes('laneBurn')) {
       this.explosions.push({
         type: 'lane', y: Grid.cellCY(p.row), start: now, duration: 900,
@@ -406,7 +442,7 @@ class Game {
       });
       this.shake(420, 8);
       Sound.explode();
-      setTimeout(() => this.removePlant(p), 60);
+      this.pendingRemovals.push({p, at:GameClock.now()+60});
     }
   }
 
@@ -442,7 +478,7 @@ class Game {
   /* ================= 大嘴花 ================= */
   doChomp(plant, zombie) {
     zombie.damage(999999);
-    plant.chewingUntil = performance.now() + plant.def.chewTime;
+    plant.chewingUntil = GameClock.now() + plant.def.chewTime;
     this.showText(plant.x, plant.y - 34, '😋', '#aed581', 22);
     this.puff(plant.x, plant.y, '#c5e1a5', 8);
     Sound.chomp();
@@ -482,7 +518,7 @@ class Game {
   }
 
   shake(duration, magnitude) {
-    this.shakeUntil = performance.now() + duration;
+    this.shakeUntil = GameClock.now() + duration;
     this.shakeMag = magnitude;
   }
 
@@ -502,7 +538,7 @@ class Game {
 
     const score = this.stats.score + (win ? 200 + this.level.id * 100 : 0);
     this.stats.score = score;
-    this.saveProgress(win, score);
+    if(!this.practice)this.saveProgress(win, score);
 
     if (win) Sound.win(this.level.id); else Sound.lose();
 
@@ -512,8 +548,7 @@ class Game {
 
   saveProgress(win, score) {
     try {
-      const raw = localStorage.getItem('pvz-web-progress');
-      const data = raw ? JSON.parse(raw) : { unlocked: 1, best: 0, stars: {} };
+      const data = Game.loadProgress();
       data.best = Math.max(data.best || 0, score);
       if (win) {
         const next = this.level.id + 1;
@@ -521,7 +556,7 @@ class Game {
         data.stars = data.stars || {};
         data.stars[this.level.id] = Math.max(data.stars[this.level.id] || 0, this.computeStars());
       }
-      localStorage.setItem('pvz-web-progress', JSON.stringify(data));
+      localStorage.setItem('garden-v2-release-progress', JSON.stringify(data));
     } catch (e) { /* 隐私模式下忽略 */ }
   }
 
@@ -533,25 +568,44 @@ class Game {
   }
 
   static loadProgress() {
-    try {
-      const raw = localStorage.getItem('pvz-web-progress');
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return { unlocked: 1, best: 0, stars: {} };
+    const data = { unlocked: 1, best: 0, stars: {} };
+    const read = key => {
+      try {
+        const p = JSON.parse(localStorage.getItem(key));
+        if (!p || !Number.isFinite(p.unlocked)) return false;
+        data.unlocked = Math.max(data.unlocked, Math.min(51, Math.floor(p.unlocked)));
+        if (Number.isFinite(Number(p.best))) data.best = Math.max(data.best, Number(p.best));
+        for (const [id, stars] of Object.entries(p.stars || {})) {
+          if (/^[1-9]\d*$/.test(id) && Number(id) <= 50 && Number.isFinite(Number(stars))) {
+            data.stars[id] = Math.max(data.stars[id] || 0, Math.min(3, Math.max(0, Math.floor(Number(stars)))));
+          }
+        }
+        return true;
+      } catch (e) { return false; }
+    };
+    if (read('garden-v2-release-progress')) return data;
+    const old = read('pvz-web-progress');
+    const preview = read('garden-v2-preview-progress');
+    if (old || preview) {
+      try { localStorage.setItem('garden-v2-release-progress', JSON.stringify(data)); } catch (e) {}
+    }
+    return data;
   }
 
   /* ================= 輸入 ================= */
-  selectPlant(id) {
+  selectPlant(id, toggle=true) {
+    if(this.state!==STATE.PLAYING || !this.level?.plants.includes(id)) return false;
     if (this.shovelMode) this.shovelMode = false;
-    if (this.selected === id) { this.selected = null; }
+    if (this.selected === id && toggle) { this.selected = null; this.syncUI(); return false; }
     else {
-      const cdLeft = (this.cooldowns[id] || 0) - performance.now();
+      const cdLeft = (this.cooldowns[id] || 0) - GameClock.now();
       if (cdLeft > 0) { this.toast('此植物冷卻中'); Sound.error(); return; }
       if (this.sun < PLANTS[id].cost) { this.toast('陽光不足'); Sound.error(); return; }
       this.selected = id;
       Sound.click();
     }
     this.syncUI();
+    return this.selected===id;
   }
 
   toggleShovel() {
@@ -597,12 +651,12 @@ class Game {
 
   /* ================= UI 同步（HUD 已畫進畫布，此处仅保留钩子） ================= */
   syncUI() {
-    /* 畫布内 HUD 每帧由 Renderer 重绘，無需 DOM 同步 */
+    if(this.onFrame) this.onFrame();
   }
 
   /* ================= 渲染入口（含震屏） ================= */
   get shakeOffset() {
-    const now = performance.now();
+    const now = GameClock.now();
     if (now > this.shakeUntil) return { x: 0, y: 0 };
     const k = (this.shakeUntil - now) / 500;
     return {
@@ -611,7 +665,8 @@ class Game {
     };
   }
 
-  static now() { return performance.now(); }
+  static now() { return GameClock.now(); }
 }
 
-function now_() { return performance.now(); }
+function now_() { return GameClock.now(); }
+

@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const v1=JSON.stringify({unlocked:51,best:1000,stars:{1:3,2:1,50:2}});
+const preview=JSON.stringify({unlocked:25,best:2000,stars:{1:1,2:3,3:2}});
+const store=new Map([['pvz-web-progress',v1],['garden-v2-preview-progress',preview]]);
+const c=vm.createContext({localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}});
+vm.runInContext(fs.readFileSync(__dirname+'/js/game.js','utf8'),c);
+const get=()=>JSON.parse(vm.runInContext('JSON.stringify(Game.loadProgress())',c));
+assert.deepEqual(get(),{unlocked:51,best:2000,stars:{1:3,2:3,3:2,50:2}});
+assert.equal(store.get('pvz-web-progress'),v1);
+assert.equal(store.get('garden-v2-preview-progress'),preview);
+assert.deepEqual(get(),JSON.parse(store.get('garden-v2-release-progress')));
+store.set('garden-v2-preview-progress','{');assert.equal(get().best,2000);
+store.delete('garden-v2-release-progress');assert.deepEqual(get(),JSON.parse(v1));
+store.clear();assert.deepEqual(get(),{unlocked:1,best:0,stars:{}});
+console.log('Progress migration: merged, retained completion, isolated storage, corrupt fallback, new player: passed');

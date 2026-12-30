@@ -285,7 +285,7 @@ const ZombieArt = (() => {
     if (v === 'bucket' && !o.armLost) bucketHat(c);
     if (v === 'football') footballGear(c);
     if (v === 'pole') poleGear(c, t);
-    if (v === 'newspaper') newspaperGear(c, t);
+    if (v === 'newspaper' && !o.armLost) newspaperGear(c, t);
     if (v === 'screen') screenDoorGear(c);
     if (v === 'gargantuar') gargantuarGear(c, t);
 
@@ -305,3 +305,4 @@ const ZombieArt = (() => {
 
   return { draw, drawDying };
 })();
+

@@ -435,3 +435,4 @@ const Sprites = (() => {
   return { plant, sun, mower, packetIcon, ell, circ, rr, poly, limb, leaf, face,
            get PLANT_IDS() { return Object.keys(PLANT_FNS); } };
 })();
+
