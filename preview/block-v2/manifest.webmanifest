@@ -1,17 +1,25 @@
 {
-  "name": "方塊物語 V2.0 Alpha.2.2",
-  "short_name": "方塊測試",
-  "start_url": "./",
-  "scope": "./",
+  "name": "方塊物語 V2 測試版",
+  "short_name": "方塊V2測試",
+  "id": "/retro-arcade/preview/block-v2/app-v2-preview",
+  "start_url": "/retro-arcade/preview/block-v2/launch-v2.html",
+  "scope": "/retro-arcade/preview/block-v2/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#07101e",
   "theme_color": "#07101e",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/retro-arcade/preview/block-v2/block-v2-test-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/retro-arcade/preview/block-v2/block-v2-test-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
-  ],
-  "id": "./"
+  ]
 }

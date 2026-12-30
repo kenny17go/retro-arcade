@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070a10">
+  <title>方塊V2測試 | Retro Arcade</title>
+  <meta name="application-name" content="方塊V2測試">
+  <meta name="apple-mobile-web-app-title" content="方塊V2測試">
+  <meta name="block-preview-release" content="v2-preview-a28">
+  <link rel="apple-touch-icon" sizes="180x180" href="/retro-arcade/preview/block-v2/block-v2-test-180.png">
+  <link rel="icon" type="image/png" href="/retro-arcade/preview/block-v2/block-v2-test-192.png">
+  
+  
+  
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/retro-arcade/preview/block-v2/manifest-v2-preview.webmanifest"><link rel="stylesheet" href="retro.css?v=v2a2"><script src="touch-guard.js" defer></script><link rel="stylesheet" href="v2-a28.css"></head>
+<body class="home-open"><section id="arcadeHome" class="arcade-home"><header><b>▰ RETRO ARCADE</b><button id="homeHelp">遊戲說明</button><button id="homeSettings">⚙ 設定</button></header><p id="homeOffline">離線資源準備中</p><p id="pwaIdentity" aria-live="polite">方塊 V2 測試版</p><a id="pwaInstallLink" href="/retro-arcade/preview/block-v2/launch-v2.html">開啟獨立 PWA 安裝入口</a><nav><a href="../../">‹ 返回遊戲大廳</a><a href="../maze-v2/">08 迷宮小精靈 ↗</a></nav><article><div class="home-art"><img src="cover.svg" alt="方塊物語"><span>V2.0 Alpha.2.3</span></div><div class="home-prep"><h2>遊戲準備</h2><p>經典方塊消除，挑戰最高分或最快時間。</p><label class="home-mode"><span>遊戲模式</span><select id="homeMode"><option value="marathon">經典模式</option><option value="sprint">40 行競速</option><option value="ultra">兩分鐘挑戰</option></select></label><p id="homeModeHint">經典無限挑戰，突破最高分。</p><label class="home-mode">連續移動 <select id="inputProfile"><option value="relaxed">舒適</option><option value="standard" selected>標準</option><option value="fast">快速</option></select></label><label class="home-mode">按鈕尺寸 <select id="controlSize"><option value="standard">標準</option><option value="large" selected>大型</option><option value="xl">特大型</option></select></label><button id="homePlay">▶ 開始遊戲</button><button id="homeContinue">繼續上一局</button></div></article></section>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><a href="../../">← 遊戲大廳</a>
+        <p class="eyebrow">RETRO ARCADE · 09</p>
+        <h1><span class="game-number">09</span> 方塊物語 <small class="game-version">V2.0 Alpha.2.3</small></h1>
+        <p class="stage">Block Master · V2.0 Alpha.2.3</p>
+      </div>
+
+      <div class="top-actions"><button id="gameHome" class="icon-button text-icon" type="button">首頁</button>
+        <button id="installButton" class="icon-button text-icon install-button hidden" type="button" aria-label="Install app" title="Install App">INSTALL</button>
+        <button id="modeButton" class="icon-button text-icon" type="button" aria-label="Choose game mode" title="Game Mode">模式</button>
+        <button id="fullscreenButton" class="icon-button text-icon" type="button" aria-label="Toggle fullscreen" title="Fullscreen">全螢幕</button>
+        <button id="settingsButton" class="icon-button" type="button" aria-label="設定" title="設定">⚙</button>
+      </div>
+    </header>
+
+    <div id="gameFit" class="game-fit">
+      <section id="gameLayout" class="game-layout">
+        <aside class="panel stats-panel">
+          <div class="stat stat-primary">
+            <span class="label">SCORE</span>
+            <strong id="score">000000</strong>
+          </div>
+
+          <div class="stat">
+            <span class="label">HIGH SCORE</span>
+            <strong id="highScore">000000</strong>
+          </div>
+
+          <div class="stat-row mode-row">
+            <div class="mini-stat">
+              <span class="label">MODE</span>
+              <strong id="modeName">MARATHON</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label" id="timeLabel">TIME</span>
+              <strong id="modeTime">00:00</strong>
+            </div>
+          </div>
+
+          <div class="stat">
+            <span class="label" id="recordLabel">BEST SCORE</span>
+            <strong id="modeRecord">000000</strong>
+          </div>
+
+          <div class="stat-row">
+            <div class="mini-stat">
+              <span class="label">LINES</span>
+              <strong id="lines">000</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">LEVEL</span>
+              <strong id="level">01</strong>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="mini-stat">
+              <span class="label">COMBO</span>
+              <strong id="combo">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">B2B</span>
+              <strong id="b2b">OFF</strong>
+            </div>
+          </div>
+
+          <div class="controls-help">
+            <span class="label">KEYBOARD</span>
+            <p><kbd>←</kbd><kbd>→</kbd> Move</p>
+            <p><kbd>↓</kbd> Soft Drop</p>
+            <p><kbd>↑</kbd>/<kbd>X</kbd> Rotate</p>
+            <p><kbd>Z</kbd> Rotate Back</p>
+            <p><kbd>Space</kbd> Hard Drop</p>
+            <p><kbd>C</kbd>/<kbd>Shift</kbd> Hold</p>
+            <p><kbd>P</kbd> Pause</p>
+            <p><kbd>R</kbd> Restart</p>
+          </div>
+        </aside>
+
+        <section id="boardWrap" class="board-wrap" aria-label="Tetris game board">
+          <canvas id="gameCanvas" width="300" height="600"></canvas>
+
+          <div id="eventBanner" class="event-banner" aria-live="polite"></div>
+          <div id="lockMeter" class="lock-meter" aria-hidden="true">
+            <span id="lockMeterFill"></span>
+          </div>
+
+          <div id="overlay" class="overlay">
+            <div class="overlay-card">
+              <img class="retro-cover" src="cover.svg" alt="方塊物語"><p class="overlay-kicker">RETRO ARCADE · 09</p>
+              <h2 id="overlayTitle">準備好了嗎？</h2>
+              <p id="overlayText">按下開始遊戲</p>
+              <button id="startButton" class="primary-button" type="button">開始遊戲</button><button id="gameOverHome" class="secondary-button" type="button">返回遊戲首頁</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel next-panel">
+          <span class="label">暫存</span>
+          <div class="preview-box compact-preview">
+            <canvas id="holdCanvas" width="160" height="120"></canvas>
+          </div>
+
+          <span class="label">預覽</span>
+          <div class="preview-box next-preview">
+            <canvas id="nextCanvas" width="160" height="280"></canvas>
+          </div>
+
+          <div class="status-box">
+            <span class="label">STATUS</span>
+            <strong id="status">READY</strong>
+          </div>
+
+          <div class="action-grid">
+            <button id="pauseButton" class="secondary-button" type="button">暫停</button>
+            <button id="restartButton" class="secondary-button" type="button">重新開始</button>
+          </div>
+        </aside>
+
+        <div id="mobileControls" class="mobile-controls" aria-label="觸控操作">
+          <button data-action="hold" type="button">暫存</button>
+          <button aria-label="逆時針旋轉" data-action="rotate-left" type="button">↺</button>
+          <button aria-label="順時針旋轉" data-action="rotate-right" type="button">↻</button>
+          <button aria-label="左移" data-action="left" type="button">←</button>
+          <button aria-label="加速下降" data-action="down" type="button">↓</button>
+          <button aria-label="右移" data-action="right" type="button">→</button>
+          <button class="wide-control" data-action="drop" type="button">快速落下</button>
+          <button class="wide-control" data-action="pause" type="button">暫停</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span>BLOCK MASTER</span>
+      <span id="connectionStatus" class="connection-status">ONLINE</span>
+      <span>PREVIEW</span>
+    </footer>
+  </main>
+
+
+  <div id="modeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+    <div class="modal-card mode-card">
+      <div class="modal-header">
+        <div>
+          <span class="label">遊戲模式</span>
+          <h2 id="modeTitle">選擇遊戲模式</h2>
+        </div>
+        <button id="closeModeButton" class="icon-button" type="button" aria-label="Close mode selection">×</button>
+      </div>
+
+      <div class="mode-list">
+        <button class="mode-option active" data-mode="marathon" type="button">
+          <strong>經典模式</strong>
+          <span>經典無限挑戰，突破最高分。</span>
+          <small>目標：最高分</small>
+        </button>
+
+        <button class="mode-option" data-mode="sprint" type="button">
+          <strong>40 行競速</strong>
+          <span>以最快速度消除 40 行。</span>
+          <small>目標：最快時間</small>
+        </button>
+
+        <button class="mode-option" data-mode="ultra" type="button">
+          <strong>兩分鐘挑戰</strong>
+          <span>兩分鐘內挑戰最高分。</span>
+          <small>目標：最高分</small>
+        </button>
+      </div>
+
+      <button id="playSelectedModeButton" class="primary-button mode-play-button" type="button">開始遊戲</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="label">GAME SETTINGS</span>
+          <h2 id="settingsTitle">SETTINGS</h2>
+        </div>
+        <button id="closeSettingsButton" class="icon-button" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <label class="setting-row">
+        <span>
+          <strong>遊戲音效與音樂</strong>
+          <small>原創合成音樂與操作音效</small>
+        </span>
+        <input id="soundToggle" type="checkbox">
+      </label>
+
+      <label class="setting-row">
+        <span>
+          <strong>Ghost Piece</strong>
+          <small>Show landing position</small>
+        </span>
+        <input id="ghostToggle" type="checkbox">
+      </label>
+
+      <label class="setting-row">
+        <span>
+          <strong>Visual Effects</strong>
+          <small>Line clear and Tetris effects</small>
+        </span>
+        <input id="effectsToggle" type="checkbox">
+      </label>
+
+      <button id="resetHighScoreButton" class="danger-button" type="button">RESET HIGH SCORE</button>
+    </div>
+  </div>
+
+  <script src="js/pieces.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/game.js?v=v2a2" defer></script>
+  <script src="js/controls.js" defer></script>
+  <script src="js/main-a28.js" defer></script>
+  <script src="layout-a28.js" defer></script>
+<script src="home-a28.js" defer></script><div id="arcadePause" hidden><section><h2>遊戲暫停</h2><button id="arcadeResume">▶ 繼續遊戲</button><button id="arcadeRestart">重新開始</button><button id="arcadeReturn">返回遊戲首頁</button></section></div></body>
+</html>

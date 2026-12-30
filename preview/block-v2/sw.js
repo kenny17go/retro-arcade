@@ -1,27 +1,34 @@
-const BUILD="a27",SCOPE=self.registration.scope,CACHE="retro-block-v2-"+BUILD+"-"+SCOPE;
+const BUILD="a28",SCOPE=self.registration.scope,CACHE="ra-block-v2-preview-"+BUILD+"-"+SCOPE;
 const url=f=>new URL(f,SCOPE).href;
-const FILES=["LICENSE","cover.svg","icon.svg","lobby.svg","manifest.webmanifest","css/style.css","retro.css","retro.js","touch-guard.js","v2-a27.css","layout-a27.js","home-a27.js","js/board.js","js/controls.js","js/game.js","js/main-a27.js","js/pieces.js","js/storage.js"];
+const ENTRIES=['./','index.html','launch-v2.html'];
+const FILES=["LICENSE","cover.svg","icon.svg","lobby.svg","manifest.webmanifest","manifest-v2-preview.webmanifest","block-v2-test-180.png","block-v2-test-192.png","block-v2-test-512.png","css/style.css","retro.css","retro.js","touch-guard.js","v2-a28.css","layout-a28.js","home-a28.js","js/board.js","js/controls.js","js/game.js","js/main-a28.js","js/pieces.js","js/storage.js"];
+const validPage=async(r,marker='v2-preview')=>r.ok&&!r.redirected&&(await r.clone().text()).includes(marker);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
- // One freshly fetched versioned document serves both offline start paths.
- const page=await fetch(new Request(url('index.html?build='+BUILD),{cache:'reload'}));
- if(!page.ok||!(await page.clone().text()).includes('v2-a27.css'))throw Error('Incomplete Alpha.2.2 release');
+ // Fetch and validate the distinct start path, rather than reusing a cached old game page.
+ const page=await fetch(new Request(url('launch-v2.html?build='+BUILD),{cache:'reload'}));
+ if(!await validPage(page,'v2-preview-a28'))throw Error('Incomplete Alpha.2.3 entry');
  await c.addAll(FILES.map(f=>new Request(url(f),{cache:"reload"})));
- await c.put(url('./'),page.clone());await c.put(url('index.html'),page);
+ const m=await (await c.match(url('manifest-v2-preview.webmanifest'))).json();
+ if(new URL(m.start_url,SCOPE).href!==url('launch-v2.html')||new URL(m.scope,SCOPE).href!==SCOPE)throw Error('Wrong V2 manifest');
+ for(const entry of ENTRIES)await c.put(url(entry),page.clone());
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const keys=await caches.keys();
- await Promise.all(keys.filter(k=>k.startsWith("retro-block-v2-")&&k.endsWith(SCOPE)&&k!==CACHE).map(k=>caches.delete(k)));
+ // No shared retro-block- prefix, and no deletion of other games' caches or saved scores.
+ await Promise.all(keys.filter(k=>k.startsWith("ra-block-v2-preview-")&&k.endsWith(SCOPE)&&k!==CACHE).map(k=>caches.delete(k)));
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(SCOPE))return;
- if(e.request.mode==='navigate'){
-  e.respondWith((async()=>{try{const live=await fetch(e.request,{cache:'no-cache'});if(live.ok)return live;}catch{}
-   const c=await caches.open(CACHE);
-   return (await c.match(e.request,{ignoreSearch:true}))||(await c.match(url('index.html')))||Response.error();
+ const requested=new URL(e.request.url),path=requested.origin+requested.pathname;
+ if(e.request.mode==='navigate'&&ENTRIES.some(f=>url(f)===path)){
+  e.respondWith((async()=>{
+   try{const live=await fetch(e.request,{cache:'no-cache'});if(await validPage(live))return live;}catch{}
+   const c=await caches.open(CACHE);return (await c.match(path))||Response.error();
   })());return;
  }
+ if(e.request.mode==='navigate')return; // Never replace an unrelated or diagnostic URL with the game.
  e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(e.request,{ignoreSearch:true}))||fetch(e.request);})());
 });
