@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Alpha.4.1 layout regression</title><style>body{font:14px system-ui;background:#172239;color:#eee}iframe{display:block;border:0;position:fixed;top:95px;right:0;z-index:2;pointer-events:none}pre{white-space:pre-wrap}button{padding:12px}</style><h1>Alpha.4.1 layout regression</h1><p>Browser geometry vs simulated standalone viewport/safe areas. Not a physical iPhone or an actual installed PWA. Test temporarily uses isolated saved-state backup.</p><button id="run">Run regression</button><pre id="report">Ready</pre><iframe id="frame" title="Test viewport"></iframe>
+<script>
+const out=document.querySelector('#report'),f=document.querySelector('#frame'),run=document.querySelector('#run'),wait=ms=>new Promise(r=>setTimeout(r,ms)),assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+const cases=[
+ ['Safari compact',320,568,0,0,0,0,false],['Safari iPhone',393,720,0,0,0,0,false],['Safari large',430,780,0,0,0,0,false],
+ ['PWA compact',320,650,20,0,16,0,true],['PWA iPhone',393,852,59,0,34,0,true],['PWA large',430,932,59,0,34,0,true],
+ ['Safari landscape',667,320,0,0,0,0,false],['PWA landscape',852,393,0,59,21,59,true],['PWA large landscape',932,430,0,59,21,59,true],
+ ['Tablet portrait',768,1024,24,0,20,0,true],['Tablet landscape',1024,768,0,0,0,0,false],['Desktop',1366,768,0,0,0,0,false]
+];
+run.onclick=async()=>{run.disabled=true;let result=[],errors=0;const keys=['retro.block.session.v2-preview','retro.block.v2.size','retro.block.v2.input','retro.block.v2.layout','retro_block_v2_preview_high_score','retro_block_v2_preview_mode_records'];const backup=new Map(keys.map(k=>[k,localStorage.getItem(k)]));
+try{for(const [name,w,h,t,r,b,l,installed] of cases){
+ f.width=w;f.height=h;let load=new Promise(res=>f.onload=res);f.src='./launch-v2.html?regression=a41-'+Date.now();await load;await wait(150);
+ const win=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s),click=s=>q(s).click(),sizes=[];
+ try {
+  assert(q('link[href="v2-a28.css"]'),'stale html');
+  Object.defineProperty(win.navigator,'standalone',{configurable:true,value:installed});
+  for(const [key,val] of Object.entries({top:t,right:r,bottom:b,left:l}))d.documentElement.style.setProperty('--block-safe-'+key,val+'px');
+  win.dispatchEvent(new win.Event('resize'));
+  for(const layout of ['dual','mirror','classic'])for(const size of ['standard','large','xl']){
+   const ls=q('#controlLayout');ls.value=layout;ls.dispatchEvent(new win.Event('change'));
+   const sel=q('#controlSize');sel.value=size;sel.dispatchEvent(new win.Event('change'));click('#homePlay');await wait(150);
+   const board=q('#boardWrap').getBoundingClientRect(),canvas=q('#gameCanvas').getBoundingClientRect(),side=q('.next-panel').getBoundingClientRect();
+   const style=win.getComputedStyle(q('#boardWrap'));const scale=board.width/q('#boardWrap').offsetWidth;
+   assert(Math.abs(canvas.height-2*canvas.width)<.55,'non-square canvas '+canvas.width+'x'+canvas.height);
+   assert(Math.abs(board.height-canvas.height-2*scale)<1&&Math.abs(board.width-canvas.width-2*scale)<1,'canvas/frame gap');
+   assert(Math.abs(side.height-board.height)<1.5,'preview height mismatch '+side.height+' / '+board.height);
+   assert(canvas.top>=t-1&&canvas.left>=l-1&&canvas.right<=w-r+1&&canvas.bottom<=h-b+1,'safe area board clipping');
+   const btns=[...d.querySelectorAll('#mobileControls button')].map(e=>e.getBoundingClientRect()).filter(x=>x.width>0&&x.height>0);
+   for(const a of btns)assert(a.width>=43.5&&a.height>=43.5&&a.left>=l-1&&a.right<=w-r+1&&a.bottom<=h-b+1,'button clipping/small '+a.width+'x'+a.height);
+   for(let i=0;i<btns.length;i++)for(let j=i+1;j<btns.length;j++)assert(Math.min(btns[i].right,btns[j].right)-Math.max(btns[i].left,btns[j].left)<1||Math.min(btns[i].bottom,btns[j].bottom)-Math.max(btns[i].top,btns[j].top)<1,'overlap');
+   const bottom=btns.length?h-Math.max(...btns.map(x=>x.bottom)):null;
+   if(w<h){assert(Math.abs(Math.min(...btns.map(x=>x.top))-board.bottom-4)<1,'board/control gap');assert(bottom>=b+27,'bottom margin '+bottom);}
+   if(installed)assert(d.body.dataset.displayMode==='standalone','standalone detection');
+   const hold=q('#holdButton'),pause=q('#pauseButton');assert(hold.getBoundingClientRect().width>=43&&hold.getBoundingClientRect().height>=40,'hold target small');assert(pause.getBoundingClientRect().top<board.top,'pause not upper toolbar');assert(pause.getBoundingClientRect().right<=w-r+1,'pause clipped');
+   if(btns.length&&layout!=='classic'){const L=q('[data-action=left]').getBoundingClientRect(),R=q('[data-action=rotate-left]').getBoundingClientRect();assert(layout==='dual'?R.left>L.right:L.left>R.right,'hand group order');assert(R.height>L.height*1.8,'rotation not enlarged');assert(btns.length===6,'extra bottom controls');}
+   sizes.push({layout,size,canvas:[Math.round(canvas.width),Math.round(canvas.height)],bottom:bottom==null?null:Math.round(bottom)});
+   let {game,controls}=win.BLOCK_V2;assert(game.canHold,'new piece can hold');hold.click();assert(game.holdName&&!game.canHold,'hold button');const hn=game.holdName;hold.click();assert(game.holdName===hn&&!game.canHold,'duplicate hold');const x=game.currentPiece.x;controls.press('l','left');controls.update(220);controls.release('l');assert(game.currentPiece.x<=x-2,'repeat');controls.press('r','rotate-right');controls.press('d','down');controls.update(60);controls.release('r');controls.release('d');controls.press('drop','drop');controls.update(300);controls.release('drop');assert(game.board.grid.flat().filter(Boolean).length===4,'drop repeated');assert(game.canHold,'hold rearmed');
+   pause.click();assert(game.isPaused,'top pause');click('#arcadeResume');assert(!game.isPaused,'resume');
+   const ev=new win.Event('dblclick',{bubbles:true,cancelable:true});q('#boardWrap').dispatchEvent(ev);assert(ev.defaultPrevented,'zoom guard');
+   click('#gameHome');assert(game.isPaused&&!q('#homeContinue').hidden,'return/saved');
+  }
+  // A live viewport resize (portrait <-> landscape) without page reload.
+  if(name==='PWA iPhone'){
+   click('#homeContinue');f.width=h;f.height=w;
+   d.documentElement.style.setProperty('--block-safe-top','0px');d.documentElement.style.setProperty('--block-safe-right','59px');d.documentElement.style.setProperty('--block-safe-bottom','21px');d.documentElement.style.setProperty('--block-safe-left','59px');
+   win.dispatchEvent(new win.Event('resize'));await wait(350);
+   const c=q('#gameCanvas').getBoundingClientRect();assert(Math.abs(c.height-2*c.width)<.55,'rotation ratio');click('#gameHome');
+  }
+  result.push({name,viewport:[w,h],sizes,status:'PASS'});
+ }catch(e){errors++;result.push({name,viewport:[w,h],sizes,status:'FAIL',reason:e.message});}out.textContent=JSON.stringify(result,null,2);
+ }
+ // Verify the browser's installed cache contents, including the actual offline navigation entry.
+ let cacheName='ra-block-v2-preview-a41-'+new URL('./',location.href).href;let c=await caches.open(cacheName);let cached=[];
+ for(const path of ['./','index.html','launch-v2.html','layout-a28.js','v2-a28.css','controls-a41.css','home-a41.js','js/main-a41.js','js/game-a40.js','manifest-v2-preview.webmanifest','block-v2-test-180.png','block-v2-test-192.png','block-v2-test-512.png']){const resp=await c.match(new URL(path,location.href));assert(resp&&resp.ok,'missing cache '+path);if(path==='index.html'||path==='./'||path==='launch-v2.html')assert((await resp.text()).includes('Alpha.4.1'),'stale cached HTML');cached.push(path);}
+ result.push({name:'PWA cached entry and resources',cached,status:'PASS'});
+ const sourceURL=new URL('./',location.href),paths=['../../manifest.webmanifest','../block/manifest.webmanifest','manifest-v2-preview.webmanifest'];
+ const identities=[];
+ for(const p of paths){const mu=new URL(p,sourceURL),m=await(await fetch(mu,{cache:'reload'})).json();const start=new URL(m.start_url,mu).href;identities.push({start,id:new URL(m.id||m.start_url,mu).href,scope:new URL(m.scope,mu).href});}
+ assert(new Set(identities.map(x=>x.id)).size===3,'duplicate app identity');
+ assert(identities[2].start===new URL('launch-v2.html',sourceURL).href,'wrong start URL');
+ const reg=await navigator.serviceWorker.getRegistration(identities[2].start);
+ assert(reg.scope===identities[2].scope&&reg.active.scriptURL.includes('build=a41'),'wrong active SW');
+ const entry=await fetch(identities[2].start,{cache:'reload'});assert(entry.ok&&!entry.redirected&&(await entry.text()).includes('v2-preview-a41'),'wrong or redirected launch');
+ result.push({name:'Manifest/launch/active worker isolation',identities,worker:reg.active.scriptURL,status:'PASS'});
+}catch(e){errors++;result.push({name:'cache/runner',status:'FAIL',reason:e.message});}finally{f.src='about:blank';await wait(150);for(const [k,v] of backup)v===null?localStorage.removeItem(k):localStorage.setItem(k,v);out.textContent=(errors?'FAIL ':'PASS ')+(result.length-errors)+'/'+result.length+'\n'+JSON.stringify(result,null,2);run.disabled=false;}};
+</script></html>

@@ -1,13 +1,13 @@
-const BUILD="a40",SCOPE=self.registration.scope,CACHE="ra-block-v2-preview-"+BUILD+"-"+SCOPE;
+const BUILD="a41",SCOPE=self.registration.scope,CACHE="ra-block-v2-preview-"+BUILD+"-"+SCOPE;
 const url=f=>new URL(f,SCOPE).href;
 const ENTRIES=['./','index.html','launch-v2.html'];
-const FILES=["LICENSE","cover.svg","icon.svg","lobby.svg","manifest.webmanifest","manifest-v2-preview.webmanifest","block-v2-test-180.png","block-v2-test-192.png","block-v2-test-512.png","css/style.css","retro.css","retro.js","touch-guard.js","v2-a28.css","layout-a28.js","home-a40.js","js/board.js","js/controls.js","js/game-a40.js","js/main-a40.js","js/pieces.js","js/storage.js"];
+const FILES=["LICENSE","cover.svg","icon.svg","lobby.svg","manifest.webmanifest","manifest-v2-preview.webmanifest","block-v2-test-180.png","block-v2-test-192.png","block-v2-test-512.png","css/style.css","retro.css","retro.js","touch-guard.js","v2-a28.css","controls-a41.css","layout-a28.js","home-a41.js","js/board.js","js/controls.js","js/game-a40.js","js/main-a41.js","js/pieces.js","js/storage.js"];
 const validPage=async(r,marker='v2-preview')=>r.ok&&!r.redirected&&(await r.clone().text()).includes(marker);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  // Fetch and validate the distinct start path, rather than reusing a cached old game page.
  const page=await fetch(new Request(url('launch-v2.html?build='+BUILD),{cache:'reload'}));
- if(!await validPage(page,'v2-preview-a40'))throw Error('Incomplete Alpha.4 entry');
+ if(!await validPage(page,'v2-preview-a41'))throw Error('Incomplete Alpha.4.1 entry');
  await c.addAll(FILES.map(f=>new Request(url(f),{cache:"reload"})));
  const m=await (await c.match(url('manifest-v2-preview.webmanifest'))).json();
  if(new URL(m.start_url,SCOPE).href!==url('launch-v2.html')||new URL(m.scope,SCOPE).href!==SCOPE)throw Error('Wrong V2 manifest');

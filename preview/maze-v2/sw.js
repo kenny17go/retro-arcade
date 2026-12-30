@@ -1,4 +1,4 @@
-const CACHE="ra-maze-v2-preview-a40-"+self.registration.scope;const FILES=["touch-guard.js","v2-a25.css","./", "LICENSE", "cover.svg", "favicon.svg", "game-a40.js", "home-a40.js", "icon.svg", "index.html", "lobby.svg", "manifest.webmanifest", "retro.css", "retro.js", "style.css"];
+const CACHE="ra-maze-v2-preview-a41-"+self.registration.scope;const FILES=["touch-guard.js","v2-a25.css","./", "LICENSE", "cover.svg", "favicon.svg", "game-a40.js", "home-a41.js", "icon.svg", "index.html", "lobby.svg", "manifest.webmanifest", "retro.css", "retro.js", "style.css"];
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("ra-maze-v2-preview-")&&k.endsWith(self.registration.scope)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
