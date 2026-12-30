@@ -1,4 +1,4 @@
-const CACHE="retro-block-v2-a24-"+self.registration.scope;const FILES=["touch-guard.js","v2-a24.css","./", "LICENSE", "cover.svg", "css/style.css", "home-a24.js", "icon.svg", "index.html", "js/board.js", "js/controls.js", "js/game.js", "js/main-a24.js", "js/pieces.js", "js/storage.js", "lobby.svg", "manifest.webmanifest", "retro.css", "retro.js"];
+const CACHE="retro-block-v2-a25-"+self.registration.scope;const FILES=["touch-guard.js","v2-a25.css","./", "LICENSE", "cover.svg", "css/style.css", "home-a25.js", "icon.svg", "index.html", "js/board.js", "js/controls.js", "js/game.js", "js/main-a25.js", "js/pieces.js", "js/storage.js", "lobby.svg", "manifest.webmanifest", "retro.css", "retro.js"];
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("retro-block-v2-")&&k.endsWith(self.registration.scope)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
