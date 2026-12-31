@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
+const root=path.join(__dirname,'../..');
+function run(g,entries){let m=new Map(Object.entries(entries).map(([k,v])=>[k,typeof v==='string'?v:JSON.stringify(v)]));const before=new Map(m);const localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))};const code=fs.readFileSync(path.join(root,g,'migrate-v20.js'),'utf8');vm.runInNewContext(code,{localStorage});for(const [k,v] of before)assert.equal(m.get(k),v);const first=new Map(m);vm.runInNewContext(code,{localStorage});assert.deepEqual(m,first);return m;}
+const old={grid:Array.from({length:20},()=>Array(10).fill(null)),currentPiece:{name:'T',x:4},queue:['I','J'],score:100};
+const block=run('block',{'tetris_web_high_score':'150','retro_block_v2_preview_high_score':'200','tetris_web_mode_records':{sprint:{bestScore:300,bestTimeMs:9000}},'retro_block_v2_preview_mode_records':{sprint:{bestScore:400,bestTimeMs:10000}},'retro.block.session.v1':old,'retro.block.session.v2-preview':{...old,score:500},'retro.block.v2.layout':'mirror'});
+assert.equal(block.get('retro_block_v2_release_high_score'),'200');assert.deepEqual(JSON.parse(block.get('retro_block_v2_release_mode_records')).sprint,{bestScore:400,bestTimeMs:9000});assert.equal(JSON.parse(block.get('retro.block.session.v2-release')).score,100);assert.equal(block.get('retro.block.release.layout'),'mirror');
+const mazeOld={grid:Array.from({length:31},()=>Array(28).fill('.')),game:{state:'playing',timer:0,pac:{},ghosts:[{},{},{},{}],score:500}};
+const maze=run('maze',{'pacman.high':'700','retro.maze.v2.high.normal':'500','retro.maze.session.v1':mazeOld,'retro.maze.muted':'1'});
+assert.equal(maze.get('retro.maze.release.high.normal'),'700');assert.equal(JSON.parse(maze.get('retro.maze.session.v2-release')).game.difficulty,'normal');assert.equal(maze.get('retro.maze.release.muted'),'1');
+console.log('PASS: idempotent non-destructive migration, merged scores/time, both legacy sessions, layout and mute settings');
