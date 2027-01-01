@@ -1,0 +1,43 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=robots content=noindex,nofollow><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name=theme-color content="#0c1421"><link rel=manifest href="manifest.webmanifest"><title>星際大蜜蜂 V3.0 Alpha.1＋2</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body{margin:auto;background:radial-gradient(ellipse at top,#253549,#0b111c);color:#ecf4ff;font:bold 16px system-ui;min-height:100dvh}
+main{max-width:510px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 13px 38px}
+header,nav,label,#bar,#pad{display:flex;align-items:center;justify-content:space-between;gap:6px}
+b{color:#ffc458;font:bold 15px monospace}button,select,a{font:inherit;border:1px solid #47596b;background:#233247;color:inherit;padding:10px;border-radius:9px;cursor:pointer;min-height:44px}
+a{text-decoration:none;text-align:center;font-size:14px;color:#96f6fa;background:#133449;flex:1}
+nav,label{margin:12px 0}article,dialog{background:#172332;border:1px solid #405264;border-radius:18px;overflow:hidden;color:inherit}
+section{padding:17px}select{width:65%}figure{margin:0;position:relative}img{width:100%;display:block}h1{position:absolute;bottom:0;padding:42px 18px 10px;background:linear-gradient(transparent,#080d21ed);margin:0;width:100%;font-size:30px;text-shadow:2px 3px #481337}
+small{display:block;color:#68e3c0;margin:8px 0}p{color:#b4cadf;line-height:1.6}#go,dialog button{width:100%;margin:6px 0}.gold{background:#ffc451;color:#181727;box-shadow:0 4px #b76222;font-size:19px}
+#game{position:fixed;inset:0;background:#070e1b;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none}
+#game *{touch-action:none}[hidden]{display:none!important}canvas{display:block;min-height:0;flex:1;width:100%;object-fit:contain;image-rendering:pixelated}
+#pad{padding:6px;height:clamp(78px,14dvh,124px)}#pad>button{width:22%;height:100%;font-size:22px}#pad>button:last-child{width:31%;background:#bf4723}
+#bar{justify-content:center}#bar button{padding:5px;min-width:44px;font-size:14px}
+@media(orientation:portrait) and (max-width:620px){#pad{margin-top:54px}#bar{position:absolute;left:0;right:0;bottom:calc(clamp(78px,14dvh,124px) + 5px + env(safe-area-inset-bottom))}}
+@media(orientation:landscape){#pad{position:absolute;inset:auto max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));height:25%;opacity:.88}#pad>button{width:12%}#pad>button:last-child{width:22%}#bar{position:absolute;bottom:calc(100% + 4px);right:0;flex-direction:column}}
+button:active,.held{filter:brightness(1.6)}dialog{width:min(340px,90vw);text-align:center;max-height:90dvh;overflow:auto}dialog::backdrop{background:#030817ba}
+@media(orientation:landscape){#game{padding-right:calc(51px + env(safe-area-inset-right));padding-bottom:calc(25dvh + 8px + env(safe-area-inset-bottom))}#bar{position:fixed;top:calc(5px + env(safe-area-inset-top));right:env(safe-area-inset-right);bottom:auto}#bar button{width:48px;padding:2px}#pad{right:calc(51px + env(safe-area-inset-right))}}
+html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none;touch-action:none}
+#game,#game canvas,#game button{touch-action:none;-webkit-tap-highlight-color:transparent}
+#game{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#game canvas{width:100%;height:100%;flex:1;min-height:0}
+#pad{position:absolute;inset:0;height:auto;margin:0;padding:0;opacity:1;display:block;pointer-events:none}
+#pad>button,#pad>button:last-child{position:absolute;transform:translate(-50%,-50%);width:var(--sz,64px);height:var(--sz,64px);min-height:0;background:rgba(100,116,139,var(--alpha,.35));border:1px solid #94a3b899;pointer-events:auto;padding:0}
+#pad>button:last-child{background:rgba(249,115,22,var(--alpha,.35));font-size:18px}
+#bar{position:absolute;top:calc(24px + env(safe-area-inset-top));right:8px;left:auto;bottom:auto;flex-direction:row;pointer-events:auto}
+#bar button{width:auto;min-width:44px;background:#233247b0}
+#controlEditor{position:fixed;inset:0;z-index:5;background:#081121;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:auto}
+#controlPreview{position:relative;flex:1;min-height:130px;background:radial-gradient(ellipse,#17233d,#030713);border:1px solid #47596b;touch-action:none}
+#controlPreview button{position:absolute;transform:translate(-50%,-50%);touch-action:none;padding:0;min-height:0}
+#controlEditor label{margin:0}#controlEditor input{width:60%;touch-action:auto}#controlEditor header{flex-wrap:wrap}
+figure img{aspect-ratio:10/7;object-fit:cover}h1{font-size:clamp(28px,7vw,40px);letter-spacing:.06em}article{border-color:#3a5870;box-shadow:0 14px 40px #0005}section>header{background:#0b1625;padding:12px;border-radius:12px}#best{font-size:20px}#far{margin:4px 0 0}#go{background:linear-gradient(110deg,#ffe18a,#ffb63e)}#game canvas{image-rendering:auto}
+#game{padding-top:calc(50px + env(safe-area-inset-top))}
+#bar{top:env(safe-area-inset-top);right:max(8px,env(safe-area-inset-right));height:46px;z-index:2}
+#bar button{min-height:40px}
+#pad{inset:0 max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+#controlEditor{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+</style>
+<main id="home"><header><b>▟ RETRO ARCADE</b><button id="help">遊戲說明</button><button id="settings">⚙ 設定</button></header><small id="status">● 準備離線資源</small><nav><a href="../../">‹ 返回正式大廳</a><span>開發測試版</span></nav>
+<article><figure><img src="cover.svg?v=300a2" alt=""><h1><b>ARCADE SERIES ／ 011　V3.0 Alpha.1＋2</b><br>星際大蜜蜂</h1></figure><section><header><strong>出發準備</strong><div><b id="best"></b><small id="far"></small></div></header><label>遊戲模式<select id="mode"><option>經典街機</option><option>單關練習</option></select></label><label>難度<select id="level"><option>新手</option><option selected>標準</option><option>高手</option><option>專家</option></select></label><label>練習關卡<select id="stage" disabled></select></label><button class="gold" id="go">▶　開始遊戲</button></section></article><p id="tips"></p></main>
+<div id="game" hidden><canvas id="screen"></canvas><div id="pad"><button data-k="L">◀</button><button data-k="R">▶</button><div id="bar"><button id="sound">聲開</button><button id="pause">暫停</button><button id="full" aria-label="全螢幕">⛶</button></div><button data-k="A">射擊</button></div></div><div id="controlEditor" hidden><header><strong>自訂手把 · <span id="orientation"></span></strong><button id="controlDone">完成</button></header><small>拖曳按鍵定位；旋轉手機可設定另一方向。</small><div id="controlPreview"><button data-edit="L">◀</button><button data-edit="R">▶</button><button data-edit="A">射擊</button></div><label>快速尺寸 <select id="controlPreset"><option value="54">標準</option><option value="80">大型</option><option value="100">特大型</option></select></label><label>大小 <input id="controlSize" type="range" min="44" max="100" value="64"></label><label>透明度 <input id="controlAlpha" type="range" min="15" max="85" value="35"></label><button id="controlReset">恢復預設</button></div><dialog id="modal"></dialog>
+<script src="game.js?v=300a2"></script></html>
