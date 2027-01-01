@@ -1,5 +1,20 @@
 name: Retro Arcade
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths:
+      - '.github/workflows/beta.yml'
+      - '*.ts'
+      - '*.tsx'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '*.js'
+      - '*.mjs'
+      - '*.json'
+      - '*.html'
+      - '*.css'
+      - 'public/**'
+      - 'sky/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,11 +29,15 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
+          retention-days: 3
           name: tank-legends-v1
           path: dist
       - run: npm run build:sky
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
+          retention-days: 3
           name: sky-alpha
           path: sky-dist
