@@ -1,13 +1,12 @@
-const prefix='retro-moto-'+self.registration.scope,key=prefix+'v201';
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./?v=201','index.html?v=201','game.js?v=201','manifest.webmanifest','cover.webp','icon.webp'].map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting()));
-self.onactivate=e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()));
-self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith((async()=>{
- const cache=await caches.open(key);
- if(e.request.mode==='navigate'){
-  try{
-   const response=await fetch(e.request,{cache:'no-store'});
-   if(response.ok&&(await response.clone().text()).includes('game.js?v=201'))return response
-  }catch{}
- }
- return await cache.match(e.request,{ignoreSearch:true})||fetch(e.request)
-})())}
+const prefix='retro-moto-'+self.registration.scope+'-',key=prefix+'300';
+const assets=["./", "index.html", "game.js?v=300", "manifest.webmanifest", "cover.webp", "icon.webp"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith(prefix)&&k!==key)||k==='retro-moto-'+self.registration.scope+'v201').map(k=>caches.delete(k)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
+ e.respondWith((async()=>{
+  const c=await caches.open(key);
+  if(e.request.mode==='navigate'){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok&&(await r.clone().text()).includes('game.js?v=300'))return r}catch{}return await c.match('./')||fetch(e.request)}
+  return await c.match(e.request)||await c.match(e.request,{ignoreSearch:true})||fetch(e.request);
+ })());
+});
