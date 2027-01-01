@@ -147,10 +147,28 @@ function tone(hz,duration=.1,gain=.08){
  o.connect(v).connect(ctx.destination);o.start();o.stop(t+duration)
 }
 $('sound').onclick=()=>{sound=!sound;write('sound',sound);audio();$('sound').textContent=sound?'聲開':'聲關';tone(660)};
+const riderStyles=['玩家','穩健','追擊','躍坡','衝刺','穩健','追擊'];
+function aiBoost(p,i){
+ const style=riderStyles[i],wave=Math.sin(time*.7+i);
+ if(p.hot||p.heat>86)return false;
+ if(style==='穩健')return wave>.72&&p.heat<65;
+ if(style==='追擊')return wave>.42&&p.heat<79;
+ if(style==='躍坡')return ramps.some(r=>r.l===p.l&&r.x-p.x<135&&r.x>=p.x)&&p.heat<76||wave>.78;
+ return wave>.28&&p.heat<82;
+}
 function decide(p,i){
  const ahead=riders.find(q=>q!==p&&q.l===p.l&&q.x>=p.x&&q.x-p.x<95&&q.v<p.v);
  const hazard=l=>tiles.some(t=>t.l===l&&(t.type==='rock'||t.type==='gap')&&t.x>p.x&&t.x-p.x<270)||mud.some(([x,row])=>row===l&&x-p.x<195&&x+112>p.x);
  if(!ahead&&!hazard(p.l)){
+  // Jump specialist changes to a clear ramp lane; sprint and stable riders prefer cooling/turbo.
+  if(p!==riders[0]&&riderStyles[i]==='躍坡'){
+   const ramp=ramps.find(r=>Math.abs(r.l-p.l)===1&&r.x-p.x>130&&r.x-p.x<330&&!hazard(r.l));
+   if(ramp&&!riders.some(q=>q!==p&&q.l===ramp.l&&Math.abs(q.x-p.x)<80)&&!ramps.some(r=>(r.l===p.l||r.l===ramp.l)&&p.x+52>=r.x&&p.x<r.x+r.w)){p.l=ramp.l;p.wait=1.1;return}
+  }
+  if(p!==riders[0]&&p.heat>55){
+   const cool=tiles.find(t=>t.type==='ice'&&Math.abs(t.l-p.l)===1&&t.x-p.x>100&&t.x-p.x<330&&!hazard(t.l));
+   if(cool&&!riders.some(q=>q!==p&&q.l===cool.l&&Math.abs(q.x-p.x)<75)&&!ramps.some(r=>(r.l===cool.l||r.l===p.l)&&p.x+52>=r.x&&p.x<r.x+r.w)){p.l=cool.l;p.wait=1.1;return}
+  }
   const pad=tiles.find(t=>t.type==='turbo'&&t.x-p.x>80&&t.x-p.x<420&&Math.abs(t.l-p.l)===1);
   if(i>=3&&pad&&!riders.some(q=>q.l===pad.l&&Math.abs(q.x-p.x)<60)&&!ramps.some(r=>(r.l===pad.l||r.l===p.l)&&p.x+52>=r.x&&p.x<r.x+r.w)){
    p.l=pad.l;p.wait=1.25
@@ -164,7 +182,26 @@ function decide(p,i){
   p.l=l;p.wait=.95;break
  }
 }
-function reset(){count=360;riders=Array.from({length:solo?1:retro?4:7},(_,i)=>({x:i>=4?-66:0,v:0,l:i%4,row:i%4,chain:0,best:0,hits:0,falls:0,bump:0,shield:0,rush:0,wait:0,air:false,spin:0,flash:0,z:0,vz:0,a:0,heat:0,crash:0,hot:false,finish:0,color:['#f34c45','#ffcb46','#37b8ef','#a97af4','#5dd28b','#ff8ac4','#ff912f'][i]}));time=0;laneWait=0;done=false;clearInput()}
+let ghostEnabled=read('ghostEnabled')!==false,ghost=null,trace=[],splits=[],nextSample=0,splitFlash=0;
+function replayKey(){return 'ghost.a4.'+record()}
+function loadGhost(){
+ const a=read(replayKey());return a&&Number.isFinite(a.time)&&a.time>0&&Array.isArray(a.samples)&&a.samples.length>1&&a.samples.length<=2401&&a.samples.every(v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite))?a:null
+}
+function sampleRace(){
+ const p=riders[0];
+ if(time>=nextSample&&trace.length<2400){trace.push([+p.x.toFixed(1),+p.row.toFixed(3),+p.z.toFixed(1),+p.a.toFixed(3)]);nextSample+=.1}
+ while(splits.length<3&&p.x>=finish*(splits.length+1)/4){splits.push(+time.toFixed(2));splitFlash=2;tone(550,.09)}
+ splitFlash=Math.max(0,splitFlash-1/120);
+}
+function replayPose(t){
+ if(!ghost||t>ghost.time)return null;const idx=Math.min(ghost.samples.length-1,t*10),a=ghost.samples[Math.floor(idx)],b=ghost.samples[Math.min(ghost.samples.length-1,Math.floor(idx)+1)],f=idx%1;
+ return a.map((v,i)=>v+(b[i]-v)*f)
+}
+function medal(timeValue){
+ const speed=retro?[190,168,144]:[184,160,138];
+ return timeValue<=finish/speed[0]?'金牌':timeValue<=finish/speed[1]?'銀牌':timeValue<=finish/speed[2]?'銅牌':'完賽';
+}
+function reset(){count=360;riders=Array.from({length:solo?1:retro?4:7},(_,i)=>({x:i>=4?-66:0,v:0,l:i%4,row:i%4,chain:0,best:0,hits:0,falls:0,bump:0,shield:0,rush:0,wait:0,air:false,spin:0,flash:0,z:0,vz:0,a:0,heat:0,crash:0,hot:false,finish:0,color:['#f34c45','#ffcb46','#37b8ef','#a97af4','#5dd28b','#ff8ac4','#ff912f'][i]}));time=0;laneWait=0;done=false;trace=[[0,0,0,0]];splits=[];nextSample=.1;splitFlash=0;ghost=loadGhost();clearInput()}
 function ground(x,l){let h=0;for(const r of tracks[l]){if(r.l!==l)continue;let u=(x-r.x)/r.w;if(u>=0&&u<=1)h=Math.max(h,r.h*Math.sin(Math.PI*u))}return h}
 
 function surface(x,row){const lo=Math.floor(row),hi=Math.min(3,lo+1),f=row-lo;return ground(x,lo)*(1-f)+ground(x,hi)*f}
@@ -208,7 +245,7 @@ function step(dt){
   if(i&&!p.air&&p.wait<=0)decide(p,i);
   p.row+=clamp(p.l-p.row,-7*dt,7*dt);
   const lane=terrainLane(p);
-  const boost=i?Math.sin(time*.7+i)>.5:keys.has('boost');
+  const boost=i?aiBoost(p,i):keys.has('boost');
   const gas=i||keys.has('gas')||boost;
   p.heat=clamp(p.heat+(boost&&!p.hot?24:-(p.hot&&!boost?23:17))*dt,0,100);
   if(p.heat>=100){if(retro&&!i&&!p.hot)tone(104,.45);p.hot=true}
@@ -258,7 +295,7 @@ function step(dt){
   if(nx>=finish)p.finish=time-(nx-finish)/p.v;
   p.x=Math.min(nx,finish);
  }
- contacts();
+ contacts();sampleRace();
  if(riders[0].finish){
   done=true;run=false;tone(1046,.5);
   conclude()
@@ -400,6 +437,11 @@ let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640
   g.fillStyle=j%2?'white':'#192636';g.fillRect(fx+(j%2)*7,190+j*7,7,7);
   g.fillStyle=j%2?'#192636':'white';g.fillRect(fx+(1-j%2)*7,190+j*7,7,7)
  }
+ const gp=ghostEnabled?replayPose(time):null;
+ if(gp&&gp[0]-cam>-50&&gp[0]-cam<W+50){
+  const [gx,gr,gz,ga]=gp;g.save();g.globalAlpha=.42;bike({x:gx,v:180,row:gr,z:gz,a:ga,color:'#86efff',air:gz>0,land:0,crash:0},gx-cam,190+gr*55+28-gz);g.restore();
+  g.fillStyle='#b7f9ff';g.font='bold 11px system-ui';g.fillText('GHOST',gx-cam-18,190+gr*55-28-gz)
+ }
  for(let p of riders.slice().reverse()){
  let y=190+p.row*55;let x=p.x-cam;if(x>-50&&x<W+50){g.fillStyle='#0003';g.beginPath();g.ellipse(x,y+40-surface(p.x,p.row),20,4,0,0,7);g.fill();
  if(!p.air&&p.v>80)for(let j=0;j<6;j++){
@@ -414,6 +456,7 @@ let sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,['#348ed4','#cc6640
   g.fillStyle='#ffdf56';g.beginPath();g.moveTo(x-8,y-38-p.z);g.lineTo(x+8,y-38-p.z);g.lineTo(x,y-29-p.z);g.fill()
  }
  }}
+ if(splitFlash>0&&splits.length){g.fillStyle='#12243edb';g.fillRect(W/2-104,34,208,28);g.fillStyle='#f8d77e';g.font='bold 15px system-ui';g.textAlign='center';const j=splits.length-1,delta=ghost?.splits?.[j]!=null?splits[j]-ghost.splits[j]:null;g.fillText('S'+(j+1)+' '+splits[j].toFixed(2)+'s'+(delta===null?'':(' '+(delta>=0?'+':'')+delta.toFixed(2))),W/2,53);g.textAlign='left'}
  g.fillStyle='#142235';g.fillRect(0,0,W,26);g.fillStyle='#fff';g.font='bold 18px system-ui';g.fillText('距離 '+Math.min(100,Math.floor(riders[0].x/finish*100))+'%    '+(solo?'計時':('排名 '+rank()+'/'+riders.length))+'    '+time.toFixed(1)+'s',edge+8,19);g.fillStyle='#526070';g.fillRect(W-edge-250,8,180,10);g.fillStyle=riders[0].hot?'#f44':'#f4b84a';g.fillRect(W-edge-250,8,1.8*riders[0].heat,10);g.fillStyle='#fff';g.fillText('溫度',W-edge-60,18);if(run&&(count||time<.65)){
  g.fillStyle='#112030eb';g.fillRect(W/2-70,48,140,68);g.fillStyle=count?'#ffda66':'#65ffc7';
  g.font='900 48px system-ui';g.textAlign='center';g.fillText(count?Math.ceil(count/120):'GO!',W/2,100);g.textAlign='left'
@@ -450,11 +493,14 @@ function launch(){
 function conclude(){
  const p=riders[0],best=read(record()),pb=!Number.isFinite(best)||p.finish<best;
  if(pb)write(record(),p.finish);
+ const oldReplay=loadGhost();
+ if(trace.length>1&&trace.length<2400&&(!oldReplay||p.finish<oldReplay.time)){write(replayKey(),{time:p.finish,splits:[...splits],samples:trace})}
  let msg=levels[level]+' · '+titles[course]+' · 第 '+rank()+' 名 · '+p.finish.toFixed(2)+' 秒'+(pb?' ★ 新紀錄':'')+'\n連跳 '+p.best+'　碰撞 '+p.hits+'　摔車 '+p.falls;
  if(retro){
   msg=(custom?'自製 '+(slot+1):oldNames[course])+' · '+(solo?'計時':levels[level]+' 第 '+rank()+' 名')+'\n'+p.finish.toFixed(2)+' 秒'+(pb?' ★ 最佳紀錄':'')+'\n最佳連跳 '+p.best+'　摔車 '+p.falls;
   [523,659,784,1046,784,1046].forEach((n,i)=>setTimeout(()=>{if(done)tone(n,.19,.05)},i*115))
  }
+ msg+='\n時間挑戰 '+medal(p.finish)+'　S1/S2/S3 '+splits.map(v=>v.toFixed(1)).join(' / ')+' 秒';
  if(cup){
   const order=riders.map((r,i)=>({r,i})).sort((a,b)=>(a.r.finish||Infinity)-(b.r.finish||Infinity)||b.r.x-a.r.x);
   order.forEach(({i},k)=>points[i]+=awards[k]);
@@ -511,14 +557,15 @@ let controlSize=read('controlSize')||'auto',controlHand=read('controlHand')||'ri
 function applyPad(){const el=$('play');el.dataset.size=controlSize;el.dataset.hand=controlHand;$('controlSize').value=controlSize;$('controlHand').value=controlHand;fit()}
 $('controlSize').onchange=()=>{controlSize=$('controlSize').value;write('controlSize',controlSize);applyPad()};
 $('controlHand').onchange=()=>{controlHand=$('controlHand').value;write('controlHand',controlHand);applyPad()};
-function prefs(){
+$('ghostPref').onclick=()=>{ghostEnabled=!ghostEnabled;write('ghostEnabled',ghostEnabled);prefs()};
+function prefs(){ $('ghostPref').textContent='個人幽靈車　'+(ghostEnabled?'開':'關');
  $('audioPref').textContent='音效　'+(sound?'開':'關');
  $('autoPref').textContent='開賽自動全螢幕　'+(autoFull?'開':'關')
 }
 $('options').onclick=()=>{prefs();panel('設定','若瀏覽器不支援全螢幕，可加入主畫面後開啟。',true)};
 $('audioPref').onclick=()=>{$('sound').onclick();prefs()};
 $('autoPref').onclick=()=>{autoFull=!autoFull;write('full',autoFull);prefs()};
-$('help').onclick=()=>panel('遊戲說明',(retro?classicHelp:intro)+'\n\n錦標賽依序得 12、9、7、5、3、2、1 分，每站完賽後自動存檔。');
+$('help').onclick=()=>panel('遊戲說明',(retro?classicHelp:intro)+'\n\n錦標賽依序得 12、9、7、5、3、2、1 分，每站完賽後自動存檔。\n個人幽靈車會在完成同一賽道後出現；S1–S3 顯示分段時間與個人最佳回放的差值。');
 $('scores').onclick=()=>{
  if(retro){
   const list=custom?['自製 1','自製 2','自製 3']:oldNames;

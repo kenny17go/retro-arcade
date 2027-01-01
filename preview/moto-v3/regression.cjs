@@ -25,8 +25,9 @@ for(const r of [true,false])for(let n=0;n<5;n++)for(let d=0;d<3;d++){
   const p=riders[0];if(j%480===0)press('boost','boost');if(j%480===240)release('boost');
   if(j%30===0&&!p.air&&!p.crash){const before=p.l;decide(p,1);if(p.l!==before)laneWait=.26;}
   step(1/120);assert(Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.row>=0&&p.row<=3);
- }cases++;if(done)completed++;falls+=riders[0].falls;
+ }cases++;if(done){completed++;assert.equal(splits.length,3);assert(splits[0]<splits[1]&&splits[1]<splits[2]);if(!ghost){assert(loadGhost());ghost=loadGhost();assert(replayPose(0).every(Number.isFinite));assert.equal(replayPose(ghost.time+1),null)}}falls+=riders[0].falls;
 }
+assert.equal(medal(finish/250),'金牌');assert.equal(medal(finish/100),'完賽');
 console.log('Moto: 1000 dual-input sequences; heat, lane, legacy migration; race cases '+cases+', finished '+completed+', falls '+falls);assert.equal(completed,cases);
 `);
 load('swarm',`
@@ -46,5 +47,9 @@ for(let stage=0;stage<50;stage++)for(let d=0;d<4;d++){
  }cases++;
 }
 assert.equal(divers.size,4);assert(paired>0);assert.equal(bosses.join(','),'34,54,74,94,114');
+for(let i=0;i<5;i++){round=i*10+9;diff=1;init();let boss=objects.find(o=>o.boss);shots=[];fireBoss(boss,1);assert.equal(shots.length,[3,2,4,3,5][i]);assert(shots.every(b=>b.v>0&&Number.isFinite(b.u)));objects=[boss];boss.entry=0;boss.next=t;step(1/90);assert(boss.warn>0);let fired=bossFired;for(let j=0;j<100;j++)step(1/90);assert(bossFired>fired)}
+round=4;init();rescue({x,y:y-1,role:'command'});assert(drone);step(1/90);assert(ally>0&&drone===null);shots=[];cd=0;press('fire','A');step(1/90);assert(shots.filter(b=>b.v<0).length>=2);
+let life=hp,current=round;startBonus();for(let i=0;i<90*16&&state==='play';i++)step(1/90);assert.equal(hp,life);assert.equal(round,current);assert.equal(bonusIndex,15);assert.equal(state,'end');assert(shots.every(b=>b.v<0));
+console.log('Swarm boss telegraphs and five shot patterns; rescue and support fire; bonus 15 targets, life preserved');
 console.log('Swarm: 1000 short taps; cooldown buffer; rotation; '+cases+' stage/difficulty simulations; '+divers.size+' roles, '+paired+' multi-dive ticks; boss HP '+bosses.join(','));
 `);
